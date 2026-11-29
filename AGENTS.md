@@ -387,6 +387,13 @@ Zip-level and format work can be tested outside the game entirely; that is how `
   removes or blocks it is unidentified, and a Fabric API + Incendium server keeps it), so every call summoned
   another marker into the unloaded chunk (94,300 markers). The override re-adds the force-load before each
   count rather than skipping the summon, because `misc/aim` needs a helper to compute launch vectors.
+- **Incendium's `loot replace entity` commands roll loot tables before checking the target selector.** In 26.2,
+  `LootCommand#drop` evaluates the loot table (and any Placebo loot modifiers) before resolving `@s[...]` or
+  `@e[...]`, so `entity/other/init`'s three armor-stand `loot replace` lines and `player/1s`'s pillory `loot replace`
+  line roll loot tables on every non-living entity init and every player-second even when zero targets match. Guarding
+  `entity/other/init` with `execute if entity @s[...]` and moving `player/1s`'s two pillory lines into
+  `player/lampas_pillory` behind `execute if entity @e[type=armor_stand,tag=in.pillory,distance=..30,limit=1]` skips
+  the loot evaluation when no target matches. Both upstream files are fingerprinted in `IncendiumCompatibility`.
 - **Builder's Boundry furniture is item frames tagged `acs.acc.block` plus one type tag and a face tag.** Upstream's
   `acs/main` scans with 26 separate `@e[tag=…]` selectors; every selector walks the whole loaded entity list even when
   `type=` is present, because `EntityLookup.getEntities` filters after iteration. The override does one walk and

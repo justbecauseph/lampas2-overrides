@@ -28,6 +28,10 @@ public final class IncendiumCompatibility {
 			Map.ofEntries(
 					Map.entry("data/incendium/function/clocks/main.mcfunction",
 							"fe026903d2fae586c11320e263308c62b18eb9c0ae9fa11dcb1b7cabeba091dc"),
+					Map.entry("data/incendium/function/entity/other/init.mcfunction",
+							"15f5bb9bbde39293c42dc18e931fd3d49b4d953d27c6b3f3ae358c75d4c60f8a"),
+					Map.entry("data/incendium/function/player/1s.mcfunction",
+							"b8af4f07c50c61b8f63fd76c29b800840127c229f4d490ee8681b5359fdb72f0"),
 					Map.entry("data/incendium/function/player/main.mcfunction",
 							"298e91e1b53a906c89fd326b3d8b6e1e64cc1c2b18ee914d28b1c0bd5e525518"),
 					Map.entry("data/incendium/function/item/chilling_blade/on_hit.mcfunction",

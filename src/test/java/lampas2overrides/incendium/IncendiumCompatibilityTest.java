@@ -56,6 +56,10 @@ public class IncendiumCompatibilityTest {
 		Map<String, String> expected = new java.util.HashMap<>(Map.of(
 				"data/incendium/function/clocks/main.mcfunction",
 				"fe026903d2fae586c11320e263308c62b18eb9c0ae9fa11dcb1b7cabeba091dc",
+				"data/incendium/function/entity/other/init.mcfunction",
+				"15f5bb9bbde39293c42dc18e931fd3d49b4d953d27c6b3f3ae358c75d4c60f8a",
+				"data/incendium/function/player/1s.mcfunction",
+				"b8af4f07c50c61b8f63fd76c29b800840127c229f4d490ee8681b5359fdb72f0",
 				"data/incendium/function/player/main.mcfunction",
 				"298e91e1b53a906c89fd326b3d8b6e1e64cc1c2b18ee914d28b1c0bd5e525518",
 				"data/incendium/function/item/chilling_blade/on_hit.mcfunction",
@@ -254,6 +258,63 @@ public class IncendiumCompatibilityTest {
 				sha256(String.join("\n", onHit.subList(0, arm - 2)) + "\n"),
 				"on_hit without the Lampas2 lines must be upstream 5.5.1 byte for byte");
 		assertEquals(1, onHit.stream().filter(line -> !line.startsWith("#") && line.contains("in.frozen")).count());
+	}
+
+	@Test
+	void entityOtherInitIsUpstreamWithArmorStandLootGuarded551() throws IOException {
+		List<String> init = lines("data/incendium/function/entity/other/init.mcfunction");
+		List<String> guarded = List.of(
+				"execute if entity @s[type=armor_stand,tag=randomize] run loot replace entity @s[type=armor_stand,tag=randomize] armor.head loot incendium:castle/stand/armor",
+				"execute if entity @s[type=minecraft:armor_stand,tag=sword] run loot replace entity @s[type=minecraft:armor_stand,tag=sword] weapon.mainhand loot incendium:artifact/scarlet_or_sacrifice",
+				"execute if entity @s[type=minecraft:armor_stand,tag=in.sword] run loot replace entity @s[type=minecraft:armor_stand,tag=in.sword] weapon.mainhand loot incendium:artifact/scarlet_or_sacrifice"
+		);
+		for (String line : guarded) {
+			assertTrue(init.contains(line), "missing guarded loot line: " + line);
+		}
+		assertTrue(init.stream().filter(line -> !line.startsWith("#") && line.contains("loot ")).allMatch(guarded::contains),
+				"every loot command in entity/other/init must be guarded");
+
+		List<String> rebuilt = init.stream()
+				.map(line -> line.replaceFirst("^execute if entity @s\\[[^]]+\\] run (?=loot replace entity )", ""))
+				.toList();
+		// Upstream entity/other/init.mcfunction has no trailing newline.
+		assertEquals(expectedSha256("data/incendium/function/entity/other/init.mcfunction"),
+				sha256(String.join("\n", rebuilt)),
+				"entity/other/init without the Lampas2 guards must be upstream 5.5.1 byte for byte");
+	}
+
+	@Test
+	void player1sIsUpstreamWithPilloryBlockMovedBehindTheGate551() throws IOException {
+		List<String> oneSecond = lines("data/incendium/function/player/1s.mcfunction");
+		List<String> pillory = lines("data/incendium/function/player/lampas_pillory.mcfunction");
+
+		String gate = "execute if entity @e[type=armor_stand,tag=in.pillory,distance=..30,limit=1] run function incendium:player/lampas_pillory";
+		int gateLine = oneSecond.indexOf(gate);
+		assertTrue(gateLine > 0, "player/1s must call the gated pillory function");
+		assertEquals(gateLine, oneSecond.lastIndexOf(gate));
+		assertTrue(oneSecond.stream().noneMatch(line -> !line.startsWith("#") && line.contains("loot ")),
+				"player/1s must not run an unguarded loot command");
+
+		int commentStart = gateLine;
+		while (oneSecond.get(commentStart - 1).startsWith("#")
+				&& !oneSecond.get(commentStart - 1).equals("# need 2 contexts")) {
+			commentStart--;
+		}
+		assertTrue(oneSecond.get(commentStart).startsWith("# Lampas2"));
+		int body = pillory.indexOf("") + 1;
+		assertTrue(body > 0 && pillory.subList(0, body - 1).stream().allMatch(line -> line.startsWith("# ")));
+
+		List<String> rebuilt = new ArrayList<>(oneSecond.subList(0, commentStart));
+		rebuilt.addAll(pillory.subList(body, pillory.size()));
+		rebuilt.addAll(oneSecond.subList(gateLine + 1, oneSecond.size()));
+		assertEquals(expectedSha256("data/incendium/function/player/1s.mcfunction"),
+				sha256(String.join("\n", rebuilt) + "\n"),
+				"player/1s with lampas_pillory put back must be upstream 5.5.1 byte for byte");
+
+		assertEquals(List.of(
+				"loot replace entity @e[type=armor_stand,tag=in.pillory,distance=..30] armor.head loot incendium:castle/base/head_self",
+				"tag @e[type=armor_stand,tag=in.pillory,distance=..30] remove in.pillory"
+		), commands("data/incendium/function/player/lampas_pillory.mcfunction"));
 	}
 
 	private static final String PACK_ROOT = "resourcepacks/incendium_5_5_1_optimizations/";

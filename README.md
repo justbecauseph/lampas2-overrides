@@ -16,7 +16,7 @@ nothing unless Continuity, Elytra Contrails or More Bed Variants registers a lis
 | [Additional Lanterns chunk loading](#additional-lanterns-chunk-loading) | Additional Lanterns 1.1.2 | Prevents redstone neighbor checks from synchronously loading unloaded chunks |
 | [Mob Filter worldgen safety and dimension context](#mob-filter-worldgen-safety-and-dimension-context) | Mob Filter | Prevents C2ME worldgen deadlock on rejected mobs and provides dimension context for worldgen rules |
 | [Visual Workbench tag rebinding](#visual-workbench-tag-rebinding) | Visual Workbench + Puzzles Lib | Prevents replay loading and tag reload crashes from stale Visual Workbench tags |
-| [Incendium tick optimization](#incendium-tick-optimization) | Incendium Legacy 5.5.1 | Removes a redundant 20 Hz entity-ID scan, throttles living-mob initialization, gates the per-player held-item checks and the frozen-mob walk, and stops helper markers accumulating in chunk [0, 0] |
+| [Incendium tick optimization](#incendium-tick-optimization) | Incendium Legacy 5.5.1 | Removes a redundant 20 Hz entity-ID scan, throttles living-mob initialization, gates the per-player held-item checks, the frozen-mob walk, and the unguarded armor-stand/pillory `loot replace` commands, and stops helper markers accumulating in chunk [0, 0] |
 | [Builder's Boundry tick optimization](#builders-boundry-tick-optimization) | Builder's Boundry 0.2 | Replaces 26 full entity scans per tick with one scan every 4 ticks and repairs the wall-clock function for 26.2 |
 | [Dungeons and Taverns Swift Soar tick](#dungeons-and-taverns-swift-soar-tick) | Dungeons and Taverns 5.3.2 | Limits the per-tick FOV-modifier removal to players that carry it |
 | [Gardener's Dream pot-break check](#gardeners-dream-pot-break-check) | Gardener's Dream (any version; audited on 2.6) | Runs the scheduled pot-break check once per firing instead of once per online player |
@@ -506,6 +506,13 @@ The pack also gates two per-tick costs that do nothing on almost every tick:
   Chilling Blade hit anywhere re-arms the walk. The same holds for a player hit in PvP who logs out or stays dead
   while the score runs out (`#incendium:mobs` includes players, and `@e` skips dead entities). `in.frozen` drives only those particles and that countdown; the
   slowness from the hit is a normal effect and is unaffected.
+- **Armor-stand and pillory loot checks.** In 26.2 `LootCommand#drop` evaluates the loot table (and Placebo loot
+  modifiers) before resolving the target selector. `entity/other/init` runs three `loot replace entity @s[type=armor_stand,…]`
+  lines on every newly loaded `#incendium:other` entity (items, arrows, falling blocks, item frames, minecarts, markers),
+  so the override guards each with `execute if entity @s[…]`. Similarly, `player/1s` runs
+  `loot replace entity @e[type=armor_stand,tag=in.pillory,distance=..30]` every second per player; the override moves
+  both pillory lines unchanged into `player/lampas_pillory` behind `execute if entity @e[type=armor_stand,tag=in.pillory,distance=..30,limit=1]`.
+  Both upstream files are fingerprinted in `IncendiumCompatibility`.
 
 This feature fails closed using an explicit version profile for Incendium 5.5.1, the only supported release.
 It registers `incendium_5_5_1_optimizations` only when Incendium 5.5.1 matches that profile's exact SHA-256
