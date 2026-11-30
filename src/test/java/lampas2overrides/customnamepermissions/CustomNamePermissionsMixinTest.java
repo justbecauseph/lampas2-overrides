@@ -37,13 +37,14 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * Contract tests for the Custom Name 0.4.4-26.2 {@code /name other} gate.
+ * Contract tests for the Custom Name 0.4.4-26.2 operator gate on {@code /name other}, {@code /name nickname} and
+ * {@code /itemname}.
  *
  * <p>Structural checks read the compiled mixin and the pinned Custom Name jar with ASM, the same way
  * {@code CustomNameSpacesMixinTest} does. The jar checks pin what the fix relies on: {@code permissionCheck} branches on
- * {@code requirePermissions()}, its true branch is {@code CommonPermissions.require(node, GAMEMASTERS)}, the {@code other}
- * node reaches it through {@code permissionCheck}, and {@code BYPASS_RESTRICTIONS} never does. Whether the gate holds in
- * a running server is checked by {@code CustomNameOtherPermissionGameTests}.
+ * {@code requirePermissions()}, its true branch is {@code CommonPermissions.require(node, GAMEMASTERS)}, each gated node
+ * reaches it through {@code permissionCheck}, and {@code BYPASS_RESTRICTIONS} never does. Whether the gate holds in a
+ * running server is checked by {@code CustomNameOperatorGateGameTests}.
  */
 public class CustomNamePermissionsMixinTest {
 
@@ -54,6 +55,10 @@ public class CustomNamePermissionsMixinTest {
 	private static final String COMMANDS_CLASS = COMMANDS_OWNER + ".class";
 	private static final String PERMISSIONS_OWNER = "xyz/eclipseisoffline/eclipsescustomname/CustomNamePermissions";
 	private static final String PERMISSIONS_CLASS = PERMISSIONS_OWNER + ".class";
+	private static final String NAME_TYPE_OWNER = "xyz/eclipseisoffline/eclipsescustomname/NameType";
+	private static final String NAME_TYPE_CLASS = NAME_TYPE_OWNER + ".class";
+	private static final String PLAYER_NAME_COMMAND_DESC =
+		"(L" + NAME_TYPE_OWNER + ";)Lcom/mojang/brigadier/builder/LiteralArgumentBuilder;";
 	private static final String PACKAGE_PREFIX = "xyz/eclipseisoffline/eclipsescustomname/";
 	private static final String PLAYER_NAME_MANAGER = "xyz/eclipseisoffline/eclipsescustomname/PlayerNameManager";
 	private static final String CUSTOM_NAME_UTIL = "xyz/eclipseisoffline/eclipsescustomname/CustomNameUtil";
@@ -95,7 +100,7 @@ public class CustomNamePermissionsMixinTest {
 	@Test
 	void mixinConfigHasDefaultRequireOne() throws IOException {
 		assertTrue(readMixinConfig().contains("\"defaultRequire\": 1"),
-			"config must set defaultRequire: 1 so a moved permissionCheck fails startup instead of silently opening /name other");
+			"config must set defaultRequire: 1 so a moved permissionCheck fails startup instead of silently opening the operator-gated commands");
 	}
 
 	@Test
@@ -148,7 +153,7 @@ public class CustomNamePermissionsMixinTest {
 		assertEquals(Boolean.FALSE, mixinAnnotation.get("remap"), "@Mixin must set remap = false");
 
 		MethodScan handler = mixin.onlyInjector();
-		assertEquals("lampas2$requireGamemastersForOther", handler.name,
+		assertEquals("lampas2$requireGamemastersForOperatorNodes", handler.name,
 			"the @Inject handler name is part of the contract with the mixin config");
 		assertTrue((handler.access & Opcodes.ACC_STATIC) != 0, "the handler must be static to inject into a static method");
 		assertEquals("(Ljava/lang/Object;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V",
@@ -168,23 +173,28 @@ public class CustomNamePermissionsMixinTest {
 
 	// ── Pinned Custom Name jar (ASM) ──────────────────────────────────────────
 
-	/** The reflective bridge names the classes the jar actually contains. */
+	/** The reflective bridge names the classes and the three gated fields the jar actually contains. */
 	@Test
 	void bridgeNamesMatchTheJarClasses() throws IOException {
 		assertEquals(PERMISSIONS_CLASS.replace('/', '.').replace(".class", ""),
-			CustomNameOtherPermission.PERMISSIONS_CLASS);
-		assertEquals(COMMON_PERMISSIONS.replace('/', '.'), CustomNameOtherPermission.API_CLASS);
+			CustomNameOperatorNodes.PERMISSIONS_CLASS);
+		assertEquals(COMMON_PERMISSIONS.replace('/', '.'), CustomNameOperatorNodes.API_CLASS);
 		assertEquals(NODE_TYPE.substring(1, NODE_TYPE.length() - 1).replace('/', '.'),
-			CustomNameOtherPermission.NODE_CLASS);
-		assertEquals("OTHER", CustomNameOtherPermission.OTHER_FIELD);
-		assertEquals("require", CustomNameOtherPermission.REQUIRE_METHOD);
+			CustomNameOperatorNodes.NODE_CLASS);
+		assertEquals("OTHER", CustomNameOperatorNodes.OTHER_FIELD);
+		assertEquals("NICKNAME", CustomNameOperatorNodes.NICKNAME_FIELD);
+		assertEquals("ITEM_NAME", CustomNameOperatorNodes.ITEM_NAME_FIELD);
+		assertEquals("require", CustomNameOperatorNodes.REQUIRE_METHOD);
 
 		ClassScan permissions = scan(PERMISSIONS_CLASS, false);
-		FieldScan other = permissions.fields.get("OTHER");
-		assertNotNull(other, "CustomNamePermissions must declare OTHER");
-		assertEquals(NODE_TYPE, other.desc(), "OTHER must be a CommonPermissionNode");
-		assertTrue((other.access() & Opcodes.ACC_STATIC) != 0 && (other.access() & Opcodes.ACC_PUBLIC) != 0,
-			"OTHER must be a public static field");
+		for (String field : List.of(CustomNameOperatorNodes.OTHER_FIELD, CustomNameOperatorNodes.NICKNAME_FIELD,
+				CustomNameOperatorNodes.ITEM_NAME_FIELD)) {
+			FieldScan node = permissions.fields.get(field);
+			assertNotNull(node, "CustomNamePermissions must declare " + field);
+			assertEquals(NODE_TYPE, node.desc(), field + " must be a CommonPermissionNode");
+			assertTrue((node.access() & Opcodes.ACC_STATIC) != 0 && (node.access() & Opcodes.ACC_PUBLIC) != 0,
+				field + " must be a public static field");
+		}
 	}
 
 	/**
@@ -209,7 +219,8 @@ public class CustomNamePermissionsMixinTest {
 	 * Every caller of {@code PlayerNameManager.updatePlayerName} and {@code CustomNameUtil.clearPlayerName} in the jar is in
 	 * this set. {@code lambda$updatePlayerName$0} picks the target from {@code other}; {@code lambda$menuOrClearPlayerName$0}
 	 * clears the {@code other} player when {@code other} is true; {@code handleClearName} clears only the packet sender. A new
-	 * caller could change another player's name without passing the {@code /name other} gate, so it must be reviewed here.
+	 * caller could change another player's name without passing the operator gate on {@code /name other}, so it must be
+	 * reviewed here.
 	 */
 	@Test
 	void everyCallerOfTheNameMutatorsIsKnown() throws Exception {
@@ -233,7 +244,7 @@ public class CustomNamePermissionsMixinTest {
 					"CustomNameUtil.clearPlayerName"),
 				"CustomNameUtil.clearPlayerName", Set.of("CustomNameCommands.lambda$menuOrClearPlayerName$0",
 					"ServerCommonPacketListenerImplMixin.lambda$handleClearName$1")),
-			callers, "the callers of the name mutators changed; review each against the /name other gate");
+			callers, "the callers of the name mutators changed; review each against the operator gate");
 	}
 
 	/**
@@ -273,6 +284,50 @@ public class CustomNamePermissionsMixinTest {
 			assertTrue(method.invocations.contains(COMMANDS_OWNER + "." + PERMISSION_CHECK + " " + PERMISSION_CHECK_DESC),
 				methodName + " must check OTHER through permissionCheck");
 		}
+	}
+
+	/**
+	 * {@code /name nickname} reads no node field directly. {@code register} passes {@code NameType.NICKNAME} to
+	 * {@code playerNameCommand}, which reads the node with {@code NameType#getPermission} and checks it through
+	 * {@code permissionCheck}, and {@code NameType}'s static initializer builds {@code NICKNAME} from
+	 * {@code CustomNamePermissions.NICKNAME}. Each link is pinned here.
+	 */
+	@Test
+	void nicknameReachesPermissionCheckThroughThePlayerNameBuilder() throws IOException {
+		ClassScan commands = scan(COMMANDS_CLASS, false);
+		MethodScan register = commands.methodNamed("register");
+		assertNotNull(register, "register must exist");
+		assertTrue(register.fieldReads.contains(NAME_TYPE_OWNER + ".NICKNAME"),
+			"register must pass NameType.NICKNAME to the /name nickname builder");
+		assertTrue(register.invocations.contains(COMMANDS_OWNER + ".playerNameCommand " + PLAYER_NAME_COMMAND_DESC),
+			"register must build the /name nickname literal with playerNameCommand");
+
+		MethodScan builder = commands.method("playerNameCommand", PLAYER_NAME_COMMAND_DESC);
+		assertNotNull(builder, "playerNameCommand(NameType) must exist");
+		assertTrue(builder.invocations.contains(NAME_TYPE_OWNER + ".getPermission ()" + NODE_TYPE),
+			"playerNameCommand must read the node from NameType#getPermission");
+		assertTrue(builder.invocations.contains(COMMANDS_OWNER + "." + PERMISSION_CHECK + " " + PERMISSION_CHECK_DESC),
+			"playerNameCommand must check the node through permissionCheck");
+
+		MethodScan initializer = scan(NAME_TYPE_CLASS, false).methodNamed("<clinit>");
+		assertNotNull(initializer, "NameType must have a static initializer");
+		assertTrue(initializer.fieldReads.contains(PERMISSIONS_OWNER + ".NICKNAME"),
+			"NameType.NICKNAME must be built from CustomNamePermissions.NICKNAME");
+	}
+
+	/**
+	 * {@code /itemname} is the root literal {@code register} builds from {@code ITEM_NAME}. The {@code "itemname"} literal,
+	 * the {@code ITEM_NAME} read and the {@code permissionCheck} call that gates it sit in the same method.
+	 */
+	@Test
+	void itemNameReachesPermissionCheckInRegister() throws IOException {
+		MethodScan register = scan(COMMANDS_CLASS, false).methodNamed("register");
+		assertNotNull(register, "register must exist");
+		assertTrue(register.constants.contains("itemname"), "register must build the itemname literal");
+		assertTrue(register.fieldReads.contains(PERMISSIONS_OWNER + ".ITEM_NAME"),
+			"register must read CustomNamePermissions.ITEM_NAME");
+		assertTrue(register.invocations.contains(COMMANDS_OWNER + "." + PERMISSION_CHECK + " " + PERMISSION_CHECK_DESC),
+			"register must check ITEM_NAME through permissionCheck");
 	}
 
 	/**
@@ -492,6 +547,13 @@ public class CustomNamePermissionsMixinTest {
 						boolean isInterface) {
 					method.invocations.add(owner + "." + methodName + " " + methodDescriptor);
 				}
+
+				@Override
+				public void visitLdcInsn(Object value) {
+					if (value instanceof String constant) {
+						method.constants.add(constant);
+					}
+				}
 			};
 		}
 	}
@@ -507,6 +569,8 @@ public class CustomNamePermissionsMixinTest {
 		final Set<String> fieldReads = new TreeSet<>();
 		/** "owner.name descriptor" for each invoke. */
 		final Set<String> invocations = new TreeSet<>();
+		/** Each String constant loaded with ldc. */
+		final Set<String> constants = new TreeSet<>();
 
 		MethodScan(int access, String name, String desc) {
 			this.access = access;

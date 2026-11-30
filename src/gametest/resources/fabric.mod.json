@@ -10,7 +10,7 @@
 			"lampas2overrides.tridentcrits.ThrownTridentCritGameTests",
 			"lampas2overrides.spellheal.SpellHealShareGameTests",
 			"lampas2overrides.magicvibe.MagicVibeTicksGameTests",
-			"lampas2overrides.customnamepermissions.CustomNameOtherPermissionGameTests",
+			"lampas2overrides.customnamepermissions.CustomNameOperatorGateGameTests",
 			"lampas2overrides.walljumpelytra.WallJumpElytraGameTests"
 		]
 	},

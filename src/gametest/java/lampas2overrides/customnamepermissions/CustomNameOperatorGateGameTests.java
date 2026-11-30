@@ -22,13 +22,19 @@ import xyz.eclipseisoffline.eclipsescustomname.CustomName;
  * while parsing a command, and it calls the requirement predicate on every use. Each source is tested in turn on the same
  * node, so a predicate that cached its first answer would fail the level-0 and level-2 cases.
  *
+ * <p>Operator-only: {@code /name other} and its {@code prefix|suffix|nickname} children, the own-name {@code /name nickname}
+ * and the root {@code /itemname}. A non-operator player keeps {@code /name prefix}, {@code /name suffix} and
+ * {@code /itemlore}.
+ *
  * <p>Without the fix, {@code /name other} is usable at level 0 with {@code require_permissions} false, and the first
- * level-0 assertion fails. The gate was disabled once to confirm that.
+ * level-0 assertion fails. The gate was disabled once to confirm that. With only {@code customname:other} gated, the
+ * {@code /name nickname} assertions fail; with {@code customname:other} and {@code customname:nickname} gated, the
+ * {@code /itemname} assertions fail.
  */
-public final class CustomNameOtherPermissionGameTests {
+public final class CustomNameOperatorGateGameTests {
 
 	@GameTest(maxTicks = 5)
-	public void otherRequiresGamemastersAndOwnNameCommandsStayOpen(GameTestHelper helper) {
+	public void operatorGatedCommandsRefuseANonOperatorAndOpenCommandsStayOpen(GameTestHelper helper) {
 		helper.assertFalse(CustomName.getConfig().requirePermissions(),
 			"the GameTest config must set require_permissions false; the fix exists for that setting");
 		helper.assertTrue(CustomName.getConfig().formattingEnabled(),
@@ -62,31 +68,41 @@ public final class CustomNameOtherPermissionGameTests {
 			helper.assertTrue(otherSub.canUse(level2), "/name other " + sub + " is not usable at permission level 2");
 		}
 
-		// Own-name commands also require CommandSourceStack#isPlayer, so the check uses the player source, not the
-		// level-0 console-like source. /itemname and /itemlore are root literals, not children of /name.
-		for (String sub : List.of("nickname", "prefix", "suffix")) {
+		// /name nickname sets the player's own name and /itemname sets the held item, so both are operator-only now. Both
+		// also require CommandSourceStack#isPlayer, so the player source is the one that decides.
+		CommandNode<CommandSourceStack> nickname = name.getChild("nickname");
+		helper.assertTrue(nickname != null, "/name nickname is not registered");
+		helper.assertFalse(nickname.canUse(playerSource), "/name nickname is usable by a player without operator permission");
+		CommandNode<CommandSourceStack> itemName = root.getChild("itemname");
+		helper.assertTrue(itemName != null, "/itemname is not registered at the root");
+		helper.assertFalse(itemName.canUse(playerSource), "/itemname is usable by a player without operator permission");
+
+		// These stay open to every player. /name prefix and /name suffix also require CommandSourceStack#isPlayer.
+		for (String sub : List.of("prefix", "suffix")) {
 			CommandNode<CommandSourceStack> ownSub = name.getChild(sub);
 			helper.assertTrue(ownSub != null, "/name " + sub + " is not registered");
 			helper.assertTrue(ownSub.canUse(playerSource), "/name " + sub + " must stay open to a non-operator player");
 		}
-		for (String item : List.of("itemname", "itemlore")) {
-			CommandNode<CommandSourceStack> itemSub = root.getChild(item);
-			helper.assertTrue(itemSub != null, "/" + item + " is not registered at the root");
-			helper.assertTrue(itemSub.canUse(playerSource), "/" + item + " must stay open to a non-operator player");
-		}
+		CommandNode<CommandSourceStack> itemLore = root.getChild("itemlore");
+		helper.assertTrue(itemLore != null, "/itemlore is not registered at the root");
+		helper.assertTrue(itemLore.canUse(playerSource), "/itemlore must stay open to a non-operator player");
 		helper.succeed();
 	}
 
 	/**
-	 * Ops the mock player at permission level 2 through the player list, then de-ops it. The permission is read on every
-	 * use, so {@code /name other} is usable exactly while the player holds level 2.
+	 * Ops the mock player at permission level 2 through the player list, then de-ops it. The permission is read on every use,
+	 * so each operator-only command is usable exactly while the player holds level 2.
 	 */
 	@GameTest(maxTicks = 5)
-	public void otherIsUsableByAPlayerAtLevel2OnlyWhileOpped(GameTestHelper helper) {
+	public void operatorGatedCommandsAreUsableByAPlayerAtLevel2OnlyWhileOpped(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
-		CommandNode<CommandSourceStack> other = server.getCommands().getDispatcher().getRoot()
-			.getChild("name").getChild("other");
+		CommandNode<CommandSourceStack> root = server.getCommands().getDispatcher().getRoot();
+		CommandNode<CommandSourceStack> other = root.getChild("name").getChild("other");
 		helper.assertTrue(other != null, "/name other is not registered");
+		CommandNode<CommandSourceStack> nickname = root.getChild("name").getChild("nickname");
+		helper.assertTrue(nickname != null, "/name nickname is not registered");
+		CommandNode<CommandSourceStack> itemName = root.getChild("itemname");
+		helper.assertTrue(itemName != null, "/itemname is not registered at the root");
 
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		NameAndId identity = player.nameAndId();
@@ -98,11 +114,19 @@ public final class CustomNameOtherPermissionGameTests {
 				Optional.of(LevelBasedPermissionSet.forLevel(PermissionLevel.GAMEMASTERS)), Optional.empty());
 			helper.assertTrue(other.canUse(playerSource),
 				"/name other is not usable by an operator at permission level 2");
+			helper.assertTrue(nickname.canUse(playerSource),
+				"/name nickname is not usable by an operator at permission level 2");
+			helper.assertTrue(itemName.canUse(playerSource),
+				"/itemname is not usable by an operator at permission level 2");
 		} finally {
 			server.getPlayerList().deop(identity);
 		}
 		helper.assertFalse(other.canUse(playerSource),
 			"/name other is still usable by the player after the operator entry was removed");
+		helper.assertFalse(nickname.canUse(playerSource),
+			"/name nickname is still usable by the player after the operator entry was removed");
+		helper.assertFalse(itemName.canUse(playerSource),
+			"/itemname is still usable by the player after the operator entry was removed");
 		helper.succeed();
 	}
 
