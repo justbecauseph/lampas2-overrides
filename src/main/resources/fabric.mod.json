@@ -113,6 +113,10 @@
 			"environment": "client"
 		},
 		{
+			"config": "lampas2-overrides.trashslotsnap.mixins.json",
+			"environment": "client"
+		},
+		{
 			"config": "lampas2-overrides.walljumpelytra.mixins.json",
 			"environment": "client"
 		},
