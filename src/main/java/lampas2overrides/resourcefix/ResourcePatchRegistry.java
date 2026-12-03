@@ -203,7 +203,7 @@ public final class ResourcePatchRegistry {
 
 		// 8. RPG Series 26.2 spells - martial cooldowns stop scaling with haste (D3 P1), twelve crowd-control
 		// apply limits reach the End top band at Pinnacle (D9), Fire Wall and the Meteor burning ground deal
-		// 0.4 x their upstream damage, and eleven healing spells add 0.1 x c x max health to their heal (HEAL).
+		// 0.4 x their upstream damage, and eleven healing spells add a share of c x max health to their heal (HEAL: 0.1 to 0.25 per spell).
 		// 77 patches across seven jars.
 		RpgSeriesSpellPatches.registerAll(ResourcePatchRegistry::register);
 

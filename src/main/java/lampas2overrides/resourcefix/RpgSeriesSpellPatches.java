@@ -13,9 +13,11 @@ import java.util.function.Consumer;
  * control reaches End top-band mobs (736.5 health at level 200) for an optimized Pinnacle user; the five frost
  * multipliers are the smallest multiples of 0.5 that reach 1.1 x 736.5 at the modelled Pinnacle frost power with
  * Apotheosis caster loot (119.19). Fire: Fire Wall and the Meteor burning ground ({@code fire_tier_3_spell_1_modifier_2})
- * deal 0.4 x their upstream damage spell_power_coefficient. HEAL: eleven healing spells add 0.1 x c x max health to their
- * heal (c the upstream coefficient of the healing impact); eight read the target's max health (Lightwell Heal's share is
- * appended after its unchanged impact) and three read the caster's (the Paladin tier 2 modifier and the two relic perks).
+ * deal 0.4 x their upstream damage spell_power_coefficient. HEAL: eleven healing spells add a share s of max health to
+ * their heal, s x c x max health (c the upstream coefficient of the healing impact): s is 0.15 for Heal, Holy
+ * Shock and Holy Beam, 0.25 for Circle of Healing and Lightwell Heal, and 0.1 for the rest. Eight read the target's max health (Lightwell
+ * Heal's share is appended after its unchanged impact) and three read the caster's (the Paladin tier 2 modifier and the
+ * two relic perks).
  * Each replacement is the upstream JSON with only those keys changed, and a file that needs both P1 and D9 has a single
  * replacement.
  * {@code tools/generate_rpg_spell_patches.py} rebuilds the replacements from the pinned jars; the upstream and
@@ -52,14 +54,14 @@ final class RpgSeriesSpellPatches {
 		spellEngine.spell("whirlwind", "dfa96b6720080946f2fd5213d7cd8fefa0ea20a9e23053c3bfd740d78c67e47c");
 
 		Target paladins = new Target(register, "paladins", "3.1.3.003+26.2", "paladins"); // paladins-fabric-3.1.3.003+26.2.jar
-		paladins.spell("circle_of_healing", "0ff8eeced4709a98296f2b77b0d9d5769c6a398f9cfa8fbdbba43413d7c19858"); // HEAL impacts[0] 0.4 -> 0.44, target max health
+		paladins.spell("circle_of_healing", "0ff8eeced4709a98296f2b77b0d9d5769c6a398f9cfa8fbdbba43413d7c19858"); // HEAL impacts[0] 0.4 -> 0.5, target max health, share 0.25
 		paladins.spell("flash_heal", "444e1f1a12a96059c6b27ba23a85a0d89c6a434be6d174b3b6690aaaf5e8d77f"); // HEAL impacts[0] 1.2 -> 1.32, target max health
-		paladins.spell("heal", "eb5d70eee717ecba3a4e481a42bb5219b351702afd753a5d0c487abddf4c2dc7"); // HEAL impacts[0] 0.5 -> 0.55, target max health
-		paladins.spell("holy_beam", "dc07b90805b4e1af54076e2ef64c5483d2581ea0cad0cd54d56e3a0c63778bcd"); // HEAL impacts[0] 0.4 -> 0.44, target max health
-		paladins.spell("holy_shock", "6b61e66578ce0aaf9f20e84e4f97b8bd8f81c99e6391b59dae1ae0978a866672"); // HEAL impacts[0] 0.4 -> 0.44, target max health
+		paladins.spell("heal", "eb5d70eee717ecba3a4e481a42bb5219b351702afd753a5d0c487abddf4c2dc7"); // HEAL impacts[0] 0.5 -> 0.575, target max health, share 0.15
+		paladins.spell("holy_beam", "dc07b90805b4e1af54076e2ef64c5483d2581ea0cad0cd54d56e3a0c63778bcd"); // HEAL impacts[0] 0.4 -> 0.46, target max health, share 0.15
+		paladins.spell("holy_shock", "6b61e66578ce0aaf9f20e84e4f97b8bd8f81c99e6391b59dae1ae0978a866672"); // HEAL impacts[0] 0.4 -> 0.46, target max health, share 0.15
 		paladins.spell("immolation", "6445c7a57718863e40e5fd3837cf61ef5bd5fffd7a96d26a0882da60da891dc5"); // HEAL impacts[2] 0.5 -> 0.55, blended, target max health
 		paladins.spell("judgement", "a85576a3d32814d575117a9c82b7780676679add9e36164c73304ecec39a6fc0"); // D9 impacts[1] apply_limit 50+2P -> 50+7.5P
-		paladins.spell("lightwell_heal", "201a50b28727b99d2587da08647e15255a4c5513fe6b20c63e4ec438d5509b26"); // HEAL impacts[1] appended, 0.035 x target max health
+		paladins.spell("lightwell_heal", "201a50b28727b99d2587da08647e15255a4c5513fe6b20c63e4ec438d5509b26"); // HEAL impacts[1] appended, 0.0875 x target max health, share 0.25
 
 		Target archers = new Target(register, "archers", "3.1.3.003+26.2", "archers"); // archers-fabric-3.1.3.003+26.2.jar
 		archers.spell("barrage", "a0b9787786cf1811793379f990e21d2a42f08db07831818380201fdd2f589ff8");

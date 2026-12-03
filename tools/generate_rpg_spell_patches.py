@@ -10,12 +10,14 @@ Reads the seven pinned RPG Series jars and, for every data/<ns>/spell/*.json ent
   (the five frost multipliers re-derived by the caster loot calibration);
 - FIRE: Fire Wall and the Meteor burning ground (Skill Tree fire_tier_3_spell_1_modifier_2) get their damage
   spell_power_coefficient multiplied by 0.4;
-- HEAL: eleven healing spells add 0.1 x c x max health to their heal (c the upstream spell_power_coefficient,
-  P the healing power). Eight healing impacts are rewritten: each reads minecraft:max_health, from the target or,
-  where the table says so, from the caster, blended with the spell's school at weight 10 (plain) or with the 7.5
-  healing and 2.5 melee blend that keeps the upstream melee share (blended), and its coefficient becomes c x 1.1.
-  Three impacts (Lightwell Heal and the two relic perks, whose min_power clamps the blended power) are left
-  unchanged, and one impact with minecraft:max_health and coefficient 0.1 x c is inserted directly after each.
+- HEAL: eleven healing spells add a share s of max health to their heal, s x c x max health (c the upstream
+  spell_power_coefficient, P the healing power). s is 0.15 for Heal, Holy Shock and Holy Beam, 0.25 for
+  Circle of Healing and Lightwell Heal, and 0.1 for the other six. Eight healing impacts are rewritten: each reads minecraft:max_health,
+  from the target or, where the table says so, from the caster, blended with the spell's school at weight 1 / s
+  (plain) or with the 7.5 healing and 2.5 melee blend that keeps the upstream melee share (blended), and its
+  coefficient becomes c x (1 + s). Three impacts (Lightwell Heal and the two relic perks, whose min_power clamps the
+  blended power) are left unchanged, and one impact with minecraft:max_health and coefficient s x c is inserted
+  directly after each.
 
 Every upstream spell file round-trips byte-exactly through json.dumps(indent=2, ensure_ascii=False) with no
 trailing newline (asserted below), so each replacement differs from upstream only in the decided keys.
@@ -90,40 +92,45 @@ FIRE = {
     ("skill_tree_rpgs", "data/skill_tree_rpgs/spell/fire_tier_3_spell_1_modifier_2.json"): (0, 0.3, 0.12),
 }
 
+# The default share of max health for a HEAL row; the rows in the HEAL table below name their own share.
 HEAL_SHARE = 0.1
 # The upstream power_blend of the two blended heals: physical melee at weight 1/3, plus its critical chance and damage.
 HEAL_UPSTREAM_BLEND = [{"school": "spell_power:physical_melee", "power": True, "critical_chance": True,
                         "critical_damage": True, "weight": 0.33333334}]
-# The new blend of the two blended heals. With the x 1.1 coefficient, weights 7.5 (healing) and 2.5 (melee) give
-# c x (0.75 P_heal + 0.25 P_melee), the upstream power, plus 0.1 x c x max health; the melee crit blend is unchanged.
+# The new blend of the two blended heals, which encodes share 0.1. With the x 1.1 coefficient, weights 7.5 (healing) and
+# 2.5 (melee) give c x (0.75 P_heal + 0.25 P_melee), the upstream power, plus 0.1 x c x max health; the melee crit blend is
+# unchanged.
 HEAL_BLENDED = [
     {"school": "spell_power:healing", "power": True, "weight": 7.5},
     {"school": "spell_power:physical_melee", "power": True, "weight": 2.5},
     {"school": "spell_power:physical_melee", "critical_chance": True, "critical_damage": True, "weight": 0.33333334},
 ]
-# (mod, path) -> (impact location, upstream spell_power_coefficient, new coefficient, from_target, kind). The location is
-# ("impacts", i) or ("modifiers", 0, "impacts", i). kind "plain": the upstream impact has no power_blend and is rewritten
-# with a healing-school blend at weight 10 (new = upstream x 1.1). kind "blended": the upstream power_blend is
-# HEAL_UPSTREAM_BLEND and is rewritten to HEAL_BLENDED (new = upstream x 1.1). kind "append": the upstream impact is kept
-# unchanged and one impact is inserted directly after it, with minecraft:max_health and coefficient 0.1 x upstream
-# (new is that share). min_power on the upstream impact clamps only the upstream part, so the appended share is not
-# clamped. from_target False reads the attribute from the caster: the apply_to_caster modifier and the two relic perks.
-# New coefficients are written out, because 1.2 * 1.1 is not exactly 1.32 in floating point.
+# (mod, path) -> (impact location, upstream spell_power_coefficient, new coefficient, from_target, kind, share). The location
+# is ("impacts", i) or ("modifiers", 0, "impacts", i). share is the fraction of max health the heal adds: 0.15 for
+# Heal, Holy Shock and Holy Beam, 0.25 for Circle of Healing and Lightwell Heal, HEAL_SHARE for the rest. kind "plain": the upstream
+# impact has no power_blend and is rewritten with a healing-school blend at weight 1 / share (new = upstream x (1 + share)).
+# kind "blended": the upstream power_blend is HEAL_UPSTREAM_BLEND and is rewritten to HEAL_BLENDED (new = upstream x 1.1,
+# share 0.1). kind "append": the upstream impact is kept unchanged and one impact is inserted directly after it, with
+# minecraft:max_health and coefficient share x upstream (new = upstream x share). min_power on the upstream impact clamps
+# only the upstream part, so the appended share is not clamped. from_target False reads the attribute from the caster: the
+# apply_to_caster modifier and the two relic perks.
+# New coefficients are written out, because products such as 1.2 * 1.1 are not exact in floating point.
 HEAL = {
-    ("paladins", "data/paladins/spell/circle_of_healing.json"): (("impacts", 0), 0.4, 0.44, True, "plain"),
-    ("paladins", "data/paladins/spell/flash_heal.json"): (("impacts", 0), 1.2, 1.32, True, "plain"),
-    ("paladins", "data/paladins/spell/heal.json"): (("impacts", 0), 0.5, 0.55, True, "plain"),
-    ("paladins", "data/paladins/spell/holy_beam.json"): (("impacts", 0), 0.4, 0.44, True, "plain"),
-    ("paladins", "data/paladins/spell/holy_shock.json"): (("impacts", 0), 0.4, 0.44, True, "plain"),
-    ("paladins", "data/paladins/spell/lightwell_heal.json"): (("impacts", 0), 0.35, 0.035, True, "append"),
+    ("paladins", "data/paladins/spell/circle_of_healing.json"): (("impacts", 0), 0.4, 0.5, True, "plain", 0.25),
+    ("paladins", "data/paladins/spell/flash_heal.json"): (("impacts", 0), 1.2, 1.32, True, "plain", HEAL_SHARE),
+    ("paladins", "data/paladins/spell/heal.json"): (("impacts", 0), 0.5, 0.575, True, "plain", 0.15),
+    ("paladins", "data/paladins/spell/holy_beam.json"): (("impacts", 0), 0.4, 0.46, True, "plain", 0.15),
+    ("paladins", "data/paladins/spell/holy_shock.json"): (("impacts", 0), 0.4, 0.46, True, "plain", 0.15),
+    ("paladins", "data/paladins/spell/lightwell_heal.json"): (("impacts", 0), 0.35, 0.0875, True, "append", 0.25),
     ("relics_rpgs", "data/relics_rpgs/spell/greater_perk_defense_block.json"):
-        (("impacts", 0), 0.25, 0.025, False, "append"),
+        (("impacts", 0), 0.25, 0.025, False, "append", HEAL_SHARE),
     ("relics_rpgs", "data/relics_rpgs/spell/greater_perk_heal_danger.json"):
-        (("impacts", 0), 0.3, 0.03, False, "append"),
-    ("skill_tree_rpgs", "data/skill_tree_rpgs/spell/priest_tier_4_spell_2_modifier_1.json"): (("impacts", 0), 0.1, 0.11, True, "plain"),
-    ("paladins", "data/paladins/spell/immolation.json"): (("impacts", 2), 0.5, 0.55, True, "blended"),
+        (("impacts", 0), 0.3, 0.03, False, "append", HEAL_SHARE),
+    ("skill_tree_rpgs", "data/skill_tree_rpgs/spell/priest_tier_4_spell_2_modifier_1.json"):
+        (("impacts", 0), 0.1, 0.11, True, "plain", HEAL_SHARE),
+    ("paladins", "data/paladins/spell/immolation.json"): (("impacts", 2), 0.5, 0.55, True, "blended", HEAL_SHARE),
     ("skill_tree_rpgs", "data/skill_tree_rpgs/spell/paladin_tier_2_spell_2_modifier_2.json"):
-        (("modifiers", 0, "impacts", 0), 0.25, 0.275, False, "blended"),
+        (("modifiers", 0, "impacts", 0), 0.25, 0.275, False, "blended", HEAL_SHARE),
 }
 
 
@@ -152,14 +159,17 @@ def location_text(location):
     return ".".join(f"{location[i]}[{location[i + 1]}]" for i in range(0, len(location), 2))
 
 
-def heal_impact(mod, path, spell, location, old, new, from_target, kind):
+def heal_impact(mod, path, spell, location, old, new, from_target, kind, share):
     """Rewrites one HEAL impact in place, or appends its share impact, and returns the change text. Fails hard on any
     unexpected upstream shape."""
+    if kind == "blended" and share != HEAL_SHARE:
+        raise SystemExit(f"{mod} {path}: blended heal share {share:g} is not {HEAL_SHARE:g}; its 7.5/2.5 blend encodes "
+                         f"{HEAL_SHARE:g}")
     if kind == "append":
-        if abs(new - old * HEAL_SHARE) > 1e-9:
-            raise SystemExit(f"{mod} {path}: share {new:g} is not {old:g} x {HEAL_SHARE:g}")
-    elif abs(new - old * (1 + HEAL_SHARE)) > 1e-9:
-        raise SystemExit(f"{mod} {path}: {new:g} is not {old:g} x {1 + HEAL_SHARE:g}")
+        if abs(new - old * share) > 1e-9:
+            raise SystemExit(f"{mod} {path}: share {new:g} is not {old:g} x {share:g}")
+    elif abs(new - old * (1 + share)) > 1e-9:
+        raise SystemExit(f"{mod} {path}: {new:g} is not {old:g} x {1 + share:g}")
     if spell.get("school") != "spell_power:healing":
         raise SystemExit(f"{mod} {path}: top-level school {spell.get('school')} is not spell_power:healing")
     container, index = impact_slot(spell, location)
@@ -185,8 +195,9 @@ def heal_impact(mod, path, spell, location, old, new, from_target, kind):
         return (f"{location_text(appended_location)} appended: action.heal.spell_power_coefficient {new:g} x {source} "
                 f"max_health")
     if kind == "plain":
-        blend = [{"school": spell["school"], "power": True, "weight": 10.0}]
-        blend_text = "spell_power:healing x10"
+        weight = 1 / share
+        blend = [{"school": spell["school"], "power": True, "weight": weight}]
+        blend_text = f"spell_power:healing x{weight:g}"
     elif kind == "blended":
         if impact.get("power_blend") != HEAL_UPSTREAM_BLEND:
             raise SystemExit(f"{mod} {path} {location_text(location)}: power_blend is not the decided melee blend")
@@ -241,8 +252,8 @@ def patch_spell(mod, path, raw):
         changes.append(f"impacts[{index}].action.damage.spell_power_coefficient {old:g} -> {new:g}")
     heal = HEAL.get((mod, path))
     if heal is not None:
-        location, old, new, from_target, kind = heal
-        changes.append(heal_impact(mod, path, spell, location, old, new, from_target, kind))
+        location, old, new, from_target, kind, share = heal
+        changes.append(heal_impact(mod, path, spell, location, old, new, from_target, kind, share))
     return (dump(spell), changes) if changes else (None, [])
 
 

@@ -77,9 +77,9 @@
   "jar": "paladins-fabric-3.1.3.003+26.2.jar",
   "path": "data/paladins/spell/circle_of_healing.json",
   "upstream_sha256": "0ff8eeced4709a98296f2b77b0d9d5769c6a398f9cfa8fbdbba43413d7c19858",
-  "replacement_sha256": "9a7a89df649c479c002b4816ba7b93422d399fd06ad40e4913a7adecac0a1b21",
+  "replacement_sha256": "1813e9a317dcf0459a71d70d379d7afb68433fcbece59b1b1fd8fbb5cf88b45a",
   "changes": [
-   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.44; power = target max_health blended with spell_power:healing x10"
+   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.5; power = target max_health blended with spell_power:healing x4"
   ],
   "workstreams": [
    "HEAL"
@@ -105,9 +105,9 @@
   "jar": "paladins-fabric-3.1.3.003+26.2.jar",
   "path": "data/paladins/spell/heal.json",
   "upstream_sha256": "eb5d70eee717ecba3a4e481a42bb5219b351702afd753a5d0c487abddf4c2dc7",
-  "replacement_sha256": "873bcbd67246b0b461f9dd7d02228f90d7683de4366cf67aebe0f0a73a377f41",
+  "replacement_sha256": "b9c4f0f2e8ffb86d7926b7def1b7bb712d1ad0779c0496de989d4e00bcfa32ba",
   "changes": [
-   "impacts[0].action.heal.spell_power_coefficient 0.5 -> 0.55; power = target max_health blended with spell_power:healing x10"
+   "impacts[0].action.heal.spell_power_coefficient 0.5 -> 0.575; power = target max_health blended with spell_power:healing x6.66667"
   ],
   "workstreams": [
    "HEAL"
@@ -119,9 +119,9 @@
   "jar": "paladins-fabric-3.1.3.003+26.2.jar",
   "path": "data/paladins/spell/holy_beam.json",
   "upstream_sha256": "dc07b90805b4e1af54076e2ef64c5483d2581ea0cad0cd54d56e3a0c63778bcd",
-  "replacement_sha256": "fa1ac5e294e17022a49c208af7a662f144aa51bc8e9ab32419b3992a27432969",
+  "replacement_sha256": "f16789f2be1a91bfae0c3a0e639a095219f0c7b26fb0104f7e33054ba0adf517",
   "changes": [
-   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.44; power = target max_health blended with spell_power:healing x10"
+   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.46; power = target max_health blended with spell_power:healing x6.66667"
   ],
   "workstreams": [
    "HEAL"
@@ -133,9 +133,9 @@
   "jar": "paladins-fabric-3.1.3.003+26.2.jar",
   "path": "data/paladins/spell/holy_shock.json",
   "upstream_sha256": "6b61e66578ce0aaf9f20e84e4f97b8bd8f81c99e6391b59dae1ae0978a866672",
-  "replacement_sha256": "687d81764a24695a5eb58c51cc5e7dcafb7c5829f000428ffdba6bbf8b896f11",
+  "replacement_sha256": "f969e315c903819fbe69ff3987d97798f1c9fce29727430c17a4439116187be9",
   "changes": [
-   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.44; power = target max_health blended with spell_power:healing x10"
+   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.46; power = target max_health blended with spell_power:healing x6.66667"
   ],
   "workstreams": [
    "HEAL"
@@ -177,9 +177,9 @@
   "jar": "paladins-fabric-3.1.3.003+26.2.jar",
   "path": "data/paladins/spell/lightwell_heal.json",
   "upstream_sha256": "201a50b28727b99d2587da08647e15255a4c5513fe6b20c63e4ec438d5509b26",
-  "replacement_sha256": "88ab90b6c42ff3a8d7a3ef6fd756bfe0541d18953995483721de9bceee95ab37",
+  "replacement_sha256": "91bceec8f7a2367637c26be5ff344f71f97a3cd18f8651ce69f7175e56d794b4",
   "changes": [
-   "impacts[1] appended: action.heal.spell_power_coefficient 0.035 x target max_health"
+   "impacts[1] appended: action.heal.spell_power_coefficient 0.0875 x target max_health"
   ],
   "workstreams": [
    "HEAL"

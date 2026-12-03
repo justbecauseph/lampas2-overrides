@@ -56,13 +56,13 @@
         {
           "school": "spell_power:healing",
           "power": true,
-          "weight": 10.0
+          "weight": 6.666666666666667
         }
       ],
       "action": {
         "type": "HEAL",
         "heal": {
-          "spell_power_coefficient": 0.55
+          "spell_power_coefficient": 0.575
         }
       },
       "visuals": {

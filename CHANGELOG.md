@@ -2,6 +2,18 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.37
+
+- **Lightwell Heal takes a larger share of max health.** Its appended share goes from 0.1 to 0.25 x c x max health, so each pulse adds 8.75% of the target's max health (was 3.5%); the upstream heal from the lightwell's own power is unchanged. Reason: modelled on 3 Dec 2026 with Improved Lightwell and Empowered Well, a pulse healed 14.5% of a tier-geared ally's health at Haven but 6.9% at Pinnacle, 0.7 of a top-of-band zombie's damage on one ally while the well stands; with the new share the model gives 19.8% and 12.1%, and 1.25 zombies at Pinnacle. Model figures only, nothing cast in game; the pulse interval (1.5 s, taken as unhasted) is read from the spell data, not measured.
+
+  Checks run on 3 Dec 2026: `python -I tools/generate_rpg_spell_patches.py --check` passes (77 replacements, 11 of them heals); `./gradlew build -PserverModsDir=../lampas-server-fabric/mods` passes with 336 unit tests, none skipped, and 18 GameTests. Not checked: a real cast of Lightwell Heal, its tooltip and the client decode.
+
+## 1.0.36
+
+- **Priest heals take a larger share of max health.** Heal, Holy Shock and Holy Beam add 0.15 x c x max health (was 0.1), and Circle of Healing adds 0.25 x c x max health (was 0.1). Flash Heal (the paladin's book), Immolation, Lightwell Heal, Sacred Refuge, Seal of Light and the two relic perks stay at 0.1. Heal is the holy wand's spell and Holy Shock the holy staff's, so both also change for a paladin holding one. Reason: modelled on 2 Dec 2026, a holy staff priest's single-target healing (Holy Beam on cooldown, Holy Shock otherwise) fell from 31% of a tier-geared ally's health per second at Haven to 18% at Pinnacle, and Circle of Healing from 25% to 12% of health per cast; with the new shares the model gives 34% and 22%, and 32% and 20%. Model figures only, nothing cast in game.
+
+  Checks run on 2 Dec 2026: `python -I tools/generate_rpg_spell_patches.py --check` passes (77 replacements, 11 of them heals; only the four retuned files differ from 1.0.35), and `./gradlew build -PserverModsDir=../lampas-server-fabric/mods` passes with 336 unit tests, none skipped, and 18 GameTests. `priestHealsUseTheRetunedShares` checks the four retuned heals, Flash Heal and Immolation against `c x P + s x c x max health`. Not checked: a real cast of any of the four spells, their tooltips and the client decode; no GameTest uses a blend weight other than 10.
+
 ## 1.0.35
 
 - **The trash slot stays on its snapped edge when a screen of the same menu type opens at another size.** TrashSlot 26.2.0.3 stores the slot as an offset from the screen's top-left, once per menu type, and re-reads the chosen snap only during a drag. Traveler's Backpack 11.3.4 uses one layout for all backpacks, while its screen height follows the backpack's row count and its width grows by 44 pixels with tanks, so the slot saved on one backpack was drawn over the top-right slots of the player inventory on a taller one. `TrashSlotComponentMixin` wraps `TrashSlotComponent#getAbsoluteSlotX`/`getAbsoluteSlotY` with `@ModifyReturnValue` and returns the saved snap's coordinate for the current screen; range snaps keep the saved coordinate clamped into the range, and a freely placed slot (no snap) or a snap the layout no longer offers keeps the saved position. Gated to TrashSlot 26.2.0.3; any other version logs a WARN and is left unchanged. TrashSlot is compile-only and not bundled.

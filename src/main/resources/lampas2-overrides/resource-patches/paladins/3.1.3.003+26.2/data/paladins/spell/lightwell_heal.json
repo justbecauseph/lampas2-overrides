@@ -94,7 +94,7 @@
       "action": {
         "type": "HEAL",
         "heal": {
-          "spell_power_coefficient": 0.035
+          "spell_power_coefficient": 0.0875
         }
       }
     }

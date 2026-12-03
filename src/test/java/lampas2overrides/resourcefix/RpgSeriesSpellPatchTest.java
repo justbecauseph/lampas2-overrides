@@ -96,22 +96,23 @@ public class RpgSeriesSpellPatchTest {
 
 	/** How a HEAL spell's share is written (tools/generate_rpg_spell_patches.py, HEAL table). */
 	private enum Kind {
-		/** The impact is rewritten with minecraft:max_health and a healing-school blend at weight 10. */
+		/** The impact is rewritten with minecraft:max_health and a healing-school blend at weight 1 / share. */
 		PLAIN,
 		/** The impact is rewritten with minecraft:max_health and the 7.5 healing, 2.5 melee blend. */
 		BLENDED,
-		/** The upstream impact is kept as it is; minecraft:max_health with coefficient 0.1 x c is appended after it. */
+		/** The upstream impact is kept as it is; minecraft:max_health with coefficient share x c is appended after it. */
 		APPEND
 	}
 
 	/**
 	 * One HEAL impact. {@code modifier} is -1 for the spell's own impacts, else the index of {@code modifiers[modifier]}.
-	 * {@code upstream} is the old spell_power_coefficient. {@code patched} is the new coefficient: upstream x 1.1 for PLAIN and
-	 * BLENDED, and the appended share 0.1 x upstream for APPEND. {@code fromTarget} is false where the attribute is read from
-	 * the caster. {@code minPower} is the upstream action's min_power, 1.0 where it has none.
+	 * {@code upstream} is the old spell_power_coefficient. {@code share} is the share of max health the heal adds.
+	 * {@code patched} is the new coefficient: upstream x (1 + share) for PLAIN and BLENDED, and share x upstream for APPEND.
+	 * {@code fromTarget} is false where the attribute is read from the caster. {@code minPower} is the upstream action's
+	 * min_power, 1.0 where it has none.
 	 */
 	private record Heal(int modifier, int impact, double upstream, double patched, boolean fromTarget, Kind kind,
-			double minPower) {
+			double share, double minPower) {
 	}
 
 	/** HEAL (healing share, 1.0.22): "mod version path" -> the healing impact. Written out here, not read from the replacements. */
@@ -147,24 +148,26 @@ public class RpgSeriesSpellPatchTest {
 		coefficient("wizards", RPG, "data/wizards/spell/fire_wall.json", 0, 0.8, 0.32);
 		coefficient("skill_tree_rpgs", "1.6.2+26.2", "data/skill_tree_rpgs/spell/fire_tier_3_spell_1_modifier_2.json", 0, 0.3, 0.12);
 
-		// HEAL: PLAIN and BLENDED heals rewrite the impact with coefficient x 1.1 (c x P + 0.1 x c x max health). APPEND keeps the
-		// upstream impact and adds 0.1 x c x max health after it, which min_power cannot clamp. Max health is the target's,
-		// except for the Paladin tier 2 modifier and the two relic perks (fromTarget false).
-		heal("paladins", RPG, "data/paladins/spell/circle_of_healing.json", -1, 0, 0.4, 0.44, true, Kind.PLAIN);
-		heal("paladins", RPG, "data/paladins/spell/flash_heal.json", -1, 0, 1.2, 1.32, true, Kind.PLAIN);
-		heal("paladins", RPG, "data/paladins/spell/heal.json", -1, 0, 0.5, 0.55, true, Kind.PLAIN);
-		heal("paladins", RPG, "data/paladins/spell/holy_beam.json", -1, 0, 0.4, 0.44, true, Kind.PLAIN);
-		heal("paladins", RPG, "data/paladins/spell/holy_shock.json", -1, 0, 0.4, 0.44, true, Kind.PLAIN);
-		heal("paladins", RPG, "data/paladins/spell/immolation.json", -1, 2, 0.5, 0.55, true, Kind.BLENDED);
-		heal("paladins", RPG, "data/paladins/spell/lightwell_heal.json", -1, 0, 0.35, 0.035, true, Kind.APPEND);
+		// HEAL: each heal adds its share s of max health, s x c x max health. PLAIN and BLENDED heals rewrite the impact with
+		// coefficient c x (1 + s), so the heal is c x P + s x c x max health. APPEND keeps the upstream impact and adds
+		// s x c x max health after it, which min_power cannot clamp. s is 0.15 for Heal, Holy Shock and Holy Beam,
+		// 0.25 for Circle of Healing and Lightwell Heal, and 0.1 for the rest. Max health is the target's, except for the Paladin tier 2 modifier
+		// and the two relic perks (fromTarget false).
+		heal("paladins", RPG, "data/paladins/spell/circle_of_healing.json", -1, 0, 0.4, 0.5, true, Kind.PLAIN, 0.25);
+		heal("paladins", RPG, "data/paladins/spell/flash_heal.json", -1, 0, 1.2, 1.32, true, Kind.PLAIN, 0.1);
+		heal("paladins", RPG, "data/paladins/spell/heal.json", -1, 0, 0.5, 0.575, true, Kind.PLAIN, 0.15);
+		heal("paladins", RPG, "data/paladins/spell/holy_beam.json", -1, 0, 0.4, 0.46, true, Kind.PLAIN, 0.15);
+		heal("paladins", RPG, "data/paladins/spell/holy_shock.json", -1, 0, 0.4, 0.46, true, Kind.PLAIN, 0.15);
+		heal("paladins", RPG, "data/paladins/spell/immolation.json", -1, 2, 0.5, 0.55, true, Kind.BLENDED, 0.1);
+		heal("paladins", RPG, "data/paladins/spell/lightwell_heal.json", -1, 0, 0.35, 0.0875, true, Kind.APPEND, 0.25);
 		heal("relics_rpgs", "1.4.1+26.2", "data/relics_rpgs/spell/greater_perk_defense_block.json", -1, 0, 0.25, 0.025, false,
-				Kind.APPEND, 8.0);
+				Kind.APPEND, 0.1, 8.0);
 		heal("relics_rpgs", "1.4.1+26.2", "data/relics_rpgs/spell/greater_perk_heal_danger.json", -1, 0, 0.3, 0.03, false,
-				Kind.APPEND, 10.0);
+				Kind.APPEND, 0.1, 10.0);
 		heal("skill_tree_rpgs", "1.6.2+26.2", "data/skill_tree_rpgs/spell/priest_tier_4_spell_2_modifier_1.json", -1, 0, 0.1, 0.11,
-				true, Kind.PLAIN);
+				true, Kind.PLAIN, 0.1);
 		heal("skill_tree_rpgs", "1.6.2+26.2", "data/skill_tree_rpgs/spell/paladin_tier_2_spell_2_modifier_2.json", 0, 0, 0.25,
-				0.275, false, Kind.BLENDED);
+				0.275, false, Kind.BLENDED, 0.1);
 	}
 
 	private static final Set<String> PHYSICAL = Set.of(
@@ -296,7 +299,7 @@ public class RpgSeriesSpellPatchTest {
 						JsonObject own = new JsonObject();
 						own.addProperty("school", expected.get("school").getAsString());
 						own.addProperty("power", true);
-						own.addProperty("weight", 10.0);
+						own.addProperty("weight", 1 / heal.share());
 						JsonArray blend = new JsonArray();
 						blend.add(own);
 						rebuilt.add("power_blend", blend);
@@ -393,8 +396,9 @@ public class RpgSeriesSpellPatchTest {
 	 * The HEAL rule, read from each replacement alone. Each HEAL impact's power is its attribute value (max health) when it has an
 	 * attribute and the healing power otherwise; a power_blend replaces it with (base + sum of w x P) / (1 + sum of w) over its
 	 * power entries; the power is clamped to min_power (1.0 when absent); the heal is that power times the coefficient. At max
-	 * health 380, healing power 47 and melee power 90, a PLAIN or APPEND replacement must heal c x max(47, min_power) + 0.1 x c
-	 * x 380, and a BLENDED one c x (0.75 x 47 + 0.25 x 90) + 0.1 x c x 380, where c is the upstream coefficient. The
+	 * health 380, healing power 47 and melee power 90, a PLAIN or APPEND replacement must heal c x max(47, min_power) + s x c
+	 * x 380, and a BLENDED one c x (0.75 x 47 + 0.25 x 90) + s x c x 380, where c is the upstream coefficient and s the row's
+	 * share (0.1 for the blended rows, which the 7.5 and 2.5 weights encode). The
 	 * attribute_from_target flag is present and true exactly for the target-read rows; for APPEND it is on the appended impact.
 	 */
 	@Test
@@ -427,9 +431,25 @@ public class RpgSeriesSpellPatchTest {
 			double upstreamPower = heal.kind() == Kind.BLENDED
 				? 0.75 * healingPower + 0.25 * meleePower
 				: Math.max(healingPower, heal.minPower());
-			double expected = heal.upstream() * upstreamPower + 0.1 * heal.upstream() * maxHealth;
+			double expected = heal.upstream() * upstreamPower + heal.share() * heal.upstream() * maxHealth;
 			assertEquals(expected, healFromReplacement(replaced, maxHealth, healingPower, meleePower), 1e-6, key);
 		}
+	}
+
+	/**
+	 * The 1.0.36 and 1.0.37 shares, from c x P + s x c x max health at max health 380, healing power 47 and melee power 90. The expected
+	 * values are worked out from that requirement: Heal (c 0.5, s 0.15), Holy Shock and Holy Beam (0.4, 0.15; their damage
+	 * impacts are not summed), Circle of Healing (0.4, 0.25), Lightwell Heal (0.35, 0.25, appended after its unchanged impact), and Flash Heal (1.2) and Immolation, which stay at s 0.1.
+	 */
+	@Test
+	void priestHealsUseTheRetunedShares() throws IOException {
+		assertEquals(102.0, referenceHeal("paladins", RPG, "data/paladins/spell/flash_heal.json"), 1e-6, "flash_heal");
+		assertEquals(52.0, referenceHeal("paladins", RPG, "data/paladins/spell/heal.json"), 1e-6, "heal");
+		assertEquals(41.6, referenceHeal("paladins", RPG, "data/paladins/spell/holy_beam.json"), 1e-6, "holy_beam");
+		assertEquals(41.6, referenceHeal("paladins", RPG, "data/paladins/spell/holy_shock.json"), 1e-6, "holy_shock");
+		assertEquals(56.8, referenceHeal("paladins", RPG, "data/paladins/spell/circle_of_healing.json"), 1e-6, "circle_of_healing");
+		assertEquals(47.875, referenceHeal("paladins", RPG, "data/paladins/spell/immolation.json"), 1e-6, "immolation");
+		assertEquals(49.7, referenceHeal("paladins", RPG, "data/paladins/spell/lightwell_heal.json"), 1e-6, "lightwell_heal");
 	}
 
 	/**
@@ -462,7 +482,7 @@ public class RpgSeriesSpellPatchTest {
 		JsonObject share = impacts.get(1).getAsJsonObject();
 		assertEquals("minecraft:max_health", share.get("attribute").getAsString());
 		assertTrue(share.get("attribute_from_target").getAsBoolean());
-		assertEquals(0.035, share.getAsJsonObject("action").getAsJsonObject("heal").get("spell_power_coefficient").getAsDouble(),
+		assertEquals(0.0875, share.getAsJsonObject("action").getAsJsonObject("heal").get("spell_power_coefficient").getAsDouble(),
 			1e-12);
 	}
 
@@ -608,13 +628,13 @@ public class RpgSeriesSpellPatchTest {
 	}
 
 	private static void heal(String modId, String version, String path, int modifier, int impact, double upstream,
-			double patched, boolean fromTarget, Kind kind) {
-		heal(modId, version, path, modifier, impact, upstream, patched, fromTarget, kind, 1.0);
+			double patched, boolean fromTarget, Kind kind, double share) {
+		heal(modId, version, path, modifier, impact, upstream, patched, fromTarget, kind, share, 1.0);
 	}
 
 	private static void heal(String modId, String version, String path, int modifier, int impact, double upstream,
-			double patched, boolean fromTarget, Kind kind, double minPower) {
-		HEAL.put(modId + " " + version + " " + path, new Heal(modifier, impact, upstream, patched, fromTarget, kind, minPower));
+			double patched, boolean fromTarget, Kind kind, double share, double minPower) {
+		HEAL.put(modId + " " + version + " " + path, new Heal(modifier, impact, upstream, patched, fromTarget, kind, share, minPower));
 	}
 
 	/** The object that holds the heal's impacts: the spell itself, or {@code modifiers[modifier]}. */
@@ -673,6 +693,13 @@ public class RpgSeriesSpellPatchTest {
 			total += action.getAsJsonObject("heal").get("spell_power_coefficient").getAsDouble() * power;
 		}
 		return total;
+	}
+
+	/** The HEAL total of one replacement at max health 380, healing power 47 and melee power 90. */
+	private static double referenceHeal(String modId, String version, String path) throws IOException {
+		ResourcePatch patch = ResourcePatchRegistry.findPatch(modId, version, path);
+		assertNotNull(patch, path);
+		return healFromReplacement(replacementJson(patch), 380, 47, 90);
 	}
 
 	private static JsonObject replacementJson(ResourcePatch patch) throws IOException {
