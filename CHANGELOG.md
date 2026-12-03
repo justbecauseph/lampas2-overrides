@@ -2,6 +2,17 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.38
+
+- **WalksyLib no longer checks Modrinth for updates.** WalksyLib 2.0.7 keeps its "Notify For New Updates" option in a per-user file outside the instance (`%APPDATA%\WalksyLib\walksylib.json` on Windows) and imports the pack's `config/WalksyLib/walksylib.json` only when that file has no Appearance section. The pack's seed, which turns the option off, therefore did nothing for anyone who had run WalksyLib before, and the update toast kept firing. With the option on, WalksyLib asks Modrinth about itself and every Walksy mod, shows a toast for each newer release and offers to download it into `mods/`. `WalksyLibMixin` replaces the `AppearanceConfig#checksForUpdates` read inside `WalksyLib#applyUpdateChecks` with false (`@ModifyExpressionValue`), so `applyUpdateChecks` calls `ModUpdates#stopChecking` instead of `checkAll` and skips the startup changelog request. The getter is not touched. It is also the option's getter, which WalksyLib writes back to the per-user file on every save, so overriding it would turn the option off in the player's other instances. Activation requires WalksyLib; there is no version gate.
+
+  Checks run on 3 Dec 2026:
+  - `WalksyLibUpdatesContractTest` (7) passes against WalksyLib 2.0.7+26.2 (SHA-256 `310c8fd5…b99a`). It checks that `applyUpdateChecks` reads the option once and calls `stopChecking` on false. It pins every caller and method reference of the getter (`applyUpdateChecks` and the option getter in `AppearanceConfig#config`), of `ModUpdates#checkAll` (`applyUpdateChecks`), of `ModUpdate#check` (the `checkAll` thread) and of `Changelog#ensureLoaded`/`refresh` (`applyUpdateChecks` and the changelog pane).
+  - A dev client with Fabric API 0.161.0 and WalksyLib 2.0.7 logged `Disabled the WalksyLib update check; the pack pins its version` and `Mixing WalksyLibMixin ... into main.walksy.lib.core.WalksyLib`, with `"Notify For New Updates": true` in the per-user file. After a clean close, WalksyLib had rewritten that file and its content was unchanged, `true` included.
+  - `./gradlew build -PserverModsDir=../lampas-server-fabric/mods` passes.
+
+  Not checked: that no toast appears over a longer session, and the pack client.
+
 ## 1.0.37
 
 - **Lightwell Heal takes a larger share of max health.** Its appended share goes from 0.1 to 0.25 x c x max health, so each pulse adds 8.75% of the target's max health (was 3.5%); the upstream heal from the lightwell's own power is unchanged. Reason: modelled on 3 Dec 2026 with Improved Lightwell and Empowered Well, a pulse healed 14.5% of a tier-geared ally's health at Haven but 6.9% at Pinnacle, 0.7 of a top-of-band zombie's damage on one ally while the well stands; with the new share the model gives 19.8% and 12.1%, and 1.25 zombies at Pinnacle. Model figures only, nothing cast in game; the pulse interval (1.5 s, taken as unhasted) is read from the spell data, not measured.

@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"package": "lampas2overrides.client.walksylibupdates.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.client.walksylibupdates.WalksyLibUpdatesMixinPlugin",
+	"client": ["WalksyLibMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

@@ -11,6 +11,7 @@ nothing unless Continuity, Elytra Contrails or More Bed Variants registers a lis
 | [Figura chat heads](#figura-chat-heads) | Figura + Chatting | Draws the Figura avatar's face in Chatting's chat heads instead of the vanilla skin |
 | [Figura avatars under Punchy! Moves](#figura-avatars-under-punchy-moves) | Figura + Punchy! Moves | Lays Figura avatars flat for elytra flight and swimming, as Punchy! Moves lays the vanilla model |
 | [Punchy! Moves update check](#punchy-moves-update-check) | Punchy! Moves | Stops the Modrinth update request and the update toast |
+| [WalksyLib update check](#walksylib-update-check) | WalksyLib | Keeps WalksyLib's Modrinth update check, update toasts and download offers off, whatever its per-user setting says |
 | [Lootr fast item frames](#lootr--fast-item-frames) | Lootr + Fast Item Frames | Converts Lootr item-frame entities into blocks while preserving per-player loot |
 | [Underground Village fixes](#underground-village-fixes) | Underground Village 2.1.1 | Repairs obsolete/absent-mod loot tables and worldgen structure/pool data defects |
 | [Additional Lanterns chunk loading](#additional-lanterns-chunk-loading) | Additional Lanterns 1.1.2 | Prevents redstone neighbor checks from synchronously loading unloaded chunks |
@@ -1154,6 +1155,31 @@ cancels `initialize` before the request starts; with no result, the toast never 
 Activation requires Punchy! Moves; there is no version gate. The `initialize(String, String, String)` descriptor was
 checked with `javap` in Punchy! Moves 1.0.4 and 1.0.5, and a changed descriptor fails at startup. Punchy! (first person)
 3.1a and 3.1b make no update request, so nothing is needed for it.
+
+## WalksyLib update check
+
+WalksyLib checks Modrinth for newer releases of itself and of every Walksy mod, shows a toast for each and offers to
+download the new jar into `mods/`, which would replace the version the pack pins. Its "Notify For New Updates" option
+(Appearance > Notifications) turns this off, but WalksyLib 2.0.7 stores Appearance in a per-user file outside the
+instance: `%APPDATA%\WalksyLib\walksylib.json` on Windows, `~/Library/Application Support/WalksyLib/` on macOS and
+`$XDG_CONFIG_HOME/walksylib/` or `~/.config/walksylib/` elsewhere. It imports the instance's
+`config/WalksyLib/walksylib.json` (`Config#importSeed`) only when that file has no Appearance section, so the pack's seed
+has no effect for anyone who has run WalksyLib before, in any instance.
+
+`WalksyLibMixin` replaces the value of the `AppearanceConfig#checksForUpdates` call inside `WalksyLib#applyUpdateChecks`
+with false (`@ModifyExpressionValue`). `applyUpdateChecks` then takes WalksyLib's own "off" branch,
+`ModUpdates#stopChecking`, so neither the update check nor the startup changelog request starts. The getter itself is
+left alone: `AppearanceConfig#config` also passes it as the option's getter, which WalksyLib's screen shows and its
+serializer writes back to the per-user file on every save (at the latest when the game closes). Overriding the getter
+would turn the option off in the player's other instances too. The option keeps its stored value and its screen toggle,
+and has no effect in Lampas. The changelog pane still fetches the WalksyLib changelog when a player opens it or clicks
+its refresh or "Try Again" button; that request shows no toast.
+
+Activation requires WalksyLib; there is no version gate. `WalksyLibUpdatesContractTest` reads WalksyLib 2.0.7+26.2 (the
+pack's build). It checks that `applyUpdateChecks` reads the option exactly once and that its false branch calls
+`stopChecking`, and it pins every caller and method reference of the option getter, `ModUpdates#checkAll`,
+`ModUpdate#check` and `Changelog#ensureLoaded`/`refresh`. A new caller fails the test, and a changed target fails at
+startup.
 
 ## Figura ↔ ReplayMod
 
