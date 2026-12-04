@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.betterendknockback.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.betterendknockback.BetterEndKnockbackMixinPlugin",
+	"mixins": [
+		"BetterEndKnockbackMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

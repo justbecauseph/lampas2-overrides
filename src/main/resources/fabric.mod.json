@@ -140,6 +140,9 @@
 			"config": "lampas2-overrides.additionallanterns.mixins.json"
 		},
 		{
+			"config": "lampas2-overrides.betterendknockback.mixins.json"
+		},
+		{
 			"config": "lampas2-overrides.customname.mixins.json"
 		},
 		{
@@ -183,6 +186,7 @@
 		"better_lib": "*",
 		"underground_village": "*",
 		"additionallanterns": "*",
+		"betterend": "*",
 		"incendium": "5.5.1",
 		"visualworkbench": "*",
 		"gravestones": "*",

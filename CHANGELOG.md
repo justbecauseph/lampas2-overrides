@@ -2,6 +2,17 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.39
+
+- **BetterEnd no longer adds the weapon's Attack Knockback to every hit's base knockback.** BetterEnd 26.201.6's `LivingEntityMixin#be_increaseKnockback` (`@ModifyArg` on the `knockback` call in `LivingEntity#dealDefaultKnockback`) returned 0.4 plus the last `minecraft:attack_knockback` modifier on the attacker's main-hand item, which includes Apotheosis' Forceful affix and Tyrannical gem. That push was not halved and went around Apothic Attributes' new "Max Melee Knockback" cap on `LivingEntity#getKnockback`: a mythic Forceful 1.5 weapon with Knockback II pushed a target at rest at 1.95 blocks a tick instead of 1.2, and BetterEnd hammers counted their Attack Knockback twice. `BetterEndKnockbackMixin` injects at the head of BetterEnd's merged handler through MixinSquared's `@TargetHandler` and returns the argument unchanged. Gated on BetterEnd 26.201.6; another version logs a WARN. Common-side.
+
+  Checks run on 4 Dec 2026:
+  - `BetterEndKnockbackContractTest` (4) passes against better-end-26.201.6.jar (SHA-256 `6399628c…df88`, Modrinth `gc8OEnCC` version `caQSJrrF`).
+  - The GameTest server with BetterEnd 26.201.6, BCLib 26.201.6, WorldWeaver 26.201.6 and WunderLib 26.201.2 added through `-Dfabric.addMods` logged `Enabled the BetterEnd 26.201.6 knockback fix` and `Mixing BetterEndKnockbackMixin ... into net.minecraft.world.entity.LivingEntity`, and all 18 GameTests passed. The exported `LivingEntity` shows `modify$bde000$betterend$be_increaseKnockback` calling `lampas2$keepBaseKnockback` first and returning its value when cancelled.
+  - `./gradlew build` passes.
+
+  Not checked: a hit in game, and a dedicated server with the full pack.
+
 ## 1.0.38
 
 - **WalksyLib no longer checks Modrinth for updates.** WalksyLib 2.0.7 keeps its "Notify For New Updates" option in a per-user file outside the instance (`%APPDATA%\WalksyLib\walksylib.json` on Windows) and imports the pack's `config/WalksyLib/walksylib.json` only when that file has no Appearance section. The pack's seed, which turns the option off, therefore did nothing for anyone who had run WalksyLib before, and the update toast kept firing. With the option on, WalksyLib asks Modrinth about itself and every Walksy mod, shows a toast for each newer release and offers to download it into `mods/`. `WalksyLibMixin` replaces the `AppearanceConfig#checksForUpdates` read inside `WalksyLib#applyUpdateChecks` with false (`@ModifyExpressionValue`), so `applyUpdateChecks` calls `ModUpdates#stopChecking` instead of `checkAll` and skips the startup changelog request. The getter is not touched. It is also the option's getter, which WalksyLib writes back to the per-user file on every save, so overriding it would turn the option off in the player's other instances. Activation requires WalksyLib; there is no version gate.

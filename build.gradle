@@ -98,6 +98,9 @@ dependencies {
 	// layout API. TrashSlotSnapTest runs the real snap providers and TrashSlotSnapContractTest reads its bytecode. Not bundled.
 	compileOnly("maven.modrinth:trashslot:${project.trashslot_version}") { transitive = false }
 	testRuntimeOnly("maven.modrinth:trashslot:${project.trashslot_version}") { transitive = false }
+	// BetterEndKnockbackContractTest reads BetterEnd 26.201.6's LivingEntityMixin and mixin config. The fix binds no BetterEnd
+	// class at compile time (MixinSquared targets the handler by name), so nothing is compile-only or bundled.
+	testRuntimeOnly("maven.modrinth:gc8OEnCC:${project.betterend_version}") { transitive = false }
 	// DefaultPacksContractTest reads Fabric API's built-in pack registration path and the pack IDs that Continuity,
 	// Elytra Contrails and More Bed Variants register, from the versions the pack ships. None of them is bundled.
 	testRuntimeOnly(fabricApi.module("fabric-resource-loader-v1", project.fabric_api_version)) { transitive = false }

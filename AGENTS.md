@@ -3,12 +3,12 @@
 This repo is a Fabric mod for Minecraft 26.2 holding compatibility fixes between mods that do not
 know about each other: the Figura ↔ ReplayMod avatar bridge, Figura avatars in Chatting's chat
 heads, Figura avatars under Punchy! Moves' root-part body tilt, the Punchy! Moves and WalksyLib update checks, Lootr item frames converted into Fast Item Frames blocks, Underground Village's stale loot data and 2.1.1 worldgen structure/pool defects,
-Additional Lanterns 1.1.2 unloaded-chunk redstone checks, Mob Filter presence-activated threaded-worldgen
+Additional Lanterns 1.1.2 unloaded-chunk redstone checks, BetterEnd 26.201.6 adding the held weapon's Attack Knockback to every hit's base knockback, Mob Filter presence-activated threaded-worldgen
 entity-discard deadlock and missing dimension context, Beautiful Enchanted Books and Beautiful
 Potions stale item-model keys after resource reload, Visual Workbench tag reloads under
 Puzzles Lib, Gravestones death inscriptions and glowing outline, Jade entity nameplate suppression, Jade ↔ Custom Name display name bridge, Custom Name 0.4.4-26.2 multi-word player-name parsing, the Custom Name operator gate on `/name other`, `/name nickname` and `/itemname` (any installed version, inspected on 0.4.4-26.2), the version-gated Wilder Delights 1.0.0-26.2 creative tab icon under Wilder Wild 4.3, Better Lib demo villager suppression, version-gated Incendium Legacy 5.5.1 tick-function optimization, version-gated Builder's Boundry 0.2 and Dungeons and Taverns 5.3.2 tick-function optimizations, the ungated Gardener's Dream pot-break-check optimization (audited on 2.6), the version-gated Lootr 1.24.41.124 container tick-delay gate, the version-gated
 IllagerBlabber 1.1.0 voice-registry leak fix, Critical Strike crits for thrown tridents, the ungated hotbar slot resync after respawn, Voxy 0.2.19-beta reverse-Z depth under Iris 1.11.4 shader packs, Voxy errors kept out of chat, Magic Vibe Decorations scheduled block ticks turned off (any version, by block namespace), Status Effect Bars duration bars placed on VanillaHUD's effect icons, Fancy World Animations 1.3.4 animation culling under EntityCulling 1.12.0, Signs Faster 1.0.3 sign text for signs with a blank first line, Diagonal Blocks 26.2.0 rotated bars post on diagonal iron/copper bars, the TrashSlot 26.2.0.3 trash slot re-snapped to the current screen size (Traveler's Backpack screens), five Continuity, Elytra Contrails and More Bed Variants built-in resource packs selected by default, Wall-Jump TXF elytra takeoff suppression during wall clings, an 8-tick post-wall-jump grace window, and available double jumps (any version, audited on `26.2-1.3.8-fabric`), Just Enough Filters 3.2.0 `@Inject` parameter-slot corruption under R8-shrunk JEI 30.48.0.244, plus a version-gated virtual resource patcher for defective mod `pack.mcmeta` files and worldgen resources (Formations Overworld, Grim Kingdoms, Pyrite, Easter's Delight, Wilder Wild 4.3.3, Spanish Delight 26.2-1.0.11, Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2 and Trek B0.6.2 waystone pools), the Rogues 3.1.3.003+26.2 Sharpness definition, the seven Paladins and Rogues 3.1.3.003+26.2 aeternium weapon recipes, and 77 RPG Series spell patches (martial cooldowns ignore haste; crowd-control apply limits raised; Fire Wall and Meteor burning ground damage x0.4; eleven heals add a share of c x max health: 0.15 for Heal, Holy Shock and Holy Beam, 0.25 for Circle of Healing and Lightwell Heal, 0.1 for the rest (12% for Flash Heal)). The first two
-features, Visual Workbench, Gravestones, Jade nameplates, Jade Custom Name, Beautiful item models, the hotbar slot resync, the Voxy reverse-Z fix, the Voxy chat suppression, the Status Effect Bars alignment under VanillaHUD, the Fancy World Animations culling under EntityCulling (its canceller is common-side), the Signs Faster blank-line fix, the Diagonal Blocks rotated bars post fix, the TrashSlot snap re-resolution, the default-selected built-in packs, and the Just Enough Filters + JEI fix are client-only; the Custom Name space fix, the Custom Name operator gate, Better Lib demo villager suppression, Incendium, Builder's Boundry, Dungeons and Taverns and Gardener's Dream datapacks, IllagerBlabber registry fix, Lootr tick-delay gate, Magic Vibe Decorations tick cancel, thrown-trident crits, and virtual resource patcher are common-side and must also run on a dedicated server; the Wall-Jump TXF elytra compatibility has client mixins and a common C2S packet (`walljumpelytra`) registered when `walljump` is loaded; the Wilder Delights tab icon fix is registered common-side because it targets Wilder Delights' main entrypoint class, though only the client runs the icon supplier; the Lootr ↔ Fast Item Frames bridge has common server
+features, Visual Workbench, Gravestones, Jade nameplates, Jade Custom Name, Beautiful item models, the hotbar slot resync, the Voxy reverse-Z fix, the Voxy chat suppression, the Status Effect Bars alignment under VanillaHUD, the Fancy World Animations culling under EntityCulling (its canceller is common-side), the Signs Faster blank-line fix, the Diagonal Blocks rotated bars post fix, the TrashSlot snap re-resolution, the default-selected built-in packs, and the Just Enough Filters + JEI fix are client-only; the Custom Name space fix, the Custom Name operator gate, Better Lib demo villager suppression, Incendium, Builder's Boundry, Dungeons and Taverns and Gardener's Dream datapacks, BetterEnd knockback fix, IllagerBlabber registry fix, Lootr tick-delay gate, Magic Vibe Decorations tick cancel, thrown-trident crits, and virtual resource patcher are common-side and must also run on a dedicated server; the Wall-Jump TXF elytra compatibility has client mixins and a common C2S packet (`walljumpelytra`) registered when `walljump` is loaded; the Wilder Delights tab icon fix is registered common-side because it targets Wilder Delights' main entrypoint class, though only the client runs the icon supplier; the Lootr ↔ Fast Item Frames bridge has common server
 hooks and client renderer hooks, so the mod's declared environment is `*`. Read this file fully
 before touching anything; most of it is knowledge that cost real time to establish and is not
 recoverable from the code.
@@ -73,6 +73,7 @@ disable an unrelated feature.
 | Trek B0.6.2 (`mr_trek`, declared version `1-B0.6.2`) | `../lampas-server-fabric/mods/trek-B0.6.2.jar` (SHA-256 `5ea0837a…c022`) |
 | Waystones 26.2.0.13 (`waystones`) | `../lampas-server-fabric/mods/waystones-fabric-26.2-26.2.0.13.jar` (SHA-256 `d6cb9d9f…eff0`); source of the plaza templates in `src/test/resources/upstream/waystones/26.2.0.13/` and of the shipped copies in `src/main/resources/data/lampas/structure/village/waystone_plaza/` |
 | WalksyLib 2.0.7+26.2 (`walksylib`) | `../lampas-pipeline/.lampas/cache/modrinth/7P86n6Vg/PfFrL55n/WalksyLib-2.0.7+26.2.jar` (SHA-256 `310c8fd5…b99a`, Modrinth `7P86n6Vg` version `PfFrL55n`); test-only Modrinth dependency read by `WalksyLibUpdatesContractTest` |
+| BetterEnd 26.201.6 (`betterend`, Modrinth `gc8OEnCC` version `caQSJrrF`) | `../lampas-server-fabric/mods/better-end-26.201.6.jar` (SHA-256 `6399628c…df88`); test-only Modrinth dependency read by `BetterEndKnockbackContractTest`. A runtime check also needs `bclib-26.201.6.jar`, `worldweaver-26.201.6.jar` (mod ID `wover`) and `wunderlib-26.201.2.jar` from the same folder |
 | Mob Filter 0.28.1+26.2 | `../lampas-server-fabric/mods/mobfilter-fabric-0.28.1+26.2.jar` |
 | Formations Overworld 1.0.5+c | `../lampas-server-fabric/mods/formationsoverworld-1.0.5c-mc1.21+.jar` |
 | Grim Kingdoms 2.0.3 | `../lampas-server-fabric/mods/grim-kingdoms-lost-structures-ruins-2.0.3.jar` |
@@ -218,6 +219,14 @@ WARN, so check the three commands by hand after an upgrade. The GameTest server 
 `DedicatedServer`, so the dedicated-server check is a separate `runServer` run. Provider-granted gated nodes and the
 clear-name click event are not exercised by any test.
 `customname:other` is not exercised by any test.
+
+For the BetterEnd knockback fix, copy BetterEnd, BCLib, WorldWeaver and WunderLib (see *Reference jars*) into an empty
+folder and run `./gradlew runGameTest` with `JAVA_TOOL_OPTIONS="-Dfabric.addMods=<folder> -Dmixin.debug.export=true"`.
+Startup must log `Enabled the BetterEnd 26.201.6 knockback fix`, `build/run/gameTest/logs/debug.log` must show
+`Mixing BetterEndKnockbackMixin ... into net.minecraft.world.entity.LivingEntity`, and the exported
+`build/run/gameTest/.mixin.out/class/net/minecraft/world/entity/LivingEntity.class` must show
+`modify$…$betterend$be_increaseKnockback` calling `lampas2$keepBaseKnockback` before anything else. Knockback in a real
+hit is not covered by any test.
 
 For the Voxy chat suppression (Sodium 0.9.2 and Voxy 0.2.19-beta in `run/mods/`), startup must log `Enabled Voxy error
 suppression in chat (errors still go to the log)`, and `VoxyLoggerMixin` must appear applying into
@@ -547,6 +556,16 @@ Zip-level and format work can be tested outside the game entirely; that is how `
   The mixins activate whenever Mob Filter is installed; the compile/test bytecode contract is pinned to
   inspected 0.28.1+26.2. Other versions activate but are not claimed as inspected or tested. Required
   injection contracts deliberately fail startup if a call site moves or disappears.
+- **BetterEnd 26.201.6 adds the attacker's main-hand Attack Knockback to the base knockback of every hurt.** Its
+  `LivingEntityMixin` (priority 200, common, no plugin) stores `source.getEntity()` at `hurtServer` HEAD (`be_hurt`), and
+  `be_increaseKnockback` is a `@ModifyArg` on the `knockback(DDDLDamageSource;F)V` call in `dealDefaultKnockback`
+  returning `0.4 + be_getKnockback(attacker.getMainHandItem())`, the amount of the last `ATTACK_KNOCKBACK` modifier from
+  `ItemStack.forEachModifier(MAINHAND, …)`. Apothic Attributes' `ItemStackAttributeModifiersMixin` feeds Apotheosis affix
+  and gem modifiers into that overload, so Forceful and Tyrannical counted there unhalved and outside Apothic Attributes'
+  "Max Melee Knockback" cap on `getKnockback`. `betterendknockback` cancels that handler only, with MixinSquared's
+  `@TargetHandler(prefix = "modify")` at priority 1500; a whole-mixin `MixinCanceller` would also drop BetterEnd's
+  attributes, effect immunities and `be_hurt`. Re-audit `be_increaseKnockback` (`BetterEndKnockbackContractTest`) before
+  widening the version gate.
 - **Visual Workbench dynamically creates replacement crafting-table blocks and copies the source block's bound tags into them.**
   Puzzles Lib's `copyBoundTags` assumes a target's tags are either empty or identical. ReplayMod
   playback and repeated client configuration reloads cause client tags to be reloaded in the same
@@ -816,6 +835,9 @@ customnamepermissions/
 wilderdelights/
   WilderDelightsMixinPlugin applies only to Wilder Delights 1.0.0-26.2 (common-side, server-safe)
   mixin/                    redirects the WWItems.SPLIT_COCONUT read in the tab icon supplier to a registry lookup
+betterendknockback/
+  BetterEndKnockbackMixinPlugin applies only to BetterEnd 26.201.6 (common-side, server-safe); WARNs on any other version
+  mixin/                    MixinSquared @TargetHandler @Inject HEAD on BetterEnd's be_increaseKnockback; returns its argument
 illagerblabber/
   IllagerBlabberProfile     exact mod ID, version and JAR SHA-256 gate; names vendor classes only as strings
   IllagerBlabberMixinPlugin applies only to the audited 1.1.0 artifact (common-side, server-safe)

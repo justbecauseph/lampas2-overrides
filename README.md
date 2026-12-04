@@ -12,6 +12,7 @@ nothing unless Continuity, Elytra Contrails or More Bed Variants registers a lis
 | [Figura avatars under Punchy! Moves](#figura-avatars-under-punchy-moves) | Figura + Punchy! Moves | Lays Figura avatars flat for elytra flight and swimming, as Punchy! Moves lays the vanilla model |
 | [Punchy! Moves update check](#punchy-moves-update-check) | Punchy! Moves | Stops the Modrinth update request and the update toast |
 | [WalksyLib update check](#walksylib-update-check) | WalksyLib | Keeps WalksyLib's Modrinth update check, update toasts and download offers off, whatever its per-user setting says |
+| [BetterEnd weapon knockback](#betterend-weapon-knockback) | BetterEnd 26.201.6 | Stops BetterEnd adding the held weapon's Attack Knockback to every hit's base knockback, so Apothic Attributes' melee knockback cap holds |
 | [Lootr fast item frames](#lootr--fast-item-frames) | Lootr + Fast Item Frames | Converts Lootr item-frame entities into blocks while preserving per-player loot |
 | [Underground Village fixes](#underground-village-fixes) | Underground Village 2.1.1 | Repairs obsolete/absent-mod loot tables and worldgen structure/pool data defects |
 | [Additional Lanterns chunk loading](#additional-lanterns-chunk-loading) | Additional Lanterns 1.1.2 | Prevents redstone neighbor checks from synchronously loading unloaded chunks |
@@ -1180,6 +1181,27 @@ pack's build). It checks that `applyUpdateChecks` reads the option exactly once 
 `stopChecking`, and it pins every caller and method reference of the option getter, `ModUpdates#checkAll`,
 `ModUpdate#check` and `Changelog#ensureLoaded`/`refresh`. A new caller fails the test, and a changed target fails at
 startup.
+
+## BetterEnd weapon knockback
+
+BetterEnd 26.201.6's `LivingEntityMixin#be_increaseKnockback` is a `@ModifyArg` on the `knockback` call in
+`LivingEntity#dealDefaultKnockback`, the 0.4 base knockback every hurt deals. It adds the amount of the last
+`minecraft:attack_knockback` modifier on the attacker's main-hand item, whatever the item. Apotheosis affixes and gems
+reach that modifier list through Apothic Attributes, so a Forceful or Tyrannical weapon pushed harder on every hit, at full
+value (vanilla halves Attack Knockback) and around Apothic Attributes' "Max Melee Knockback" cap, which applies to
+`LivingEntity#getKnockback`. A BetterEnd hammer's own Attack Knockback was counted twice: once here and once in
+`getKnockback`. The addition also applied to spell and projectile damage while the attacker held such a weapon.
+
+`BetterEndKnockbackMixin` uses MixinSquared's `@TargetHandler` to inject at the head of BetterEnd's merged handler and
+return the argument it received, so the base knockback is what vanilla (or any mod before BetterEnd) passes, and the
+weapon's knockback counts once, through `getKnockback`. BetterEnd's other injections in that mixin (its attributes,
+effects and `hurtServer` hook) are untouched. The mixin has priority 1500, after BetterEnd's 200, which MixinSquared needs
+to find the merged handler.
+
+Gated on the exact BetterEnd version 26.201.6; another version logs a WARN and is left alone. Common-side: the
+knockback is dealt on the server. `BetterEndKnockbackContractTest` reads the pinned jar: the handler's name, descriptor,
+`@ModifyArg` target and argument, that it still reads the main-hand item's knockback, that the mixin is in BetterEnd's
+common mixin config, and that this mixin's priority is above BetterEnd's.
 
 ## Figura ↔ ReplayMod
 
