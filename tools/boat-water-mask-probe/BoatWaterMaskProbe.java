@@ -46,8 +46,8 @@ import java.util.Set;
  * probe itself to link on a dedicated server.
  */
 public final class BoatWaterMaskProbe implements ClientModInitializer {
-    private static final String FA_RESOURCE_PACK_SUFFIX = "FA+All_Extensions-v1.9.2.zip";
-    private static final String FA_BASE_PACK_SUFFIX = "FreshAnimations_v1.10.5.zip";
+    private static final String FA_RESOURCE_PACK_SUFFIX = "FA+All_Extensions-v1.10.1.zip";
+    private static final String FA_BASE_PACK_SUFFIX = "FreshAnimations_v1.11.2_26.1+.zip";
     private static final String FA_PLAYER_PACK_SUFFIX = "FA+Player-v1.1.zip";
     private static final String[] RESOURCE_PATHS = {
             "optifine/cem/boat.jem",

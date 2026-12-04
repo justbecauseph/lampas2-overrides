@@ -1,7 +1,7 @@
 # Boat water-mask compatibility
 
-EMF `3.3.12` can replace Minecraft's shared boat water-patch layer with the selected
-Fresh Animations `boat_patch.jem` from the audited `FA+All_Extensions-v1.9.2` pack. That
+EMF can replace Minecraft's shared boat water-patch layer with the selected
+Fresh Animations `boat_patch.jem` from the `FA+All_Extensions` pack (audited on v1.9.2, v1.10 and v1.10.1). That
 model uses `var.base_*` animation values from
 Fresh Animations hull models. A plain hull from an audited provider can therefore leave
 the water patch displaced, causing water outside the hull to be rendered transparent.
@@ -40,14 +40,11 @@ their providers construct `RaftRenderer`, which has a different rendering contra
 BloomingNature is also excluded from this phase because its installed renderer does not
 construct the shared water patch; it needs a separate repair target.
 
-Activation requires the immutable EMF version and artifact profile:
-
-| EMF metadata version | EMF artifact SHA-256 |
-|---|---|
-| `3.3.12` | `3a45fb9b028f6e2303438c74e91410223e8af503637956d876a75dd4f9af4af5` |
-
-The mixin plugin accepts only that version with that artifact hash. It rejects unknown, absent,
-unreadable, multi-path, and wrong-hash artifacts. Pyrite additionally
+Activation requires EMF (any version) and at least one supported provider. EMF is not gated by
+version or artifact hash since 1.0.40: the defect comes from the Fresh Animations model EMF selects,
+and every EMF release probed (3.3.11, 3.3.12, 3.3.15) reproduces it. Under an EMF other than 3.3.15, the
+last release probed, the plugin logs a WARN and still applies. If a later EMF release renames the
+reflected root members (or they fail to link), every renderer keeps its mask and the fix logs one WARN. Pyrite
 requires artifact SHA-256
 `6c378632fcadd0501a41bd4af90aec58b8cf03a065f69cd9837160c97ed81831`. Wilder Wild `4.3.3`
 additionally requires artifact SHA-256
@@ -67,7 +64,7 @@ JUnit tests cover every provider's positive layer allowlist, entity-style and ra
 version and resource failures, custom-root gate inputs, artifact path and hash checks, and
 geometry equality with the vanilla water patch. The isolated client probe checks the reflective
 EMF roots, actual selected resource provenance, constructor behavior across resource reloads,
-and the resulting renderer model state. No visual or shader run is recorded for EMF `3.3.12`.
+and the resulting renderer model state. No visual or shader run is recorded for any EMF release.
 
 ## Verification — 2026-10-06
 
@@ -243,3 +240,39 @@ Fresh Animations Extensions moved to `v1.10` in the same pack; its `boat_patch.j
 `4d924242a3787ca708b0165961078bcf91bd455d0bb881a10b9a28a0a3fa725b`. No boat probe ran for this change.
 The audit is recorded in
 [`docs/evidence/current-pipeline-audit-2026-11-01.json`](evidence/current-pipeline-audit-2026-11-01.json).
+
+## Update — 2026-12-04 EMF 3.3.15, version gate removed
+
+Pack `2.6.73` moved EMF from `3.3.12` to `3.3.13` and pack `2.6.74` to `3.3.15` (SHA-256
+`04f2a2a4d7b8ba5f6a3459eaa9bfbb679365009f02fb4c508536b8be89d2b39b`). Under the exact 3.3.12 profile
+the plugin stopped applying, so the displaced mask was back in the pack from 2.6.73. In 1.0.40 the
+EMF version and artifact gate is removed (owner decision): `BoatWaterMaskMixinPlugin` applies when
+EMF is loaded and a supported provider matches, logs the EMF version it found, and WARNs when it is not
+3.3.15. A reflection failure on `EMFModelPartRoot`, `LinkageError` included, now leaves the renderer
+untouched with one WARN instead of escaping the constructor hook. Pyrite, Promenade and
+Wilder Wild keep their exact profiles.
+
+EMF `3.3.15` changes 66 classes against `3.3.12`, `EMFModelPartRoot` and `EMFModelPart` among them,
+but `getRoot`, `containsCustomModel`, `containsCustomAnims` and `directoryContext` keep their
+signatures and `EMFDirectoryHandler` is byte-identical. Fresh Animations Extensions `v1.10.1` still
+ships `boat_patch.jem` with SHA-256 `4d924242a3787ca708b0165961078bcf91bd455d0bb881a10b9a28a0a3fa725b`.
+
+Both strict probe modes ran against a pack 2.6.86 inventory
+(`build/pipeline-validation-2026-12-04/inventory.json`: EMF 3.3.15, ETF 7.2.8, Pyrite 0.18.3+26.2,
+Promenade 5.6.0, Wilder Wild 4.3.3, FrozenLib 3.0.3, BetterEnd/BetterNether/BCLib/WorldWeaver 26.201.6,
+WunderLib 26.201.2, Biolith 3.7.0-beta.1, BloomingNature 1.1.11, Architectury 21.2.14, Fabric API
+0.161.0+26.2, FA 1.11.2, FA Extensions v1.10.1, FA Player v1.1) on a root assembled from Prism's 26.2 and
+LWJGL 3.4.1 libraries and Fabric Loader 0.20.1 from the Gradle cache. The probe's Fresh Animations
+pack filenames were bumped to the current releases first.
+
+The unpatched baseline (`20261204T125450Z-baseline-fc3e40ab`) passed all four stages with exit `0`;
+with FA enabled all 108 supported hulls were plain while their water patch was the selected
+`boat_patch.jem` EMF root, so the defect persists on EMF `3.3.15`. The patched run
+(`20261204T130802Z-patched-c601d83c`) used the 1.0.40 JAR (SHA-256
+`04e137047186cf9b822aebc7cb4ba58fe37ffd8682a63bf364b8464531de5333`), logged `Enabled the boat
+water-mask fix for EMF 3.3.15 (EMF is not version-gated)` and applied `BoatRendererMixin`; all four
+stages passed with exit `0`. In both FA-on stages exactly the 108 supported renderers changed, each to
+the vanilla mask geometry (Pyrite 52, Promenade 6, Wilder Wild 10, BetterEnd 18, BetterNether 22); hull
+geometry matched the baseline for all 134 renderers, and the FA-off stages were identical to the
+baseline. Gameplay, visual rendering and shader behavior remain unverified. The audit is recorded in
+[`docs/evidence/current-pipeline-audit-2026-12-04.json`](evidence/current-pipeline-audit-2026-12-04.json).

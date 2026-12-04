@@ -1,0 +1,250 @@
+# Client-side fixes
+
+Client-only unless noted. Figura features and the Jade/Custom Name client parts have their own files.
+Most of these load from `src/client` and are checked in the dev client with the target mod in
+`run/mods/`.
+
+## Voxy reverse-Z under Iris shader packs (`voxyreversez`)
+
+Gate: `VoxyReverseZProfiles` — exact version and JAR SHA-256 for both Voxy 0.2.19-beta and Iris
+1.11.4+mc26.2 (Iris 1.11.2 must stay unpatched, and a later Voxy should carry the upstream fix); WARNs when
+both are present but differ. glsl-transformer is compile-only from Maven Central; at runtime Iris's nested
+copy loads.
+
+- **Iris 1.11.4 keeps the game reverse-Z under shader packs; Voxy 0.2.19-beta still forces forward-Z.** Iris
+  up to 1.11.2 switched to forward-Z for packs (`UndoReverseZ*` mixins); 1.11.4 registers only the empty
+  `UndoReverseZOne`. Its `DepthTransformer` instead flips depth-sampler reads (`DEPTH_SAMPLERS` include
+  `vxDepthTexOpaque` and `vxDepthTexTrans`), `gl_FragCoord.z` and `gl_FragDepth` in pack programs, and packs
+  get forward-Z matrices from `MatrixUtils.undoRevZ` (`gbufferProjection`) and the injected
+  `iris_undoRevZ` helper. Voxy's `RenderProperties.useReverseZ` returns false whenever a pack is on, so
+  packs read LOD depth inverted and draw sky.
+- The fix makes Voxy follow `DepthStencilState.DEFAULT`; runs the pack's Voxy patch sources (appended to
+  Voxy's `quads.frag` without Iris's transform, with no depth in `VoxyFragmentParameters`) through
+  `DepthTransformer.transform(..., FRAGMENT, shadow=false, ...)`; converts `vxProj`/`vxViewProj` with Iris's
+  `iris_undoRevZ` row operation (identity placeholders stay unconverted); and adds
+  `vxNearPlane`/`vxFarPlane`.
+- The `VOXY` shader define stays at 0.2.19-beta's 2, so a pack that gates the plane uniforms on branch
+  `263`'s 3 ignores them. Upstream `263` uses a 4-argument `invertDepthReads` accessor that does not exist
+  in Iris 1.11.4; the public 6-argument `transform` does. `NDC_FAR` from `263` is not backported: it equals
+  `FAR` with zero-to-one depth, which 26.2 uses wherever `GL_ARB_clip_control` exists.
+
+Verify (Sodium 0.9.2, Iris, Voxy and a pack with `voxy.json` in `run/`): startup logs `Enabled the
+version-gated Voxy 0.2.19-beta reverse-Z fix for Iris 1.11.4+mc26.2 shader packs`; entering a world with
+the pack on applies `RenderPropertiesMixin`, `IrisShaderPatchMixin`, `VoxyUniformsMixin` and
+`ViewportAccessor`, and Voxy does not log `Failed to compile shader patch`. LOD rendering under a pack is
+unverified; it needs a world with LOD data beyond vanilla render distance, checked by the user.
+
+## Voxy errors kept out of chat (`voxychat`)
+
+Gate: Voxy present, no version gate; the mixin binds to `Logger.error` and its `showInHUD` call by name and
+fails at startup if either moves. Verify (Sodium 0.9.2 and Voxy): startup logs `Enabled Voxy error
+suppression in chat (errors still go to the log)`, `VoxyLoggerMixin` applies into
+`me.cortex.voxy.common.Logger` before the title screen, and Voxy errors still appear in `latest.log` under
+the `Voxy` logger.
+
+## Just Enough Filters 3.2.0 under R8-shrunk JEI (`justenoughfilters`)
+
+Gate: exact Just Enough Filters 3.2.0 mod ID, version and JAR SHA-256, plus any JEI; another JEF release
+WARNs and stays unpatched. Since JEI 30.47.0.239 the jar is R8-shrunk, and R8 reuses dead parameter
+slots. Two JEF `@Inject` handlers declare (but never read) target parameters whose slots R8 overwrote, so
+Mixin's `aload_1` passes the wrong type (`VerifyError` loading `IngredientFilter`). Priority-1100 mixins on
+`IngredientFilter` and `IngredientListOverlayController` let `JustEnoughFiltersMixinPlugin.postApply` run
+after JEF (priority 1000) has woven: `JustEnoughFiltersBytecodePatcher` checks the handlers do not touch
+those slots and replaces the captured parameter `ALOAD`s before each handler call with `ACONST_NULL`; any
+unexpected shape throws `IllegalStateException`. `JustEnoughFiltersContractTest` reproduces the
+`VerifyError` from the real jars and verifies the patched classes. Details: README.
+
+## Status Effect Bars under VanillaHUD (`statuseffectbars`)
+
+Gate: Status Effect Bars and VanillaHUD both present.
+
+```
+EffectIconPosition                  x/y where VanillaHUD's effect background was blitted
+mixin/HudEffectsMixin               opens a capture window around the two background blits in Hud#extractEffects
+mixin/GuiGraphicsExtractorMixin     records the drawn x/y of the six-argument blitSprite while that window is open
+mixin/StatusEffectBarRendererMixin  replaces the x and y of Status Effect Bars' render with the recorded position
+```
+
+Verify: the client logs `Enabled Status Effect Bars alignment with VanillaHUD's status effect icons`.
+`HudEffectsMixin` and `GuiGraphicsExtractorMixin` apply at startup; `StatusEffectBarRendererMixin` only when
+an effect bar is first drawn, so run `/effect give @s poison 60` before reading `debug.log`. With only a
+harmful effect, the bar sits on the icon in the top row. Passed 11 Nov 2026 in a dev client with Status
+Effect Bars 1.0.12, VanillaHUD 3.5.10 and OneConfig 1.6.2; the full pack has not been checked.
+
+## Signs Faster 1.0.3 blank first line (`signsfaster`)
+
+Gate: Signs Faster 1.0.3 exactly (closed source); other versions WARN. Verify: startup logs `Enabled the
+Signs Faster 1.0.3 blank-first-line sign text fix`, and `SignTextureManagerMixin` applies into
+`org.lolip_p.signfasterlegacy.util.SignTextureManager`. No world is needed: Signs Faster's own
+`MinecraftClientMixin` calls `SignTextureManager.updateDirty()` at the head of `Minecraft.runTick`, so the
+class loads on the first frame. The rendered sign (text on lines 2–4 under a blank line 1) is checked by
+the user in game.
+
+## Diagonal Blocks 26.2.0 rotated bars post (`diagonalbars`)
+
+Gate: Diagonal Blocks 26.2.0 exactly (nested in Diagonal Windows); other versions WARN. The mixin is a
+`@ModifyArg` on the second `appendNewSelector` call (ordinal 1) in
+`MultiPartAppender#appendDiagonalSelectors`, with an `@Local` source selector; `DiagonalBarsPost` holds the
+four-cardinal-key `KeyValueCondition` check and the never-matching replacement.
+
+- **Ordinal 1 is shared with glass-pane `noside` selectors, so the four-cardinal-key check is what scopes
+  the fix.** `appendDiagonalSelectors` makes three four-argument `appendNewSelector` calls. Ordinal 1 runs
+  for any selector whose condition names a direction and has no `true` term, including glass panes'
+  `{"north":"false"}`. The `@Local(ordinal = 0)` selector is the loop variable at LVT slot 5; `newSelector`
+  at slot 12 is the other `Selector` in scope. Re-check both against the bytecode on an update.
+- **Upstream generates the rotated post for one straight diagonal only, chosen by the first direction key
+  in the blockstate JSON.** The copy's condition is `getAndCondition(k.rotateCounterClockWise(), opposite)`,
+  where `k` is the first direction key `deepCopy` meets, and DFU keeps JSON order. Vanilla bars list `east`
+  first (copy on north-east/south-west runs); Pyrite's bars and Macaw's Fences' wired fences list `north`
+  first (north-west/south-east). `template_bars_post` is two crossed elements, so one is coplanar with the
+  arms on either diagonal. The fix removes that copy and changes nothing else.
+- It also matches Macaw's Fences' 14 all-four-`false` post selectors (`WiredFence extends FenceBlock`);
+  those keep their post on diagonal runs through their `true` selectors (ordinal 0). A bar-style model
+  whose arms stop short of the centre loses its centre piece on the diagonal that had the copy, as it
+  already does on the other one upstream.
+
+## TrashSlot 26.2.0.3 snap (`trashslotsnap`)
+
+Gate: TrashSlot 26.2.0.3 exactly; other versions WARN. The mixin is `@ModifyReturnValue` on the private
+`TrashSlotComponent#getAbsoluteSlotX/getAbsoluteSlotY`; `TrashSlotSnap` resolves the saved snap for the
+current screen (ranges clamp; no snap or an unknown snap keeps the saved value).
+
+- TrashSlot saves the slot as an offset from the screen's top-left, once per menu type
+  (`TrashSlotSaveState#getSettings`, `computeIfAbsent`), and `TrashSlotComponent#update` writes it back only
+  during a drag. Traveler's Backpack 11.3.4 registers one `BackpackLayout` for `backpack_menu` and
+  `backpack_block_menu`, but its height is `114 + 18 x rows` (fewer rows when the window is short) and it is
+  22 pixels wider each side with tanks, so an offset saved on one backpack lands inside the player
+  inventory of a taller one.
+- `TrashSlotSnapContractTest` fails if any other member starts reading `ContainerSettings#getSlotX`/`getSlotY`.
+- A range snap's `Range#get` returns empty for a coordinate outside the range, which is why `TrashSlotSnap`
+  clamps instead of calling it.
+
+## Built-in packs selected by default (`defaultpacks`)
+
+Gate: `fabric-resource-loader-v1` loaded. `DefaultEnabledPacks` lists the five built-in pack IDs
+(Continuity, Elytra Contrails, More Bed Variants); the mixin `@ModifyArg` raises `NORMAL` to
+`DEFAULT_ENABLED` on the client-pack create call in `ResourceLoaderImpl#registerBuiltinPack`.
+
+Verify (Fabric API 0.161.0+26.2, Continuity 3.0.1+26.2, Elytra Contrails 1.6.9-26.2 and More Bed Variants
+2.2.0+26.2 in `run/mods/`; move out the stale Fabric API 0.152.1 and Figura): startup logs `Enabled default
+selection for 5 built-in resource packs`, `ResourceLoaderImplMixin` applies into
+`net.fabricmc.fabric.impl.resource.ResourceLoaderImpl`, and each ID appears once in a `Raised built-in
+resource pack` line and in `Reloading ResourceManager`. Fabric API only selects an ID that
+`run/data/fabric_default_resource_packs.json` does not already hold, so reset it to `{"values":[]}` before
+a rerun. More Bed Variants' own `Invalid REFMAP JSON` error is unrelated.
+
+## Hotbar slot resync after respawn (`hotbarsync`)
+
+Ungated and unpinned on purpose: it covers any client-side slot restore. Do not remove it as redundant
+with vanilla.
+
+`MultiPlayerGameMode#carriedIndex` is written only by `ensureHasSentCarriedItem`, which runs each client
+tick and sends `ServerboundSetCarriedItemPacket` only when the selected slot differs from it; respawn reuses
+the game mode. Vanilla self-heals (the new player starts on slot 0, which differs from the stale index).
+Debugify 26.2.0.1's MC-143474 fix (`client.mixins.basic.mc143474.ClientPacketListenerMixin`, on by default)
+copies the old slot onto the new player in `handleRespawn`; that equals the stale index, so nothing is sent
+and the server's new player stays on 0 (with `keepInventory` the server keeps the old slot through
+`Inventory.replaceWith` and the sides agree). Better Combat then logs `No current attack hand!` with
+`Selected slot server: 0 | client: N`. The fix sets `carriedIndex = -1` at the RETURN of the five-argument
+`createPlayer`, which `handleRespawn` calls before Debugify's injection point.
+
+## Gravestones (`gravestones`)
+
+Gate: Gravestones present. `OwnedGraveRenderState` is a duck interface carrying ownership and block state
+across render phases.
+
+- `TechnicalGravestoneBlockEntityRenderer` builds sign text dynamically while the grave body is a block
+  model. Overriding `getSignText(TechnicalGravestoneBlockEntity)` to return a blank `SignText` hides player
+  name, death date and time on death graves without touching aesthetic gravestones
+  (`AestheticGravestoneBlockEntityRenderer`).
+- Ownership is resolved in `extractRenderState` (local player UUID vs `GraveOwner#getUuid()`), so
+  `AbstractGravestoneBlockEntityRenderer#submit` can submit a block-model outline via
+  `RenderTypes.outline(TextureAtlas.LOCATION_BLOCKS)` without touching entity/level state while drawing.
+
+## Visual Workbench tag rebinding (`visualworkbench`)
+
+Gate: Visual Workbench and Puzzles Lib present. Visual Workbench creates replacement crafting-table blocks
+and copies the source block's bound tags into them; Puzzles Lib's `copyBoundTags` assumes a target's tags
+are empty or identical. ReplayMod playback and repeated client configuration reloads reload client tags in
+the same process, leaving stale tags and an `IllegalStateException`. Rebinding is allowed only when the
+target block is in the `visualworkbench` namespace. Do NOT broaden the patch to all
+`BlockConversionHelper` calls.
+
+## Beautiful item-model reloads (`beautifulitems`)
+
+Beautiful Enchanted Books `6.0.0` and Beautiful Potions `2.0.1` create new Fabric `ExtraModelKey`s on each
+`initialize(Set, ModelLoadingPlugin.Context)` call but keep the first key per item in static
+`REGISTERED_MODELS` maps, which the resolver no longer recognizes after a reload. Each mixin clears only its
+target's map at the HEAD of that exact overload.
+
+`BeautifulItemsProfiles` gates each target independently on mod ID, exact version and full origin JAR
+SHA-256, accepting only one readable regular path origin; anything else fails closed. The plugin and
+profile helper must not reference Minecraft client model classes. `defaultRequire` stays `1` so a moved
+initializer stops startup when the exact artifact is selected. Full-pack behavior and visible inventory
+rendering are unverified. See `docs/beautiful-items-reload.md`, `docs/evidence/beautiful-items-reload.json`
+and `tools/beautiful-items-probe/run.py`.
+
+## Wall-Jump TXF elytra (`walljumpelytra`, client + common)
+
+Gate: `walljump` present, any version; WARNs on versions other than `26.2-1.3.8-fabric`. Client mixins plus
+a common C2S packet (`lampas2-overrides:wall_jump_stop_fall_flying`) whose receiver
+(`WallJumpElytraNetworking`) calls `ServerPlayer#stopFallFlying()`.
+
+```
+WallJumpElytraPolicy   pure state machine: cling, start-cling, 8-tick post-wall-jump grace, double-jump suppression, gliding wall-grab cancel/latch
+WallJumpElytraBridge   reflective bridge to Wall-Jump TXF fields/canWallJump, read-only wall probe, C2S sender; disables loudly on error
+mixin/                 @Inject HEAD and @WrapOperation on LocalPlayer#tryToStartFallFlying()Z; @WrapOperation on
+                       WallJumpLogic#doWallJump isHandsBusy()Z and DoubleJumpLogic#doDoubleJump isPassenger()Z
+```
+
+Tests: `WallJumpElytraPolicyTest` (policy), `WallJumpElytraContractTest` (reflected members and mixin
+targets against the pinned jar, via ASM), `WallJumpElytraGameTests` (receiver registration and
+`stopFallFlying()` with the real jar). Verify in the dev client: startup logs `Enabled Wall-Jump TXF
+26.2-1.3.8-fabric elytra takeoff suppression` and `Registered Wall-Jump TXF elytra-cancel packet receiver`;
+`LocalPlayerElytraMixin`, `WallJumpLogicMixin` and `DoubleJumpLogicMixin` apply with no `Wall-Jump TXF
+member … is unavailable` error. In-game wall-jumping, double-jumping and elytra cancel are checked by the
+user.
+
+## Update-check suppression (`punchymovesupdates`, `walksylibupdates`)
+
+Gate: mod present. The pack pins these versions, so their update notifications are disabled.
+`WalksyLibUpdatesContractTest` reads the pinned WalksyLib jar.
+
+## Boat water mask (`boatmask`)
+
+Repairs the FA/EMF water mask for 108 boat layers from Pyrite, Promenade, Wilder Wild, BetterEnd and
+BetterNether. BetterEnd and BetterNether are unpinned (any version, no `wover-item` requirement); the other
+providers stay exact. Keep plugin gates in `BoatWaterMaskProfiles` free of Minecraft model classes.
+
+- EMF is deliberately not gated by version or hash (owner decision, 4 Dec 2026): the defect comes from
+  Fresh Animations' `boat_patch.jem`, and it reproduced on every EMF release probed (3.3.11, 3.3.12,
+  3.3.15). The plugin logs `Enabled the boat water-mask fix for EMF <version> (EMF is not version-gated)`,
+  plus a WARN when EMF is not `LAST_PROBED_EMF_VERSION` (3.3.15; bump it after a probe run).
+- A reflection failure on `EMFModelPartRoot` (`LinkageError` included) returns an unknown root and logs one
+  WARN. The per-renderer hull, EMF water-root, reflection and resource-SHA checks keep it fail-closed; do
+  not weaken them.
+- Provider artifact fingerprints may be cached; selected resource provenance must be checked on renderer
+  construction so reloads reevaluate it. Preserve custom hulls, vanilla animated boats, and the explicit
+  provider/layer allowlist. BetterX raft renderers and BloomingNature's custom renderer have different
+  contracts.
+
+Probe runner (`tools/boat-water-mask-probe`):
+- Needs an audited inventory with artifact path, metadata version and SHA-256; explicit EMF overrides must
+  supply all three. It verifies every JAR before creating a fresh fixture and discovers Biolith through the
+  inventory. Results and logs stay under the ignored build directory. No inventory survives between
+  sessions; build one from `pack.lock.json`. Each inventory `path` must end in the lock filename: the
+  pipeline cache's `sha256/` entries have no `.jar` extension, and Fabric Loader silently skips them,
+  which surfaces only as a `NoSuchElementException` in the runtime-provenance stage.
+- The GLFW close guard, bounded wait for non-daemon pool threads, and fixture-only FrozenLib
+  `packDownloading` setting exist only for deterministic probe shutdown; never copy them into production.
+- `--minecraft-root` default (`%APPDATA%\.minecraft-lampas`) no longer exists (16 Oct 2026). It needs
+  `versions/26.2/26.2-client.jar`, a `libraries/` tree holding only the 26.2 classpath (every JAR under it
+  is added — never point it at Prism's whole `libraries`), `natives/` and `assets/` with index 32. The
+  2026-10-16 runs hardlinked PrismLauncher's `net.minecraft` 26.2, LWJGL 3.4.1, Fabric Loader 0.19.5 and
+  intermediary from `PrismLauncher/meta` and junctioned `assets`. Prism has no Fabric Loader 0.20.1, so the
+  2026-12-04 runs took it, ASM 9.10.1 and sponge-mixin 0.17.5 from the Gradle cache, and LWJGL 3.4.1
+  Windows x64 natives from Prism.
+- `BoatWaterMaskProbe.java` names the three Fresh Animations pack filenames (`FA_*_PACK_SUFFIX`); a Fresh
+  Animations update needs them bumped, or stage ON-1 fails with `required resource pack is not available`.
+
+Fingerprints, run history and verification: `docs/boat-water-mask.md`.

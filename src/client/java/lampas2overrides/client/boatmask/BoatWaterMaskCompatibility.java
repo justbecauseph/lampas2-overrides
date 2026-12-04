@@ -8,6 +8,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.model.Model;
@@ -29,6 +33,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
  */
 public final class BoatWaterMaskCompatibility {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger("Lampas2 Overrides/Boat water mask");
+	private static final AtomicBoolean REFLECTION_FAILURE_LOGGED = new AtomicBoolean();
+
 	public static final String EMF_ROOT_CLASS = "traben.entity_model_features.models.parts.EMFModelPartRoot";
 	public static final String EMF_MOD_ID = BoatWaterMaskProfiles.EMF_MOD_ID;
 	public static final String MASK_RESOURCE_PATH = "optifine/cem/boat_patch.jem";
@@ -40,19 +47,8 @@ public final class BoatWaterMaskCompatibility {
 	private BoatWaterMaskCompatibility() {
 	}
 
-	public static boolean supportedEmfVersion(String version) {
-		return BoatWaterMaskProfiles.supportedEmfVersion(version);
-	}
-
-	public static boolean matchesEmfArtifact(net.fabricmc.loader.api.ModContainer container) {
-		return BoatWaterMaskProfiles.matchesEmfArtifact(container);
-	}
-
-	public static boolean matchesEmfArtifact(
-		net.fabricmc.loader.api.ModContainer container,
-		String metadataVersion
-	) {
-		return BoatWaterMaskProfiles.matchesEmfArtifact(container, metadataVersion);
+	public static boolean emfInstalled(String emfVersion) {
+		return BoatWaterMaskProfiles.emfInstalled(emfVersion);
 	}
 
 	public static boolean supportedProviderVersion(String modId, String version) {
@@ -84,7 +80,7 @@ public final class BoatWaterMaskCompatibility {
 		EmfRootInfo waterRoot,
 		ResourceProof resourceProof
 	) {
-		return supportedEmfVersion(resourceProof.emfVersion())
+		return emfInstalled(resourceProof.emfVersion())
 			&& isAuditedLayer(modId, providerVersion, modelId)
 			&& hullRoot.known()
 			&& !hullRoot.hasCustomContent()
@@ -102,7 +98,7 @@ public final class BoatWaterMaskCompatibility {
 	 * resource reload must be evaluated against the currently selected resource stack.
 	 */
 	public static ResourceProof inspectSelectedResource(ResourceManager resourceManager, String emfVersion) {
-		if (resourceManager == null || !supportedEmfVersion(emfVersion)) {
+		if (resourceManager == null || !emfInstalled(emfVersion)) {
 			return ResourceProof.unavailable(emfVersion);
 		}
 
@@ -162,7 +158,14 @@ public final class BoatWaterMaskCompatibility {
 				finalLocation,
 				true
 			);
-		} catch (ReflectiveOperationException | RuntimeException exception) {
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+			// EMF is not version-gated, so a release that moves these members must not crash renderer
+			// construction. Every renderer then keeps its mask; say so once instead of failing silently.
+			if (REFLECTION_FAILURE_LOGGED.compareAndSet(false, true)) {
+				LOGGER.warn("EMF's {} no longer exposes getRoot, containsCustomModel, containsCustomAnims or "
+					+ "directoryContext as expected; the boat water-mask fix leaves every boat unchanged", EMF_ROOT_CLASS,
+					exception);
+			}
 			return EmfRootInfo.unknown();
 		}
 	}

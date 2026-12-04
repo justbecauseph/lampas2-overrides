@@ -2,6 +2,19 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.40
+
+- **The boat water-mask fix works again, under any EMF version.** Pack 2.6.73 moved EMF off 3.3.12 (to 3.3.13, then 3.3.15 in 2.6.74), and the fix only accepted EMF 3.3.12 with its exact artifact hash, so it had been off since then and the Fresh Animations `boat_patch.jem` displaced the water mask on plain Pyrite, Promenade, Wilder Wild, BetterEnd and BetterNether boats again. The EMF version and artifact gate is removed: `BoatWaterMaskMixinPlugin` applies whenever EMF and a supported provider are loaded and logs `Enabled the boat water-mask fix for EMF <version> (EMF is not version-gated)`; under an EMF other than 3.3.15, the last release the probe ran on, it also logs a WARN and still applies. If EMF moves the reflected root members, every renderer keeps its mask and the fix logs one WARN naming `EMFModelPartRoot`. The defect comes from the Fresh Animations model EMF selects, not from an EMF build. Every renderer still has to pass the plain-hull, EMF `boat_patch.jem` root, reflection and selected-resource SHA-256 checks, and Pyrite, Promenade and Wilder Wild keep their exact profiles. Client-side.
+
+  Checks run on 4 Dec 2026:
+  - EMF 3.3.15 (SHA-256 `04f2a2a4…b39b`) keeps `getRoot`, `containsCustomModel`, `containsCustomAnims` and `directoryContext`, and `EMFDirectoryHandler` is byte-identical to 3.3.12. Fresh Animations Extensions v1.10.1 ships the same `boat_patch.jem` (`4d924242…a725b`).
+  - The boat probe against a pack 2.6.86 inventory: the unpatched baseline passed with all 108 supported hulls plain under the `boat_patch.jem` EMF water root, so the defect persists on EMF 3.3.15. The patched run with this JAR (`04e13704…5333`) logged the line above, applied `BoatRendererMixin`, and changed exactly those 108 renderers to vanilla mask geometry in both FA-on stages, with hull geometry unchanged for all 134 renderers and the FA-off stages identical to the baseline. The probe's Fresh Animations pack filenames were bumped to the current releases. Evidence: `docs/evidence/current-pipeline-audit-2026-12-04.json`.
+  - `./gradlew build` passes.
+
+  Not checked: boats on water in game, shaders, the full pack client, and the reflection-failure WARN (vanilla `ModelPart` is final, so no unit test can build an EMF root without those members).
+
+- **Removed the Fancy World Animations culling fix.** Fancy World Animations 1.3.12 dropped the `CullTaskMixin` that failed under EntityCulling 1.12.0 and now registers its animation culling through EntityCulling's `EntityCullingAPIVersionless.getCULLING_EVENT` (present in EntityCulling 1.12.2). The fix was gated on the exact fwa 1.3.4 + EntityCulling 1.12.0 pair, so under pack 2.6.86 it did nothing. Its canceller, client mixin, the `mixinsquared` entrypoint and the compile-only fwa and EntityCulling dependencies are gone. MixinSquared stays bundled for `betterendknockback`'s `@TargetHandler`.
+
 ## 1.0.39
 
 - **BetterEnd no longer adds the weapon's Attack Knockback to every hit's base knockback.** BetterEnd 26.201.6's `LivingEntityMixin#be_increaseKnockback` (`@ModifyArg` on the `knockback` call in `LivingEntity#dealDefaultKnockback`) returned 0.4 plus the last `minecraft:attack_knockback` modifier on the attacker's main-hand item, which includes Apotheosis' Forceful affix and Tyrannical gem. That push was not halved and went around Apothic Attributes' new "Max Melee Knockback" cap on `LivingEntity#getKnockback`: a mythic Forceful 1.5 weapon with Knockback II pushed a target at rest at 1.95 blocks a tick instead of 1.2, and BetterEnd hammers counted their Attack Knockback twice. `BetterEndKnockbackMixin` injects at the head of BetterEnd's merged handler through MixinSquared's `@TargetHandler` and returns the argument unchanged. Gated on BetterEnd 26.201.6; another version logs a WARN. Common-side.

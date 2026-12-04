@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -33,7 +34,7 @@ import net.minecraft.resources.Identifier;
 
 class BoatWaterMaskCompatibilityTest {
 
-	private static final String EMF_VERSION = "3.3.12";
+	private static final String EMF_VERSION = "3.3.15";
 	private static final BoatWaterMaskCompatibility.EmfRootInfo VANILLA_HULL =
 		new BoatWaterMaskCompatibility.EmfRootInfo(false, false, false, null, true);
 	private static final BoatWaterMaskCompatibility.EmfRootInfo ACTIVE_WATER_ROOT =
@@ -41,22 +42,6 @@ class BoatWaterMaskCompatibilityTest {
 			true, true, true, BoatWaterMaskCompatibility.MASK_FINAL_FILE_LOCATION, true);
 	private static final BoatWaterMaskCompatibility.ResourceProof ACTIVE_RESOURCE =
 		new BoatWaterMaskCompatibility.ResourceProof(true, true, EMF_VERSION);
-	private static final BoatWaterMaskCompatibility.ResourceProof RETIRED_EMF_3_3_5_RESOURCE =
-		new BoatWaterMaskCompatibility.ResourceProof(true, true, "3.3.5");
-	private static final BoatWaterMaskCompatibility.ResourceProof RETIRED_EMF_3_3_8_RESOURCE =
-		new BoatWaterMaskCompatibility.ResourceProof(true, true, "3.3.8");
-	private static final BoatWaterMaskCompatibility.ResourceProof RETIRED_EMF_3_3_11_RESOURCE =
-		new BoatWaterMaskCompatibility.ResourceProof(true, true, "3.3.11");
-
-	@Test
-	void acceptsOnlyTheCurrentEmfArtifactProfile() {
-		String currentSha256 = "3a45fb9b028f6e2303438c74e91410223e8af503637956d876a75dd4f9af4af5";
-		assertEquals(currentSha256, BoatWaterMaskProfiles.emfArtifactProfile(EMF_VERSION).orElseThrow().artifactSha256());
-		assertTrue(BoatWaterMaskProfiles.supportedEmfVersion(EMF_VERSION));
-		assertTrue(BoatWaterMaskProfiles.matchesEmfProfile(EMF_VERSION, currentSha256));
-		assertFalse(BoatWaterMaskProfiles.matchesEmfProfile(EMF_VERSION, null));
-		assertFalse(BoatWaterMaskProfiles.matchesEmfProfile("3.3.11", currentSha256));
-	}
 
 	@Test
 	void acceptsEveryAuditedProviderLayer() {
@@ -102,12 +87,6 @@ class BoatWaterMaskCompatibilityTest {
 			new BoatWaterMaskCompatibility.EmfRootInfo(true, false, true, null, true), ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
 		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
 			new BoatWaterMaskCompatibility.EmfRootInfo(false, false, false, null, false), ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
-			VANILLA_HULL, ACTIVE_WATER_ROOT, RETIRED_EMF_3_3_5_RESOURCE));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
-			VANILLA_HULL, ACTIVE_WATER_ROOT, RETIRED_EMF_3_3_8_RESOURCE));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
-			VANILLA_HULL, ACTIVE_WATER_ROOT, RETIRED_EMF_3_3_11_RESOURCE));
 		assertTrue(eligible("wilderwild", "4.3.3", layer("wilderwild", "boat/baobab"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
 	}
@@ -118,14 +97,14 @@ class BoatWaterMaskCompatibilityTest {
 			new BoatWaterMaskCompatibility.ResourceProof(false, false, EMF_VERSION);
 		BoatWaterMaskCompatibility.ResourceProof mismatch =
 			new BoatWaterMaskCompatibility.ResourceProof(true, false, EMF_VERSION);
-		BoatWaterMaskCompatibility.ResourceProof unknownVersion =
-			new BoatWaterMaskCompatibility.ResourceProof(true, true, "3.3.6");
+		BoatWaterMaskCompatibility.ResourceProof noEmf =
+			new BoatWaterMaskCompatibility.ResourceProof(true, true, null);
 		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, missing));
 		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, mismatch));
 		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
-			VANILLA_HULL, ACTIVE_WATER_ROOT, unknownVersion));
+			VANILLA_HULL, ACTIVE_WATER_ROOT, noEmf));
 		assertFalse(eligible("pyrite", "0.18.4+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
 		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
@@ -144,26 +123,26 @@ class BoatWaterMaskCompatibilityTest {
 	}
 
 	@Test
-	void hashesOnlyTheActualPathOriginArtifact(@TempDir Path tempDirectory) throws IOException {
-		Path artifact = tempDirectory.resolve("entity_model_features.jar");
+	void hashesOnlyTheActualPathOriginProviderArtifact(@TempDir Path tempDirectory) throws IOException {
+		Path artifact = tempDirectory.resolve("pyrite.jar");
 		Files.writeString(artifact, "abc", StandardCharsets.UTF_8);
-		ModContainer container = pathOriginContainer(artifact, ModOrigin.Kind.PATH, EMF_VERSION);
+		String version = "0.18.3+26.2";
 
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(container));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(container, "3.3.8"));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(
-			pathOriginContainer(artifact, ModOrigin.Kind.PATH, "3.3.8"), EMF_VERSION));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(
-			pathOriginContainer(artifact, ModOrigin.Kind.PATH, "3.3.8")));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(
-			pathOriginContainer(artifact, ModOrigin.Kind.UNKNOWN, EMF_VERSION)));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(
-			pathOriginContainer(List.of(artifact, artifact), ModOrigin.Kind.PATH, EMF_VERSION)));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(
-			pathOriginContainer(tempDirectory, ModOrigin.Kind.PATH, EMF_VERSION)));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(
-			pathOriginContainer(tempDirectory.resolve("missing.jar"), ModOrigin.Kind.PATH, EMF_VERSION)));
-		assertFalse(BoatWaterMaskCompatibility.matchesEmfArtifact(null));
+		String abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+
+		assertEquals(abc, BoatWaterMaskProfiles.artifactSha256(pathOriginContainer(artifact, ModOrigin.Kind.PATH, version)));
+		assertNull(BoatWaterMaskProfiles.artifactSha256(pathOriginContainer(artifact, ModOrigin.Kind.UNKNOWN, version)));
+		assertNull(BoatWaterMaskProfiles.artifactSha256(
+			pathOriginContainer(List.of(artifact, artifact), ModOrigin.Kind.PATH, version)));
+		assertNull(BoatWaterMaskProfiles.artifactSha256(pathOriginContainer(tempDirectory, ModOrigin.Kind.PATH, version)));
+		assertNull(BoatWaterMaskProfiles.artifactSha256(
+			pathOriginContainer(tempDirectory.resolve("missing.jar"), ModOrigin.Kind.PATH, version)));
+		// The real hash differs from these bytes, so the provider gate refuses the same artifact.
+		assertFalse(pyriteMatches(pathOriginContainer(artifact, ModOrigin.Kind.PATH, version)));
+	}
+
+	private static boolean pyriteMatches(ModContainer container) {
+		return BoatWaterMaskProfiles.installedProviderMatches(loader(Map.of("pyrite", container)), "pyrite");
 	}
 
 	@Test

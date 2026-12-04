@@ -12,7 +12,6 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -31,10 +30,6 @@ public final class BoatWaterMaskProfiles {
 	/** Expected version of a provider whose layer allowlist applies to any installed version. */
 	private static final String ANY_VERSION = "*";
 
-	private static final Map<String, EmfArtifactProfile> EMF_ARTIFACT_PROFILES = Map.of(
-		"3.3.12", new EmfArtifactProfile(
-			"3.3.12",
-			"3a45fb9b028f6e2303438c74e91410223e8af503637956d876a75dd4f9af4af5"));
 	private static final Map<ProviderKey, ProviderProfile> PROVIDERS = providers();
 	private static final Map<ModContainer, ArtifactResult> ARTIFACT_RESULTS =
 		Collections.synchronizedMap(new IdentityHashMap<>());
@@ -42,49 +37,15 @@ public final class BoatWaterMaskProfiles {
 	private BoatWaterMaskProfiles() {
 	}
 
-	public static Optional<EmfArtifactProfile> emfArtifactProfile(String version) {
-		return Optional.ofNullable(EMF_ARTIFACT_PROFILES.get(version));
-	}
+	/**
+	 * EMF is not gated by version or artifact: any installed EMF qualifies, because the defect is in the
+	 * Fresh Animations {@code boat_patch.jem} model EMF selects, not in a particular EMF build. Each renderer
+	 * still has to pass the hull, EMF water-root and selected-resource checks.
+	 */
+	public static final String LAST_PROBED_EMF_VERSION = "3.3.15";
 
-	public static boolean supportedEmfVersion(String version) {
-		return emfArtifactProfile(version).isPresent();
-	}
-
-	public static boolean matchesEmfProfile(String version, String artifactSha256) {
-		return emfArtifactProfile(version)
-			.map(profile -> artifactSha256 != null && profile.artifactSha256().equalsIgnoreCase(artifactSha256))
-			.orElse(false);
-	}
-
-	public static boolean matchesEmfArtifact(ModContainer container) {
-		if (container == null) {
-			return false;
-		}
-		try {
-			String version = container.getMetadata().getVersion().getFriendlyString();
-			return matchesEmfArtifact(container, version);
-		} catch (RuntimeException exception) {
-			return false;
-		}
-	}
-
-	public static boolean matchesEmfArtifact(ModContainer container, String metadataVersion) {
-		if (container == null || metadataVersion == null) {
-			return false;
-		}
-		EmfArtifactProfile profile = EMF_ARTIFACT_PROFILES.get(metadataVersion);
-		if (profile == null) {
-			return false;
-		}
-		try {
-			if (!profile.version().equals(container.getMetadata().getVersion().getFriendlyString())) {
-				return false;
-			}
-		} catch (RuntimeException exception) {
-			return false;
-		}
-		String actualSha256 = artifactSha256(container);
-		return actualSha256 != null && matchesEmfProfile(metadataVersion, actualSha256);
+	public static boolean emfInstalled(String emfVersion) {
+		return emfVersion != null;
 	}
 
 	private static boolean matchesArtifactHash(ModContainer container, String expectedSha256) {
@@ -95,7 +56,7 @@ public final class BoatWaterMaskProfiles {
 		return actualSha256 != null && expectedSha256.equalsIgnoreCase(actualSha256);
 	}
 
-	private static String artifactSha256(ModContainer container) {
+	static String artifactSha256(ModContainer container) {
 		synchronized (ARTIFACT_RESULTS) {
 			ArtifactResult cached = ARTIFACT_RESULTS.get(container);
 			if (cached != null) {
@@ -258,9 +219,6 @@ public final class BoatWaterMaskProfiles {
 		String artifactSha256,
 		Set<String> layerPaths
 	) {
-	}
-
-	public record EmfArtifactProfile(String version, String artifactSha256) {
 	}
 
 	private record ArtifactResult(String sha256) {

@@ -41,7 +41,7 @@ public abstract class BoatRendererMixin {
 		String emfVersion = loader.getModContainer(BoatWaterMaskCompatibility.EMF_MOD_ID)
 			.map(container -> container.getMetadata().getVersion().getFriendlyString())
 			.orElse(null);
-		if (!BoatWaterMaskCompatibility.supportedEmfVersion(emfVersion)
+		if (!BoatWaterMaskCompatibility.emfInstalled(emfVersion)
 			|| !BoatWaterMaskCompatibility.isAuditedLayer(modId, providerVersion, modelId)
 			|| !BoatWaterMaskCompatibility.installedProviderMatches(loader, modId)) {
 			return;

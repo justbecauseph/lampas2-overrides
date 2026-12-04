@@ -35,7 +35,7 @@ nothing unless Continuity, Elytra Contrails or More Bed Variants registers a lis
 | [Spell crowd-control immunity](#spell-crowd-control-immunity) | Spell Engine (any version); Placebo + Apotheosis for markers | Apotheosis invaders and elites, their mounts and `lampas.cc_immune` mobs ignore RPG Series crowd control |
 | [Thrown-trident crits](#thrown-trident-crits) | Critical Strike (any version) | Thrown tridents roll Critical Strike crits with the thrower's stats from the moment of the throw |
 | [Bee and spawner structure DFU validation](#bee-and-spawner-structure-dfu-validation) | Exact Trek and Stoneholm fixtures | Historical run on the removed Trinkets 4.1.0 profile; re-validation on 4.1.1 is pending |
-| [Boat water-mask compatibility](#boat-water-mask-compatibility) | EMF 3.3.12 + audited boat providers | Restores the vanilla water mask for plain hulls when the selected Fresh Animations mask is incompatible |
+| [Boat water-mask compatibility](#boat-water-mask-compatibility) | EMF (any version) + audited boat providers | Restores the vanilla water mask for plain hulls when the selected Fresh Animations mask is incompatible |
 | [Better Lib demo villager suppression](#better-lib-demo-villager-suppression) | Better Lib | Suppresses hardcoded demo villager registration that causes RemapException registry sync disconnects |
 | [Beautiful item-model reloads](#beautiful-item-model-reloads) | Beautiful Enchanted Books 6.0.0 and/or Beautiful Potions 2.0.1 | Clears stale extra-model keys so each resource reload uses the keys registered for that reload |
 | [IllagerBlabber voice registry](#illagerblabber-voice-registry) | IllagerBlabber 1.1.0 | Releases per-illager voice state on unload, follows illagers across dimensions, and drops per-tick lock and log overhead |
@@ -44,7 +44,6 @@ nothing unless Continuity, Elytra Contrails or More Bed Variants registers a lis
 | [Just Enough Filters under R8-shrunk JEI](#just-enough-filters-under-r8-shrunk-jei) | Just Enough Filters 3.2.0 + JEI | Replaces corrupted parameter `ALOAD`s in Just Enough Filters' JEI mixins so `IngredientFilter` does not fail with `VerifyError` |
 | [Lootr container tick delay](#lootr-container-tick-delay) | Lootr 1.24.41.124 | Skips Lootr's per-tick container data lookup on the ticks where Lootr's own schedule does nothing with it |
 | [Status Effect Bars under VanillaHUD](#status-effect-bars-under-vanillahud) | Status Effect Bars + VanillaHUD | Draws the duration bars on the status effect icons where VanillaHUD puts them |
-| [Fancy World Animations under EntityCulling](#fancy-world-animations-under-entityculling) | Fancy World Animations 1.3.4 + EntityCulling 1.12.0 | Stops the client crashing at startup and keeps Fancy World Animations' animation occlusion culling working |
 | [Waystone-free structures](#waystone-free-structures) | Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2, Trek B0.6.2 | Empties the Structory: Towers and Dungeons and Taverns waystone pools and repoints Trek's to a plaza without the waystone, so new structures generate without waystones |
 | [Built-in resource packs selected by default](#built-in-resource-packs-selected-by-default) | Fabric API resource loader; Continuity, Elytra Contrails, More Bed Variants | Selects five of their built-in resource packs on first launch; players can still turn them off |
 | [Signs Faster blank first line](#signs-faster-blank-first-line) | Signs Faster 1.0.3 | Draws the lines of a sign whose first line is blank, which Signs Faster drew as an empty sign |
@@ -157,14 +156,6 @@ The common `BlockStateTickMixin` injects at `HEAD` of `BlockBehaviour.BlockState
 `MagicVibeTicksMixinPlugin` applies the mixin whenever `magic_vibe_decorations` is installed, with no version gate, and logs a `WARN` for any version other than 3.0.1, the only one inspected. 4.0.0 (Minecraft 26.3 only) renamed every class but keeps the namespace and the scheduled-tick design. A later release could add a block that inherits a vanilla tick or uses its tick for something functional, so on an update bump `magic_vibe_decorations_version` and rerun the contract test and GameTest.
 
 `MagicVibeTicksContractTest` reads the 3.0.1 jar and checks that the entity calls (`getEntitiesOfClass`, `discard`, `hurt`, `setRemainingFireTicks` and similar, as direct calls or method references) occur only in the 12 blocks' `tick` methods, that no class has a random tick, block entity or tick event, that every block extends `Block` directly, and that vanilla `BlockBehaviour#tick` is a bare `RETURN`. `MagicVibeTicksGameTests` places the three crystals next to an Enderman, a Creeper and a Husk on a GameTest server with the real 3.0.1 jar and checks after 30 ticks that every mob is alive at full health and not burning and that no tick is scheduled. With the mixin config removed, the same GameTest fails because the Enderman is removed.
-
-## Fancy World Animations under EntityCulling
-
-Fancy World Animations **1.3.4** ships `CullTaskMixin`, which shadows EntityCulling's `CullTask.culling` as `com.logisticscraft.occlusionculling.OcclusionCullingInstance`. EntityCulling **1.12.0** moved its occlusion library into the mod and retyped that field to its own `dev.tr7zw.entityculling.versionless.occlusionculling.OcclusionCulling`. The shadow no longer resolves. Fancy World Animations' `fwa.client.mixins.json` is `required`, so the client stops at startup with `@Shadow field culling was not located`.
-
-For that exact pair, the common `FwaCullTaskMixinCanceller`, registered through the `mixinsquared` entrypoint, cancels only that mixin. The client-only `CullTaskAnimationCullingMixin` re-adds the same animation culling at the TAIL of `CullTask#cullEntities`, using the 1.12.0 types. An animation whose bounding box is missing or wider than EntityCulling's hitbox limit is left visible, as in Fancy World Animations. The client mixin plugin logs whether the pair matched. Any other version of either mod leaves Fancy World Animations' own mixin unchanged, and the plugin logs a `WARN` when both mods are present. MixinSquared 0.3.7-beta.3 is bundled into the mod jar as a nested jar; no other library is bundled for this feature.
-
-The gate is exact. A new release of either mod disables the fix, so re-audit the vendor types when Fancy World Animations adopts EntityCulling's API or EntityCulling changes `CullTask`. `FwaEntityCullingContractTest` reads both jars with ASM and checks the descriptors the mixin depends on. In-game behaviour has not been verified yet.
 
 ## Status Effect Bars under VanillaHUD
 
@@ -926,20 +917,25 @@ Lampas2 Overrides applies no FrozenLib wind shim: an unpatched isolated client w
 
 ## Boat water-mask compatibility
 
-EMF 3.3.12 can replace Minecraft's shared boat water-patch layer with the Fresh Animations
+EMF can replace Minecraft's shared boat water-patch layer with the Fresh Animations
 `assets/minecraft/optifine/cem/boat_patch.jem` model. That model's animation expects `var.base_*`
 values supplied by Fresh Animations hull models. Plain hulls from the audited Pyrite 0.18.3+26.2,
 Promenade 5.6.0, Wilder Wild 4.3.3, BetterEnd, and BetterNether providers do not supply those values.
 BetterEnd and BetterNether are not version-pinned: their layer allowlist applies to any installed release.
+EMF is not version-pinned either: the fix applies under any installed EMF release. The defect comes from the
+Fresh Animations model EMF selects, not from a particular EMF build; the per-renderer checks below still
+decide whether a renderer is touched.
 
 The client-only compatibility hook runs at the end of each `BoatRenderer` construction. It checks
-the exact provider layer, provider version (except for BetterEnd and BetterNether), EMF version, selected resource bytes, and EMF's actual
+the exact provider layer, provider version (except for BetterEnd and BetterNether), that EMF is installed, selected resource bytes, and EMF's actual
 `minecraft:optifine/cem/boat_patch.jem` root. It replaces the water patch with the vanilla
 `BoatModel.createWaterPatch()` geometry only when the hull root is ordinary vanilla geometry.
 Custom EMF hulls or animations, disabled or different resource packs, absent or mismatched versions
-of the pinned providers, and unlisted boat layers remain untouched. The explicit provider list and verification limits are recorded in
-[docs/boat-water-mask.md](docs/boat-water-mask.md). The audited EMF 3.3.12 identity and probe runs are recorded in
-[the 2026-10-16 pipeline audit](docs/evidence/current-pipeline-audit-2026-10-16.json).
+of the pinned providers, and unlisted boat layers remain untouched. Under an EMF other than 3.3.15, the last
+release probed, the plugin logs a WARN and still applies; if a later EMF release renames the reflected root
+members, every renderer keeps its mask and the fix logs one WARN. The explicit provider list and verification limits are recorded in
+[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.15, pack 2.6.86) are recorded in
+[the 2026-12-04 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-04.json).
 
 The isolated probe verifies artifact identities from the audited pipeline inventory:
 
@@ -952,15 +948,16 @@ The isolated probe verifies artifact identities from the audited pipeline invent
 ```
 
 `-MinecraftRoot` defaults to `%APPDATA%\.minecraft-lampas`, which no longer exists on the workstation;
-the 2026-10-16 runs used a launcher-style root hardlinked from PrismLauncher's 26.2 libraries.
-On 2026-10-16 both modes passed against the pack 2.3.44 inventory: the baseline reproduced the
-displaced mask on all 108 supported hulls with EMF 3.3.12 and Wilder Wild 4.3.3, and the patched run
-restored vanilla mask geometry for those 108 layers while leaving the other 26 renderers unchanged.
+the runs use a launcher-style root hardlinked from PrismLauncher's 26.2 libraries (see `AGENTS.md`).
+On 2026-12-04 both modes passed against the pack 2.6.86 inventory: the baseline reproduced the
+displaced mask on all 108 supported hulls with EMF 3.3.15, and the patched 1.0.40 run restored vanilla
+mask geometry for those 108 layers while leaving the other 26 renderers unchanged. Earlier runs
+(EMF 3.3.11 and 3.3.12) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
 
 The runner verifies selected JAR metadata and SHA-256 before creating each fresh fixture,
 preserves prior run evidence, discovers Biolith through the inventory, and uses
 fixture-only FrozenLib and shutdown guards. The guards do not affect the installed client.
-No visual, movement, or shader run is recorded for EMF 3.3.12. The probe establishes artifact identity,
+No visual, movement, or shader run is recorded for any EMF release. The probe establishes artifact identity,
 resource provenance, and renderer geometry only; live rendering in the installed instance remains unverified.
 
 ## Additional Lanterns chunk loading

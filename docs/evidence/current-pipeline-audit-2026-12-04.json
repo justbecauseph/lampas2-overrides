@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-04",
+  "pack_version": "2.6.86",
+  "lock_updated": "2026-12-04T12:18:20.786Z (working-tree lock at the time of the run; the 2.6.86 release lock is 10:07:42Z, with the same boat-probe artifacts)",
+  "minecraft": "26.2",
+  "loader": {
+    "type": "fabric",
+    "version": "0.20.1"
+  },
+  "scope": "Compatibility check of lampas2-overrides 1.0.39 against the pack 2.6.86 lock, and the 1.0.40 changes it led to: the EMF boat water-mask gate removed and the Fancy World Animations culling fix dropped. \"from\" is the version the 1.0.39 gates and docs were audited against, not the version in the previous pack release; several entries (fwa 1.3.12 in 2.6.66, EntityCulling 1.12.2 in 2.6.50, Chatting 3.2.7 by 2.6.72) changed earlier.",
+  "changed_affecting_overrides": [
+    {
+      "lock_key": "entity-model-features",
+      "from": "3.3.12",
+      "to": "3.3.15",
+      "filename": "entity_model_features-3.3.15-26.2-fabric.jar",
+      "lock_sha256": "04f2a2a4d7b8ba5f6a3459eaa9bfbb679365009f02fb4c508536b8be89d2b39b",
+      "finding": "Pack 2.6.73 moved EMF to 3.3.13 and 2.6.74 to 3.3.15; the exact 3.3.12 profile left the boat water-mask fix off from 2.6.73. 66 classes differ from 3.3.12; getRoot, containsCustomModel, containsCustomAnims and directoryContext keep their signatures and EMFDirectoryHandler is byte-identical. The EMF version and artifact gate is removed in 1.0.40 (owner decision)."
+    },
+    {
+      "lock_key": "fwa",
+      "from": "1.3.4",
+      "to": "1.3.12",
+      "filename": "fwa+26.2-1.3.12.jar",
+      "lock_sha256": "3ce8fe65618f7b0f25b5081799b6b5e352acdbffc594d0c5c8411d0c49aeaf29",
+      "finding": "fwa 1.3.12 no longer ships CullTaskMixin; fr.madu59.fwa.compat.entityculling.EntityCullingCompat registers on EntityCullingAPIVersionless.getCULLING_EVENT and calls CullingProvider.isAABBVisible, both present in EntityCulling 1.12.2. The fwaentityculling fix (exact fwa 1.3.4 + EntityCulling 1.12.0) was inert and is removed in 1.0.40."
+    },
+    {
+      "lock_key": "entityculling",
+      "from": "1.12.0",
+      "to": "1.12.2",
+      "filename": "entityculling-fabric-1.12.2-mc26.2.jar",
+      "lock_sha256": "875c587445568ee389c5db717ff145002a663f3661b6ee77e209e52e9d8d1819",
+      "finding": "CullTask.culling keeps the 1.12.0 type; see fwa."
+    }
+  ],
+  "changed_not_affecting_overrides": [
+    {
+      "lock_key": "chatting",
+      "from": "3.2.5",
+      "to": "3.2.8",
+      "note": "ChatHeads draw, drawHead, drawFace and detect(String) keep their descriptors; the new IdentityHashMap detection cache in detect(Component) still calls detect(String) on a miss. Chat heads are ungated by design."
+    },
+    {
+      "lock_key": "vanillahud",
+      "from": "3.5.10",
+      "to": "3.5.22",
+      "note": "GuiMixinStatusEffects no longer wraps the two blitSprite calls; it changes the x/y locals at the MobEffectInstance.isAmbient call. The Status Effect Bars alignment mixins target vanilla Hud#extractEffects and GuiGraphicsExtractor#blitSprite and still find their targets. Alignment on screen not checked."
+    },
+    {
+      "lock_key": "walksylib",
+      "from": "2.0.7",
+      "to": "2.0.8",
+      "note": "applyUpdateChecks still reads AppearanceConfig#checksForUpdates; registerUpdateChecks unchanged."
+    },
+    {
+      "lock_key": "waystones",
+      "from": "26.2.0.13",
+      "to": "26.2.0.14",
+      "note": "data/ unchanged and SinglePoolElementMixin byte-identical; the Trek plaza copies still match."
+    },
+    {
+      "lock_key": "asyncparticles",
+      "to": "26.2.2.14",
+      "note": "Still nests MixinSquared 0.3.7-beta.3."
+    },
+    {
+      "lock_key": "c2me-fabric",
+      "to": "0.4.2-alpha.0.73",
+      "note": "Still nests MixinSquared 0.3.7-beta.1."
+    },
+    {
+      "lock_key": "fresh-animations-extensions",
+      "to": "v1.10.1",
+      "note": "boat_patch.jem SHA-256 unchanged (4d924242...a725b)."
+    }
+  ],
+  "boat_water_mask_probe": {
+    "inventory": "build/pipeline-validation-2026-12-04/inventory.json",
+    "inventory_sha256": "bd82b965b0a50ab430afaf571f607b0cdaff579be64768e0378187c473e3da23",
+    "minecraft_root": "Launcher-style root assembled with hardlinks from PrismLauncher libraries (net.minecraft 26.2, LWJGL 3.4.1 Windows x64 with natives extracted) plus Fabric Loader 0.20.1, ASM 9.10.1 and sponge-mixin 0.17.5+mixin.0.8.7 from the Gradle cache, and an assets junction.",
+    "probe_change": "BoatWaterMaskProbe.java FA pack filenames bumped to FA+All_Extensions-v1.10.1.zip and FreshAnimations_v1.11.2_26.1+.zip.",
+    "baseline_run": "20261204T125450Z-baseline-fc3e40ab",
+    "baseline_result_sha256": "c2b569dacdb80599e334cab7ef5fcaa25399d61fe9fa87c64cd7e7642714c069",
+    "patched_run": "20261204T130802Z-patched-c601d83c",
+    "patched_result_sha256": "8cd0daa48d6dabf2a53e1484ca81403333b182c1c8930b03d29805b908f0b98c",
+    "production_jar_sha256": "04e137047186cf9b822aebc7cb4ba58fe37ffd8682a63bf364b8464531de5333",
+    "baseline": "PASS, exit 0; with FA Extensions enabled all 108 supported hulls (Pyrite 52, Promenade 6, Wilder Wild 10, BetterEnd 18, BetterNether 22) are plain while the water patch is the selected boat_patch.jem EMF root",
+    "patched": "PASS, exit 0; logged Enabled the boat water-mask fix for EMF 3.3.15 (EMF is not version-gated) and no WARN; BoatRendererMixin applied; in ON-1 and ON-2 exactly those 108 renderers changed, each to vanilla mask geometry; hull geometry equal to baseline for all 134 renderers; OFF and OFF-2 identical to baseline",
+    "superseded_patched_run": "20261204T125646Z-patched-555eb2e3 (an earlier 1.0.40 build, SHA-256 68eea4a5...578d, before the review fixes for LinkageError and the WARN lines; same renderer result)"
+  },
+  "verification_limits": [
+    "Static checks: javap and class-hash diffs of the updated jars, lock and cached artifact hashes.",
+    "Runtime coverage is the isolated boat-mask client probe pair above and ./gradlew build (unit tests and GameTests). No full-pack client ran against pack 2.6.86.",
+    "Gameplay, visual rendering and shader behavior of boats remain unverified.",
+    "The reflection-failure WARN path is not exercised: vanilla ModelPart is final outside EMF, so no unit test builds an EMF root without the reflected members."
+  ]
+}
