@@ -2,6 +2,14 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.41
+
+- **Jade's "Owner:" line shows the owner's Custom Name and Lampas decorations for every tamed animal.** Jade 26.2.11's `AnimalOwnerProvider` resolves the owner's UUID on the client first (`ClientProxy.lookupPlayerName`) and asks the server only when that lookup fails. The server answer uses the owner's decorated display name; the client lookup is the bare profile name. Which path ran depended on whether the client already had the owner's name cached, not on the animal, which is why a horse could show `[he/him] The Administrator` while a parrot or wolf showed `namae_kun`. `AnimalOwnerProviderClientMixin` (`@ModifyArg` on the `jade.owner` translatable call) swaps a bare owner name for that player's synced tab-list name (`PlayerInfo#getTabListDisplayName`), the same name the Jade title bridge uses. A name the server already decorated matches no profile name and is left as it is. Gated on Jade, like the title bridge. Client-side.
+
+  Checks run on 5 Dec 2026: `./gradlew build` passes; `JadeCustomNameContractTest` pins the one `Component.translatable(String, Object[])` call in `AnimalOwnerProvider$Client#appendTooltip` and the one `Entity#getDisplayName` call in `ObjectNameProvider#getEntityName` against the Jade 26.2.11 jar the pack locks; the dev client logged `Mixing AnimalOwnerProviderClientMixin ... into snownee.jade.addon.vanilla.AnimalOwnerProvider$Client` with no injection errors.
+
+  Not checked: the tooltip in game. Limit: an owner who is offline has no tab-list entry, so their animals still show the plain name.
+
 ## 1.0.40
 
 - **The boat water-mask fix works again, under any EMF version.** Pack 2.6.73 moved EMF off 3.3.12 (to 3.3.13, then 3.3.15 in 2.6.74), and the fix only accepted EMF 3.3.12 with its exact artifact hash, so it had been off since then and the Fresh Animations `boat_patch.jem` displaced the water mask on plain Pyrite, Promenade, Wilder Wild, BetterEnd and BetterNether boats again. The EMF version and artifact gate is removed: `BoatWaterMaskMixinPlugin` applies whenever EMF and a supported provider are loaded and logs `Enabled the boat water-mask fix for EMF <version> (EMF is not version-gated)`; under an EMF other than 3.3.15, the last release the probe ran on, it also logs a WARN and still applies. If EMF moves the reflected root members, every renderer keeps its mask and the fix logs one WARN naming `EMFModelPartRoot`. The defect comes from the Fresh Animations model EMF selects, not from an EMF build. Every renderer still has to pass the plain-hull, EMF `boat_patch.jem` root, reflection and selected-resource SHA-256 checks, and Pyrite, Promenade and Wilder Wild keep their exact profiles. Client-side.

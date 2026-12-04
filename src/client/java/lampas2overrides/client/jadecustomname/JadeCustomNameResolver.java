@@ -52,6 +52,33 @@ public final class JadeCustomNameResolver {
 		return entity.getDisplayName();
 	}
 
+	/**
+	 * Returns Jade's {@code jade.owner} arguments with a bare owner name replaced by that player's synced tab-list
+	 * name. Leaves the arguments as they are when the owner is offline, has no synced name, or the name is already
+	 * decorated (it then matches no profile name).
+	 */
+	public static Object[] resolveOwnerArgs(Object[] args) {
+		Minecraft minecraft = Minecraft.getInstance();
+		ClientPacketListener connection = minecraft == null ? null : minecraft.getConnection();
+		if (connection == null) {
+			return args;
+		}
+		return resolveOwnerArgs(args, connection::getPlayerInfo);
+	}
+
+	static Object[] resolveOwnerArgs(Object[] args, Function<String, PlayerInfo> playerInfoByName) {
+		if (args == null || args.length == 0 || !(args[0] instanceof Component owner)) {
+			return args;
+		}
+		Component displayName = resolveTabListDisplayName(playerInfoByName.apply(owner.getString()), null);
+		if (displayName == null) {
+			return args;
+		}
+		Object[] resolved = args.clone();
+		resolved[0] = displayName;
+		return resolved;
+	}
+
 	static Component resolveTabListDisplayName(PlayerInfo info, Component fallback) {
 		if (info != null) {
 			Component displayName = info.getTabListDisplayName();

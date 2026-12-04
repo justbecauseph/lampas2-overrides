@@ -1,5 +1,6 @@
 package lampas2overrides.client.jadecustomname;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -28,6 +29,7 @@ public class JadeCustomNameBridgeTest {
 			String json = new String(input.readAllBytes(), StandardCharsets.UTF_8);
 			assertTrue(json.contains("lampas2overrides.client.jadecustomname.JadeCustomNameMixinPlugin"));
 			assertTrue(json.contains("ObjectNameProviderMixin"));
+			assertTrue(json.contains("AnimalOwnerProviderClientMixin"));
 			assertTrue(json.contains("JAVA_25"));
 		}
 	}
@@ -66,5 +68,44 @@ public class JadeCustomNameBridgeTest {
 		Component fallback = Component.literal("ActualPlayer");
 
 		assertSame(fallback, JadeCustomNameResolver.resolveTabListDisplayName(info, fallback));
+	}
+
+	@Test
+	void ownerNameUsesSyncedTabNameOfOnlineOwner() {
+		PlayerInfo info = new PlayerInfo(new GameProfile(UUID.randomUUID(), "namae_kun"), false);
+		Component synced = Component.literal("[she/her] Namae");
+		info.setTabListDisplayName(synced);
+		Object[] args = { Component.literal("namae_kun") };
+
+		Object[] resolved = JadeCustomNameResolver.resolveOwnerArgs(args, name -> "namae_kun".equals(name) ? info : null);
+
+		assertSame(synced, resolved[0]);
+		assertEquals("namae_kun", ((Component) args[0]).getString(), "the original arguments must not be mutated");
+	}
+
+	@Test
+	void ownerNameKeptWhenOwnerOfflineOrUndecorated() {
+		Object[] args = { Component.literal("offline_owner") };
+		assertSame(args, JadeCustomNameResolver.resolveOwnerArgs(args, name -> null));
+
+		PlayerInfo plain = new PlayerInfo(new GameProfile(UUID.randomUUID(), "plain"), false);
+		Object[] plainArgs = { Component.literal("plain") };
+		assertSame(plainArgs, JadeCustomNameResolver.resolveOwnerArgs(plainArgs, name -> plain));
+	}
+
+	@Test
+	void ownerNameAlreadyDecoratedByServerIsLeftAlone() {
+		PlayerInfo info = new PlayerInfo(new GameProfile(UUID.randomUUID(), "The_Admin"), false);
+		info.setTabListDisplayName(Component.literal("[he/him] The Administrator"));
+		Object[] args = { Component.literal("[he/him] The Administrator") };
+
+		assertSame(args, JadeCustomNameResolver.resolveOwnerArgs(args, name -> "The_Admin".equals(name) ? info : null));
+	}
+
+	@Test
+	void ownerArgsWithoutComponentAreLeftAlone() {
+		Object[] empty = {};
+		assertSame(empty, JadeCustomNameResolver.resolveOwnerArgs(empty, name -> null));
+		assertNull(JadeCustomNameResolver.resolveOwnerArgs(null, name -> null));
 	}
 }

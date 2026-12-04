@@ -85,6 +85,9 @@ dependencies {
 	// Signs Faster 1.0.3 is test-only. SignsFasterContractTest reads its SignTextureManager bytecode and fabric.mod.json;
 	// the mixin names the mod only by string, so nothing from it is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:sf-plus:${project.signs_faster_version}") { transitive = false }
+	// Jade 26.2.11 is test-only. JadeCustomNameContractTest reads the bytecode of the two classes the jadecustomname
+	// mixins target; the mixins name Jade only by string, so nothing from it is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:nvQzSEkH:${project.jade_version}") { transitive = false }
 	// Diagonal Windows 26.2.0 nests Diagonal Blocks 26.2.0. DiagonalBarsContractTest reads its MultiPartAppender bytecode
 	// and fabric.mod.json from the nested jar; the mixin names the mod only by string, so nothing from it is bundled.
 	testRuntimeOnly("maven.modrinth:oOi0CKes:${project.diagonal_windows_version}") { transitive = false }

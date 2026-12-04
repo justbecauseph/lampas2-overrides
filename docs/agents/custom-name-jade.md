@@ -27,6 +27,24 @@
   `ObjectNameProviderMixin` redirects `Entity#getDisplayName()` inside `ObjectNameProvider#getEntityName`
   to `JadeCustomNameResolver`. Activate when Jade is present, without requiring local
   `eclipsescustomname`; missing TAB names use the vanilla fallback.
+- **Jade's owner line takes the client path whenever it can.** In Jade 26.2.11,
+  `AnimalOwnerProvider#shouldRequestData` returns `ClientProxy.shouldFetchFromServer(uuid)`, which is true only
+  when `ClientProxy.lookupPlayerName` (Jade's `PlayerNameLookup` over `Minecraft.services().nameToIdCache()`, with
+  an async profile fetch) returns null or `???`. Only then does the server's `streamData` run: an online owner
+  goes through `ObjectNameProvider.getEntityName(owner, false)`, i.e. the server's decorated
+  `Player#getDisplayName()` (lampas-addons `PlayerDisplayNameMixin`, Custom Name); an offline owner gets
+  `PlayerNameLookup.get` as a literal. `AnimalOwnerProvider$Client#appendTooltip` uses the server component if
+  present, else `Component.literal(lookupPlayerName(uuid))`, and formats `Component.translatable("jade.owner",
+  name)`. The same provider serves every `OwnableEntity` (horses and tameables alike); the horse/parrot
+  difference seen in game was the client cache, not the entity type.
+- `AnimalOwnerProviderClientMixin` `@ModifyArg`s that translatable call and passes the argument through
+  `JadeCustomNameResolver.resolveOwnerArgs`: `ClientPacketListener#getPlayerInfo(String)` on the component's
+  string, replaced only when that entry has a tab-list display name. A server-decorated name matches no profile
+  name and passes through. Offline owners keep the plain name; fixing that needs a server-side name source for
+  offline players.
+- `JadeCustomNameContractTest` reads Jade 26.2.11 (test-only, `jade_version`) and pins one translatable call in
+  `appendTooltip` and one `getDisplayName` call in `getEntityName`. Both mixins are `require = 1`, so a Jade
+  update that changes either fails startup: re-run the contract test and `javap` before bumping Jade.
 
 ## Multi-word names (`customname`)
 

@@ -358,8 +358,13 @@ server; the client bridge needs only Jade and the standard player-info packet:
       ↓
   JadeCustomNameResolver (Lampas2 Overrides)
       ↓
-  Jade ObjectNameProvider#getEntityName
+  Jade ObjectNameProvider#getEntityName (entity titles)
+  Jade AnimalOwnerProvider$Client#appendTooltip (the "Owner:" line on tamed animals)
   ```
+- **Owner line**: Jade looks a tamed animal's owner up on the client first and asks the server only when that
+  fails, so the line showed the bare account name whenever the client already knew it. The bridge replaces a
+  bare owner name with that player's synced tab-list name. An offline owner has no tab-list entry and keeps the
+  plain name.
 - **Transparent fallback**: If a player has no custom display name or `PlayerInfo` is missing, the resolver
   falls back immediately to vanilla `Entity#getDisplayName()`. Unnamed and custom-named mobs, villagers,
   and item entities follow Jade's standard logic.

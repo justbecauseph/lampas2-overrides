@@ -81,7 +81,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `resourcefix` | common | Virtual resource patches (mcmeta, worldgen, Sharpness, recipes, spells) | per mod/version/path + SHA | resource-patches |
 | `crowdcontrol` | common | Apotheosis elite/invader CC immunity | Spell Engine any (pinned 1.10.9) | rpg-spells |
 | `client/jadenameplates` | client | Suppress in-world nameplates for Jade | Jade present | custom-name-jade |
-| `client/jadecustomname` | client | Custom Name display names in Jade | Jade present | custom-name-jade |
+| `client/jadecustomname` | client | Custom Name display names in Jade titles and owner lines | Jade present | custom-name-jade |
 | `customname` | common | Multi-word Custom Name arguments | exact 0.4.4-26.2 | custom-name-jade |
 | `customnamepermissions` | common | Operator gate on `/name other`, `/name nickname`, `/itemname` | any (audited 0.4.4-26.2) | custom-name-jade |
 | `betterlib` | common | Better Lib demo villager registration | Better Lib present | common-fixes |
