@@ -1,7 +1,7 @@
 # Boat water-mask compatibility
 
 EMF can replace Minecraft's shared boat water-patch layer with the selected
-Fresh Animations `boat_patch.jem` from the `FA+All_Extensions` pack (audited on v1.9.2, v1.10 and v1.10.1). That
+Fresh Animations `boat_patch.jem` from the `FA+All_Extensions` pack (audited on v1.9.2, v1.10 and v1.10.1; v1.10.2 ships the same file). That
 model uses `var.base_*` animation values from
 Fresh Animations hull models. A plain hull from an audited provider can therefore leave
 the water patch displaced, causing water outside the hull to be rendered transparent.
@@ -276,3 +276,11 @@ the vanilla mask geometry (Pyrite 52, Promenade 6, Wilder Wild 10, BetterEnd 18,
 geometry matched the baseline for all 134 renderers, and the FA-off stages were identical to the
 baseline. Gameplay, visual rendering and shader behavior remain unverified. The audit is recorded in
 [`docs/evidence/current-pipeline-audit-2026-12-04.json`](evidence/current-pipeline-audit-2026-12-04.json).
+
+## Update — 2026-12-06 Fresh Animations Extensions v1.10.2
+
+The pack moves Fresh Animations Extensions from `v1.10.1` to `v1.10.2`. `assets/minecraft/optifine/cem/boat_patch.jem`
+in `FA+All_Extensions-v1.10.2.zip` has the same SHA-256
+(`4d924242a3787ca708b0165961078bcf91bd455d0bb881a10b9a28a0a3fa725b`), and `boat.jem` and `chest_boat.jem` are
+unchanged, so `EXPECTED_MASK_SHA256` stays as it is. The probe's `FA_RESOURCE_PACK_SUFFIX` now names the
+`v1.10.2` file. The probe was not rerun against `v1.10.2`.

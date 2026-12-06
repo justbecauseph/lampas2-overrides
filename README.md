@@ -1081,7 +1081,7 @@ The resource hooks on Fabric's `ModNioPackResources` see every resource of every
 registered patch, for any version, returns from all four hooks before any path or registry work, so only the 16 patched
 mods pay for the version and path lookup. Adding a patch for a new mod ID needs nothing else: registering it adds the ID.
 
-Moog's Voyager Structures 5.1.3 and Moog's Nether Structures 3.1.1 declare `supported_formats: [48, 121]` upstream,
+Moog's Voyager Structures 5.2.0 and Moog's Nether Structures 3.1.1 declare `supported_formats: [48, 121]` upstream,
 which covers 26.2's data format 107.1, so neither needs a virtual patch. Better Lib 2.1.2 (and 2.1.3) fixed its POI tag
 upstream and needs no virtual patch.
 
