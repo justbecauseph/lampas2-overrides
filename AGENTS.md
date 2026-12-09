@@ -19,7 +19,7 @@ cost real time to establish and cannot be recovered from the code.
 | `docs/agents/resource-patches.md` | Virtual resource patcher, waystone pools, Rogues Sharpness, Grim Kingdoms |
 | `docs/agents/rpg-spells.md` | RPG Series spell patches, crowd-control immunity |
 | `docs/agents/custom-name-jade.md` | Jade nameplates, Jade ↔ Custom Name, Custom Name parsing and operator gate |
-| `docs/agents/common-fixes.md` | Other common fixes (Mob Filter, IllagerBlabber, BetterEnd, tridents, Trinkets DFU, …) |
+| `docs/agents/common-fixes.md` | Other common fixes (Mob Filter, IllagerBlabber, BetterEnd, tridents, Hardcore Revival gliding, Trinkets DFU, …) |
 | `docs/agents/client-fixes.md` | Other client fixes (Voxy, JEF, HUD, signs, bars, TrashSlot, boats, wall-jump, …) |
 
 ## Hard rules
@@ -92,6 +92,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `wilderdelights` | common | Creative tab icon under Wilder Wild 4.3 | exact 1.0.0-26.2 | common-fixes |
 | `betterendknockback` | common | Weapon Attack Knockback added to base knockback | exact 26.201.6 | common-fixes |
 | `tridentcrits` | common | Critical Strike crits for thrown tridents | any (pinned 1.0.6+26.2) | common-fixes |
+| `knockoutglide` | both | No elytra gliding while knocked out by Hardcore Revival | any (pinned 26.2.0.6) | common-fixes |
 | `trinketsdatafix` | common | Trinkets V1460 DFU schema repair | exact 4.1.1 + class SHA | common-fixes |
 | `quickcraftcursor` | common | Cursor item resync held back during a drag placement (ghost cursor item) | ungated (vanilla) | common-fixes |
 | `protocol` | both | `lampas:handshake_*` pack-version handshake; rejects mismatched clients | — | — |

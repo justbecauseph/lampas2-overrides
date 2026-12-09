@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.knockoutglide.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.knockoutglide.HardcoreRevivalMixinPlugin",
+	"mixins": [
+		"PlayerGlideMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

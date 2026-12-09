@@ -157,6 +157,42 @@ Verify: startup logs `Enabled Critical Strike <version> crits for thrown trident
 Strike member … unavailable` warning follows the first throw. In game, a trident with Critical Strike
 chance enchanted crits with Critical Strike's sound.
 
+## No gliding while knocked out (`knockoutglide`)
+
+Gate: Hardcore Revival (`hardcorerevival`) present, any version; member contract pinned to 26.2.0.6.
+`KnockoutGlide` is the reflective bridge; `PlayerGlideMixin` injects at `Player.canGlide()Z` HEAD on both sides.
+
+- **Hardcore Revival never stops a glide.** On the server, `ServerGamePacketListenerImplMixin` cancels a
+  knocked-out player's `handleMovePlayer` and applies only the packet's rotation
+  (`MixinHooks.handleProcessPlayerRotation`), and `KnockoutHandler.onPlayerTick` calls
+  `ServerPlayer.travel(Vec3.ZERO)` every tick. On the client, `PlayerMixin` zeroes the `Player.travel`
+  argument and `LivingEntityMixin` makes `isImmobile` true, both through
+  `MixinHooks.shouldCancelClientMovement` (client level only). `travelFallFlying` ignores the input and
+  steers by look angle, so with flag 7 set the server-side `travel` kept gliding on the rotation the
+  client still sent. No class in the jar names `canGlide` or a fall-flying member
+  (`HardcoreRevivalContractTest` fails if one starts to, which means re-auditing this fix).
+- **Client and server positions can differ after the glide stops.** The server falls from where flag 7
+  cleared. The knocked-out client moves itself: `travelInAir` keeps the glide's horizontal speed and
+  decays it, and the server ignores that position until revival. Read from the code, not run. The same
+  gap exists in Hardcore Revival alone for any knockout in motion.
+- **`canGlide` covers stop and start.** `LivingEntity.aiStep` calls `updateFallFlying` while the flag is
+  set; on the server a false `canGlide` clears shared flag 7. `Player.tryToStartFallFlying` reads it too,
+  on the client (`LocalPlayer.aiStep`, before it sends `START_FALL_FLYING`) and on the server (the packet
+  handler, which calls `stopFallFlying` on a refusal to resync the client).
+- **The lookup is `HardcoreRevivalManager.isKnockedOut(Player)`**, public static, not the API's
+  `HardcoreRevivalAPI.isKnockedOut(ServerPlayer)`: the hook also runs for client players. On a client it
+  reads Hardcore Revival's in-memory provider, which its sync message fills.
+- **The fall is harmless.** `KnockoutHandler.computePlayerDamage` returns 0 for a knocked-out player unless
+  the source is `bypasses_invulnerability`, in `hardcorerevival:bypasses_knockout` (`out_of_world`,
+  optional `contagion:infection`), `hardcorerevival:not_rescued_in_time` or a configured instant-death
+  source. Fall damage is none of those.
+- The GameTest needs Balm at runtime (`balm_version`); Hardcore Revival nests `shogi-api` itself.
+  `ServerPlayer.doTick()` drives the mock player, which the server does not tick.
+
+Verify: startup logs `Enabled the Hardcore Revival <version> knockout glide stop`; `PlayerGlideMixin`
+applies to `net.minecraft.world.entity.player.Player`; no `Hardcore Revival member … unavailable` warning.
+In game: glide, `/knockout <player>` (or die to a mob), and the player must drop instead of gliding on.
+
 ## Trinkets V1460 DFU repair (`trinketsdatafix`)
 
 A narrowly gated MixinExtras return-value hook on Minecraft 26.2 V1460 player/entity schema lambdas. It

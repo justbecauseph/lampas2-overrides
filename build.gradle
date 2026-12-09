@@ -122,6 +122,10 @@ dependencies {
 	// so the test-only copy is never bundled.
 	testRuntimeOnly("maven.modrinth:7P86n6Vg:${project.walksylib_version}") { transitive = false }
 
+	// HardcoreRevivalContractTest reads the pinned Hardcore Revival jar. The knockout glide bridge binds by reflection, so
+	// nothing from Hardcore Revival is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:HqKoXaXz:${project.hardcore_revival_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
@@ -159,6 +163,10 @@ dependencies {
 	gametestRuntimeOnly("maven.modrinth:saIlazMs:${project.custom_name_version}") { transitive = false }
 	// WallJumpElytraGameTests runs with the real Wall-Jump TXF jar so WallJumpElytraNetworking registers its payload.
 	gametestRuntimeOnly("maven.modrinth:oUoetxfR:${project.wall_jump_txf_version}") { transitive = false }
+	// KnockoutGlideGameTests knocks a gliding player out through Hardcore Revival's API, with the real jar and the Balm it needs.
+	gametestCompileOnly("maven.modrinth:HqKoXaXz:${project.hardcore_revival_version}") { transitive = false }
+	gametestRuntimeOnly("maven.modrinth:HqKoXaXz:${project.hardcore_revival_version}") { transitive = false }
+	gametestRuntimeOnly("maven.modrinth:MBAkmtvl:${project.balm_version}") { transitive = false }
 }
 
 def gameTestReportFile = layout.buildDirectory.file('test-results/gameTest/TEST-lampas2-overrides-gametest.xml')

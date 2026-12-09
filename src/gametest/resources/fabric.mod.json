@@ -12,7 +12,8 @@
 			"lampas2overrides.magicvibe.MagicVibeTicksGameTests",
 			"lampas2overrides.customnamepermissions.CustomNameOperatorGateGameTests",
 			"lampas2overrides.walljumpelytra.WallJumpElytraGameTests",
-			"lampas2overrides.quickcraftcursor.QuickCraftCursorSyncGameTests"
+			"lampas2overrides.quickcraftcursor.QuickCraftCursorSyncGameTests",
+			"lampas2overrides.knockoutglide.KnockoutGlideGameTests"
 		]
 	},
 	"depends": {
@@ -25,6 +26,7 @@
 		"critical_strike": "*",
 		"magic_vibe_decorations": "*",
 		"eclipsescustomname": "*",
-		"walljump": "*"
+		"walljump": "*",
+		"hardcorerevival": "*"
 	}
 }

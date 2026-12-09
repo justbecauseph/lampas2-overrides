@@ -36,6 +36,7 @@ registers a listed pack.
 | [RPG Series spell patches](#rpg-series-spell-patches) | RPG Series 26.2 (Rogues, Wizards, Paladins, Archers, Spell Engine, Skill Tree, Relics) | Martial spell cooldowns ignore haste; crowd-control apply limits reach Pinnacle mobs; Fire Wall and the Meteor burning ground deal 40% of their upstream damage; eleven heals add a share of c x max health: 0.15 for Heal, Holy Shock and Holy Beam, 0.25 for Circle of Healing and Lightwell Heal, 0.1 for the rest (12% for Flash Heal) |
 | [Spell crowd-control immunity](#spell-crowd-control-immunity) | Spell Engine (any version); Placebo + Apotheosis for markers | Apotheosis invaders and elites, their mounts and `lampas.cc_immune` mobs ignore RPG Series crowd control |
 | [Thrown-trident crits](#thrown-trident-crits) | Critical Strike (any version) | Thrown tridents roll Critical Strike crits with the thrower's stats from the moment of the throw |
+| [No gliding while knocked out](#no-gliding-while-knocked-out) | Hardcore Revival (any version; audited on 26.2.0.6) | A player knocked out in the air stops gliding and cannot take off until revived |
 | [Bee and spawner structure DFU validation](#bee-and-spawner-structure-dfu-validation) | Exact Trek and Stoneholm fixtures | Historical run on the removed Trinkets 4.1.0 profile; re-validation on 4.1.1 is pending |
 | [Boat water-mask compatibility](#boat-water-mask-compatibility) | EMF (any version) + audited boat providers | Restores the vanilla water mask for plain hulls when the selected Fresh Animations mask is incompatible |
 | [Better Lib demo villager suppression](#better-lib-demo-villager-suppression) | Better Lib | Suppresses hardcoded demo villager registration that causes RemapException registry sync disconnects |
@@ -956,6 +957,32 @@ Limitations:
 - **One roll per hit.** Critical Strike's `enable_critical_strike_batching` (off by default) is not honoured.
 - **Not verified on the dev server.** `./gradlew runGameTest` throws real tridents with the real Critical Strike jar on a
   headless server; the crit sound and particles, and play on the dev server, are unverified.
+
+## No gliding while knocked out
+
+Hardcore Revival moves a knocked-out player itself, with no movement input, and takes only their look direction from the
+client. Elytra flight ignores movement input and steers by look direction, so a player knocked out in the air kept gliding,
+and one knocked out while falling could still take off. This fix makes `Player.canGlide` false for a knocked-out player:
+
+- The server clears the glide on the player's next tick (vanilla `LivingEntity.updateFallFlying`), so they fall instead of
+  gliding, and refuses a new takeoff until they are revived.
+- The client does not predict a takeoff either, as the hook runs on both sides.
+- The fall deals no damage: Hardcore Revival cancels damage to a knocked-out player, except damage that bypasses
+  invulnerability, the `hardcorerevival:bypasses_knockout` tag and its configured instant-death sources.
+- The knocked-out player's own client keeps the speed it had when the glide ended and slows down from there, while the
+  server, which ignores that client's position until revival, drops the player where the glide stopped. The two can
+  disagree about where the player lands until they are revived. Hardcore Revival already had this gap for any knockout
+  in motion.
+
+Limitations:
+- **No version gate; fails loud.** The vanilla hook applies whenever Hardcore Revival is installed, and startup logs
+  `Enabled the Hardcore Revival <version> knockout glide stop`. It is required (`defaultRequire: 1`). Hardcore Revival's
+  `HardcoreRevivalManager.isKnockedOut` is resolved by name on the first glide check; if it is missing, one warning names
+  it and knocked-out players glide as before for the session. `HardcoreRevivalContractTest` and the GameTest cover the
+  inspected 26.2.0.6.
+- **Elytra flight only.** Nothing else about how Hardcore Revival holds a knocked-out player is changed.
+- **Not verified in game.** `./gradlew runGameTest` knocks a gliding mock player out with the real Hardcore Revival and
+  Balm jars on a headless server; a real client and the dev server are unverified.
 
 ## Retired FrozenLib wind compatibility
 
