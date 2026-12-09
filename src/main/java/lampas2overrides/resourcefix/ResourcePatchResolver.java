@@ -52,6 +52,43 @@ public final class ResourcePatchResolver {
 		String actualVersion = modContainer.getMetadata().getVersion().getFriendlyString();
 		ResourcePatch patch = ResourcePatchRegistry.findPatch(modId, actualVersion, normalizedPath);
 		if (patch == null) {
+			ResourceTransform transform = ResourcePatchRegistry.findTransform(modId, normalizedPath);
+			if (transform != null) {
+				if (originalSupplier == null) {
+					return null;
+				}
+				byte[] originalBytes;
+				try (InputStream is = originalSupplier.get()) {
+					if (is == null) {
+						return null;
+					}
+					originalBytes = is.readAllBytes();
+				} catch (IOException e) {
+					LOGGER.warn("Failed to read original resource {} for mod {} v{}: {}",
+						normalizedPath, modId, actualVersion, e.getMessage());
+					return null;
+				}
+
+				byte[] transformed;
+				try {
+					transformed = transform.transform().apply(originalBytes);
+				} catch (RuntimeException e) {
+					String logKey = "transform_failed:" + modId + ":" + normalizedPath + ":" + actualVersion;
+					if (LOGGED_KEYS.add(logKey)) {
+						LOGGER.warn("Failed to transform {} {} resource {}: {}",
+							modId, actualVersion, normalizedPath, e.getMessage());
+					}
+					return () -> new ByteArrayInputStream(originalBytes);
+				}
+
+				String logKey = "transformed:" + modId + ":" + normalizedPath + ":" + actualVersion;
+				if (LOGGED_KEYS.add(logKey)) {
+					LOGGER.info("Applied {} {} compatibility transform: {} (audited on {})",
+						modId, actualVersion, normalizedPath, transform.auditedVersion());
+				}
+				return () -> new ByteArrayInputStream(transformed);
+			}
+
 			// A version change drops the patch, so it must be as visible as a SHA-256 mismatch.
 			List<String> registered = ResourcePatchRegistry.registeredVersions(modId, normalizedPath);
 			if (!registered.isEmpty()) {

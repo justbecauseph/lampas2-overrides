@@ -19,9 +19,9 @@ REPO = Path(__file__).resolve().parents[2]
 TOOLS = Path(__file__).resolve().parent
 ACTIVE = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / ".minecraft-lampas"
 MOD_IDS = (
-    "fabric-api", "entity_model_features", "entity_texture_features", "pyrite", "promenade",
-    "wilderwild", "frozenlib", "betterend", "betternether", "bclib", "wover", "wunderlib",
-    "biolith", "bloomingnature", "architectury",
+    "fabric-api", "entity_model_features", "entity_texture_features", "asphodel_api", "pyrite",
+    "promenade", "wilderwild", "frozenlib", "betterend", "betternether", "bclib", "wover",
+    "wunderlib", "biolith", "bloomingnature", "architectury",
 )
 PACK_KEYS = ("fresh-animations-extensions", "fresh-animations", "fa-player-extension")
 MASK_HASH = "4d924242a3787ca708b0165961078bcf91bd455d0bb881a10b9a28a0a3fa725b"

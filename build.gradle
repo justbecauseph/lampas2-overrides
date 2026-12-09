@@ -78,9 +78,6 @@ dependencies {
 	// Just Enough Filters 3.2.0 and JEI 30.48.0.244, read by JustEnoughFiltersContractTest; not bundled.
 	testRuntimeOnly("maven.modrinth:Ka9cnIsF:${project.just_enough_filters_version}") { transitive = false }
 	testRuntimeOnly("maven.modrinth:u6dRKJwZ:${project.jei_version}") { transitive = false }
-	// StatusEffectBarsContractTest reads StatusEffectBarRenderer from the pinned Status Effect Bars jar. The VanillaHUD
-	// alignment mixins name it only by string, so it is test-only and never bundled.
-	testRuntimeOnly("maven.modrinth:x02cBj9Y:${project.status_effect_bars_version}") { transitive = false }
 
 	// Signs Faster 1.0.3 is test-only. SignsFasterContractTest reads its SignTextureManager bytecode and fabric.mod.json;
 	// the mixin names the mod only by string, so nothing from it is compiled in or bundled.

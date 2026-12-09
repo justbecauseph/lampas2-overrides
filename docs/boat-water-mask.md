@@ -13,7 +13,7 @@ water patch when every gate passes. The replacement is rebuilt from
 
 The audited provider profiles are:
 
-- Pyrite `0.18.3+26.2`: `boat/<name>` and `chest_boat/<name>` for `azalea`,
+- Pyrite `0.19.0+26.2`: `boat/<name>` and `chest_boat/<name>` for `azalea`,
   `black_stained`, `blue_stained`, `brown_mushroom`, `brown_stained`, `cyan_stained`,
   `dragon_stained`, `glow_stained`, `gray_stained`, `green_stained`, `honey_stained`,
   `light_blue_stained`, `light_gray_stained`, `lime_stained`, `magenta_stained`,
@@ -42,11 +42,11 @@ construct the shared water patch; it needs a separate repair target.
 
 Activation requires EMF (any version) and at least one supported provider. EMF is not gated by
 version or artifact hash since 1.0.40: the defect comes from the Fresh Animations model EMF selects,
-and every EMF release probed (3.3.11, 3.3.12, 3.3.15) reproduces it. Under an EMF other than 3.3.15, the
+and every EMF release probed (3.3.11, 3.3.12, 3.3.15, 3.3.16) reproduces it. Under an EMF other than 3.3.16, the
 last release probed, the plugin logs a WARN and still applies. If a later EMF release renames the
 reflected root members (or they fail to link), every renderer keeps its mask and the fix logs one WARN. Pyrite
 requires artifact SHA-256
-`6c378632fcadd0501a41bd4af90aec58b8cf03a065f69cd9837160c97ed81831`. Wilder Wild `4.3.3`
+`9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e`. Wilder Wild `4.3.3`
 additionally requires artifact SHA-256
 `dfcc128df21715b20fe86bba18c5b9f731a66d3854269044ead125f6f9c20204`. The artifact result
 is cached per loaded mod container, while selected resources are checked on each renderer
@@ -284,3 +284,34 @@ in `FA+All_Extensions-v1.10.2.zip` has the same SHA-256
 (`4d924242a3787ca708b0165961078bcf91bd455d0bb881a10b9a28a0a3fa725b`), and `boat.jem` and `chest_boat.jem` are
 unchanged, so `EXPECTED_MASK_SHA256` stays as it is. The probe's `FA_RESOURCE_PACK_SUFFIX` now names the
 `v1.10.2` file. The probe was not rerun against `v1.10.2`.
+
+## Update — 2026-12-09 EMF 3.3.16 and Pyrite 0.19.0+26.2
+
+Pack `2.6.93` moved Pyrite from `0.18.3+26.2` to `0.19.0+26.2` (adding dependency `asphodel_api`
+`1.4.3+26.2`, JAR SHA-256 `4cb89cd4f4a42905b381f2dc9852a148c20ab33b403f78ed3193b0c5ee03c5c1`), and pack
+`2.6.96` moved EMF from `3.3.15` to `3.3.16` (SHA-256
+`d3ee123cd5fd2bb45e70743bbd8735f78ee7a53aee3f889187361458c2b4a671`). Because Pyrite's profile is
+exact-gated, all 52 Pyrite boat layers were skipped on `0.19.0+26.2` until updated. In `1.0.43`,
+`BoatWaterMaskProfiles` updates Pyrite's profile to `0.19.0+26.2` (SHA-256
+`9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e`), bumps `LAST_PROBED_EMF_VERSION`
+to `3.3.16`, and `tools/boat-water-mask-probe/run.py` includes `asphodel_api` in `MOD_IDS`.
+
+`javap` confirms EMF `3.3.16` keeps `EMFModelPartRoot#getRoot`, `containsCustomModel`, `containsCustomAnims`,
+`directoryContext`, and `EMFDirectoryHandler#getFinalFileLocation` unchanged.
+
+Both strict probe modes ran against the pack `2.6.96` inventory
+(`build/pipeline-validation-2026-12-09/inventory.json`, SHA-256
+`6be55876e90d855b631979964219c734bad6e4d8216ca430164131b992b7a215`, including EMF `3.3.16`, ETF `7.2.9`,
+Asphodel API `1.4.3+26.2`, Pyrite `0.19.0+26.2`, Fabric API `0.161.1+26.2`, and FA Extensions `v1.10.2`) on
+the Prism/Gradle-cache launcher root. The unpatched baseline (`20261209T033138Z-baseline-109cba40`,
+result SHA-256 `f65e0edd58b23c8d013f678f4c25ab9cf16505f4bfda33a35f45633dd595b763`) passed all four stages
+with exit `0`, reproducing the displaced `boat_patch.jem` EMF water root on all 108 plain hulls. The
+patched run (`20261209T033354Z-patched-bd705f94`, result SHA-256
+`a5345712a266da21879365d1892b4fc84ca1008e3307c417f24344180a5073a3`) used the `1.0.43` JAR (SHA-256
+`d39aae3f6e2bbdeb2a0c5327750bdf759cbd0f405154dfa12608092bec0e9c11`), logged `Enabled the boat water-mask
+fix for EMF 3.3.16 (EMF is not version-gated)` with no unprobed-EMF `WARN`, applied `BoatRendererMixin`,
+and restored vanilla mask geometry on all 108 supported renderers (Pyrite 52, Promenade 6, Wilder Wild 10,
+BetterEnd 18, BetterNether 22) in `ON-1` and `ON-2` while keeping hull geometry and all 26 control/excluded
+renderers identical to baseline (`OFF` and `OFF-2` matched baseline). Gameplay, visual rendering, and shader
+behavior remain unverified. Recorded in
+[`docs/evidence/current-pipeline-audit-2026-12-09.json`](evidence/current-pipeline-audit-2026-12-09.json).

@@ -50,6 +50,9 @@ public class ResourcePatchResolverTest {
 	private static final String ROGUES = "rogues";
 	private static final String ROGUES_VERSION = "3.1.3.003+26.2";
 	private static final String SHARPNESS = "data/minecraft/enchantment/sharpness.json";
+	private static final String ENDER_ZOOLOGY = "enderzoology";
+	private static final String ENDER_ZOOLOGY_VERSION = "26.2.0";
+	private static final String REPELLENT = "data/enderzoology/enchantment/repellent.json";
 	private static final String SPANISH_DELIGHT_VERSION = "26.2-1.0.11";
 	private static final String SPANISH_DELIGHT_CROPS = "data/spanishdelight/worldgen/configured_feature/";
 	/** Each Spanish Delight wild crop placement file name and its upstream SHA-256. */
@@ -67,8 +70,9 @@ public class ResourcePatchResolverTest {
 	@Test
 	void registryContainsAllTargetPatches() {
 		// 19 pack metadata, worldgen and Sharpness patches, 3 Spanish Delight wild crop patches, 7 aeternium recipe patches,
-		// 77 RPG Series spell patches and 16 waystone template pool patches.
+		// 77 RPG Series spell patches and 16 waystone template pool patches, plus 1 ungated Ender Zoology Repellent transform.
 		assertEquals(122, ResourcePatchRegistry.getAllPatches().size());
+		assertEquals(1, ResourcePatchRegistry.getAllTransforms().size());
 
 		assertNotNull(ResourcePatchRegistry.findPatch("formationsoverworld", "1.0.5+c", "pack.mcmeta"));
 		assertNull(ResourcePatchRegistry.findPatch("formationsoverworld", "1.0.5+c", "data/formationsoverworld/loot_table/stone_tower/smithing.json"));
@@ -83,6 +87,8 @@ public class ResourcePatchResolverTest {
 		assertNotNull(ResourcePatchRegistry.findPatch(ROGUES, ROGUES_VERSION, SHARPNESS));
 		assertNull(ResourcePatchRegistry.findPatch(ROGUES, "3.1.3.004+26.2", SHARPNESS));
 		assertNull(ResourcePatchRegistry.findPatch("apothic_enchanting", "3.0.3", SHARPNESS));
+		assertNotNull(ResourcePatchRegistry.findTransform(ENDER_ZOOLOGY, REPELLENT));
+		assertNull(ResourcePatchRegistry.findPatch(ENDER_ZOOLOGY, ENDER_ZOOLOGY_VERSION, REPELLENT));
 	}
 
 	@Test
@@ -352,14 +358,17 @@ public class ResourcePatchResolverTest {
 
 	@Test
 	void roguesSharpnessReplacementIsApothicEnchantingDefinitionWithDamageExclusiveSet() throws IOException {
-		Path aeJar = Path.of("../lampas-server-fabric/mods/ApothicEnchanting-26.2-3.0.3.jar");
-		assumeTrue(Files.exists(aeJar), "Apothic Enchanting 3.0.3 jar not present at " + aeJar);
+		Path aeJar = Path.of("../lampas-pipeline/pack/custom/ApothicEnchanting-26.2-3.0.5.jar");
+		if (!Files.exists(aeJar)) {
+			aeJar = Path.of("../lampas-server-fabric/mods/ApothicEnchanting-26.2-3.0.4.jar");
+		}
+		assumeTrue(Files.exists(aeJar), "Apothic Enchanting jar not present at " + aeJar);
 		JsonObject expected;
 		try (ZipFile zf = new ZipFile(aeJar.toFile());
 				InputStream in = zf.getInputStream(zf.getEntry(SHARPNESS))) {
 			expected = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
 		}
-		assertFalse(expected.has("exclusive_set"), "Apothic Enchanting 3.0.3 Sharpness is expected to omit exclusive_set");
+		assertFalse(expected.has("exclusive_set"), "Apothic Enchanting Sharpness is expected to omit exclusive_set");
 		expected.addProperty("exclusive_set", "#minecraft:exclusive_set/damage");
 
 		ResourcePatch patch = ResourcePatchRegistry.findPatch(ROGUES, ROGUES_VERSION, SHARPNESS);
@@ -382,6 +391,84 @@ public class ResourcePatchResolverTest {
 		ResourcePatch patch = ResourcePatchRegistry.findPatch(ROGUES, ROGUES_VERSION, SHARPNESS);
 		try (InputStream in = getClass().getClassLoader().getResourceAsStream(patch.replacementPath())) {
 			assertEquals(vanilla, JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
+		}
+	}
+
+	@Test
+	void appliesEnderZoologyRepellentTransformAcrossAnyVersion() throws IOException {
+		byte[] original = readFixtureResource("upstream/enderzoology/" + ENDER_ZOOLOGY_VERSION + "/" + REPELLENT);
+		assertEquals("570636db6ef49de84436286e5f3b40d555211c5e604f1133ec972ce075e68423",
+			ResourcePatchResolver.sha256Hex(original));
+		JsonObject upstream = JsonParser.parseString(new String(original, StandardCharsets.UTF_8)).getAsJsonObject();
+		assertEquals(4, upstream.get("max_level").getAsInt(), "Fixture must be Ender Zoology's max_level 4 Repellent");
+
+		JsonObject expected = upstream.deepCopy();
+		expected.addProperty("max_level", 1);
+
+		for (String version : new String[] {ENDER_ZOOLOGY_VERSION, "26.2.1", "26.3.0", "27.0.0-beta.1"}) {
+			try (LogCapture logs = LogCapture.attach()) {
+				IoSupplier<InputStream> transformed = ResourcePatchResolver.resolve(
+					createMockModContainer(ENDER_ZOOLOGY, version),
+					REPELLENT,
+					() -> new ByteArrayInputStream(original)
+				);
+				assertNotNull(transformed, version);
+				try (InputStream in = transformed.get()) {
+					JsonObject actual = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8))
+						.getAsJsonObject();
+					assertEquals(1, actual.get("max_level").getAsInt(), version);
+					assertEquals(expected, actual, version);
+				}
+				assertTrue(logs.has(Level.INFO,
+					"Applied enderzoology " + version + " compatibility transform: " + REPELLENT + " (audited on 26.2.0)"),
+					"Expected the applied line: " + logs.messages());
+				assertFalse(logs.has(Level.WARN, "enderzoology"), "Unexpected WARN: " + logs.messages());
+			}
+		}
+	}
+
+	@Test
+	void enderZoologyRepellentTransformPreservesUpstreamChanges() throws IOException {
+		byte[] original = readFixtureResource("upstream/enderzoology/" + ENDER_ZOOLOGY_VERSION + "/" + REPELLENT);
+		JsonObject upstreamChanged = JsonParser.parseString(new String(original, StandardCharsets.UTF_8)).getAsJsonObject();
+		upstreamChanged.addProperty("anvil_cost", 12);
+		upstreamChanged.addProperty("max_level", 5);
+		upstreamChanged.addProperty("custom_field", true);
+		byte[] changedBytes = upstreamChanged.toString().getBytes(StandardCharsets.UTF_8);
+
+		IoSupplier<InputStream> transformed = ResourcePatchResolver.resolve(
+			createMockModContainer(ENDER_ZOOLOGY, "26.2.99"),
+			REPELLENT,
+			() -> new ByteArrayInputStream(changedBytes)
+		);
+		assertNotNull(transformed);
+		try (InputStream in = transformed.get()) {
+			JsonObject actual = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8))
+				.getAsJsonObject();
+			assertEquals(1, actual.get("max_level").getAsInt());
+			assertEquals(12, actual.get("anvil_cost").getAsInt());
+			assertTrue(actual.get("custom_field").getAsBoolean());
+		}
+	}
+
+	@Test
+	void enderZoologyRepellentTransformFallsBackSafelyOnInvalidJson() throws IOException {
+		for (String invalid : new String[] {"{not valid json", "[]"}) {
+			byte[] invalidBytes = invalid.getBytes(StandardCharsets.UTF_8);
+			ResourcePatchResolver.clearLogHistoryForTests();
+			try (LogCapture logs = LogCapture.attach()) {
+				IoSupplier<InputStream> resolved = ResourcePatchResolver.resolve(
+					createMockModContainer(ENDER_ZOOLOGY, "26.2.1"),
+					REPELLENT,
+					() -> new ByteArrayInputStream(invalidBytes)
+				);
+				assertNotNull(resolved);
+				try (InputStream in = resolved.get()) {
+					assertArrayEquals(invalidBytes, in.readAllBytes(), "Invalid JSON must pass through unchanged");
+				}
+				assertTrue(logs.has(Level.WARN, "Failed to transform enderzoology 26.2.1 resource " + REPELLENT),
+					"Expected WARN on transform failure: " + logs.messages());
+			}
 		}
 	}
 
@@ -423,7 +510,7 @@ public class ResourcePatchResolverTest {
 		}
 		for (String modId : List.of("formationsoverworld", "mr_grim_kingdomsloststructuresruins", "pyrite", "eastersdelight",
 				"wilderwild", "spanishdelight", "rogues", "paladins", "archers", "wizards", "spell_engine", "skill_tree_rpgs",
-				"relics_rpgs", "structory_towers", "mr_dungeons_andtaverns", "mr_trek")) {
+				"relics_rpgs", "structory_towers", "mr_dungeons_andtaverns", "mr_trek", "enderzoology")) {
 			assertTrue(ResourcePatchRegistry.hasPatchesFor(modId), "fast path skips patched mod " + modId);
 		}
 		assertFalse(ResourcePatchRegistry.hasPatchesFor("unrelated_mod"));
@@ -453,6 +540,14 @@ public class ResourcePatchResolverTest {
 		String[][] jarChecks = {
 			{"formationsoverworld-1.0.5c-mc1.21+.jar", "formationsoverworld", "1.0.5+c", "pack.mcmeta"},
 			{"grim-kingdoms-lost-structures-ruins-2.0.3.jar", "mr_grim_kingdomsloststructuresruins", "2.0.3", "pack.mcmeta"},
+			{"pyrite-0.19.0+26.2-fabric.jar", "pyrite", "0.19.0+26.2", "resourcepacks/pyrite_azalea/pack.mcmeta",
+				"9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e"},
+			{"pyrite-0.19.0+26.2-fabric.jar", "pyrite", "0.19.0+26.2", "resourcepacks/pyrite_crafting_tables/pack.mcmeta",
+				"9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e"},
+			{"pyrite-0.19.0+26.2-fabric.jar", "pyrite", "0.19.0+26.2", "resourcepacks/pyrite_mushrooms/pack.mcmeta",
+				"9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e"},
+			{"pyrite-0.19.0+26.2-fabric.jar", "pyrite", "0.19.0+26.2", "resourcepacks/pyrite_oddities/pack.mcmeta",
+				"9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e"},
 			{"WilderWild-4.3.3-mc26.2-fabric.jar", "wilderwild", "4.3.3", "data/wilderwild/worldgen/configured_feature/stone_pool.json",
 				"dfcc128df21715b20fe86bba18c5b9f731a66d3854269044ead125f6f9c20204"},
 			{"spanishdelight-26.2-1.0.11.jar", "spanishdelight", SPANISH_DELIGHT_VERSION,
@@ -497,6 +592,41 @@ public class ResourcePatchResolverTest {
 					String sha256 = ResourcePatchResolver.sha256Hex(raw);
 					assertEquals(patch.expectedSha256().toLowerCase(), sha256.toLowerCase(),
 						"Fingerprint mismatch against installed jar: " + check[0]);
+				}
+			}
+		}
+
+		Path ezJar = serverMods.resolve("EnderZoology-v26.2.0-mc26.2.x-Fabric.jar");
+		if (Files.exists(ezJar)) {
+			assertEquals("0f45423a8a449cde8c99617800e0eaefc8d27e2f90412617a9856830066bcf9e",
+				ResourcePatchResolver.sha256Hex(Files.readAllBytes(ezJar)),
+				"JAR fingerprint mismatch against installed artifact: EnderZoology-v26.2.0-mc26.2.x-Fabric.jar");
+			try (ZipFile zf = new ZipFile(ezJar.toFile())) {
+				ZipEntry metadataEntry = zf.getEntry("fabric.mod.json");
+				assertNotNull(metadataEntry);
+				try (InputStream metadataStream = zf.getInputStream(metadataEntry)) {
+					JsonObject metadata = JsonParser.parseString(
+						new String(metadataStream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+					assertEquals(ENDER_ZOOLOGY, metadata.get("id").getAsString());
+					assertEquals(ENDER_ZOOLOGY_VERSION, metadata.get("version").getAsString());
+				}
+				ZipEntry entry = zf.getEntry(REPELLENT);
+				assertNotNull(entry);
+				try (InputStream is = zf.getInputStream(entry)) {
+					byte[] raw = is.readAllBytes();
+					assertEquals("570636db6ef49de84436286e5f3b40d555211c5e604f1133ec972ce075e68423",
+						ResourcePatchResolver.sha256Hex(raw));
+					IoSupplier<InputStream> resolved = ResourcePatchResolver.resolve(
+						createMockModContainer(ENDER_ZOOLOGY, ENDER_ZOOLOGY_VERSION),
+						REPELLENT,
+						() -> new ByteArrayInputStream(raw)
+					);
+					assertNotNull(resolved);
+					try (InputStream patchedIn = resolved.get()) {
+						JsonObject patchedJson = JsonParser.parseString(
+							new String(patchedIn.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+						assertEquals(1, patchedJson.get("max_level").getAsInt());
+					}
 				}
 			}
 		}

@@ -34,7 +34,7 @@ import net.minecraft.resources.Identifier;
 
 class BoatWaterMaskCompatibilityTest {
 
-	private static final String EMF_VERSION = "3.3.15";
+	private static final String EMF_VERSION = "3.3.16";
 	private static final BoatWaterMaskCompatibility.EmfRootInfo VANILLA_HULL =
 		new BoatWaterMaskCompatibility.EmfRootInfo(false, false, false, null, true);
 	private static final BoatWaterMaskCompatibility.EmfRootInfo ACTIVE_WATER_ROOT =
@@ -45,7 +45,7 @@ class BoatWaterMaskCompatibilityTest {
 
 	@Test
 	void acceptsEveryAuditedProviderLayer() {
-		assertLayers("pyrite", "0.18.3+26.2", new String[] {
+		assertLayers("pyrite", "0.19.0+26.2", new String[] {
 			"azalea", "black_stained", "blue_stained", "brown_mushroom", "brown_stained",
 			"cyan_stained", "dragon_stained", "glow_stained", "gray_stained", "green_stained",
 			"honey_stained", "light_blue_stained", "light_gray_stained", "lime_stained", "magenta_stained",
@@ -66,26 +66,26 @@ class BoatWaterMaskCompatibilityTest {
 	@Test
 	void rejectsEntityIdStyleAndUnlistedLayers() {
 		assertFalse(BoatWaterMaskCompatibility.isAuditedLayer(
-			"pyrite", "0.18.3+26.2", layer("pyrite", "cyan_stained_boat")));
+			"pyrite", "0.19.0+26.2", layer("pyrite", "cyan_stained_boat")));
 		assertFalse(BoatWaterMaskCompatibility.isAuditedLayer(
 			"betterend", "26.201.5", layer("betterend", "boat/end_lotus_boat")));
 		assertFalse(BoatWaterMaskCompatibility.isAuditedLayer(
 			"betternether", "26.201.5", layer("betternether", "chest_boat/nether_reed_chest_boat")));
 		assertFalse(BoatWaterMaskCompatibility.isAuditedLayer(
-			"pyrite", "0.18.3+26.2", new ModelLayerLocation(Identifier.parse("pyrite:boat/cyan_stained"), "alt")));
+			"pyrite", "0.19.0+26.2", new ModelLayerLocation(Identifier.parse("pyrite:boat/cyan_stained"), "alt")));
 		assertFalse(BoatWaterMaskCompatibility.isAuditedLayer(
 			"unknown", "1.0.0", layer("unknown", "boat/example")));
 	}
 
 	@Test
 	void acceptsOnlyPlainHullWithActiveEmfReplacement() {
-		assertTrue(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+		assertTrue(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+		assertFalse(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			new BoatWaterMaskCompatibility.EmfRootInfo(true, true, false, null, true), ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+		assertFalse(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			new BoatWaterMaskCompatibility.EmfRootInfo(true, false, true, null, true), ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+		assertFalse(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			new BoatWaterMaskCompatibility.EmfRootInfo(false, false, false, null, false), ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
 		assertTrue(eligible("wilderwild", "4.3.3", layer("wilderwild", "boat/baobab"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
@@ -99,15 +99,17 @@ class BoatWaterMaskCompatibilityTest {
 			new BoatWaterMaskCompatibility.ResourceProof(true, false, EMF_VERSION);
 		BoatWaterMaskCompatibility.ResourceProof noEmf =
 			new BoatWaterMaskCompatibility.ResourceProof(true, true, null);
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+		assertFalse(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, missing));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+		assertFalse(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, mismatch));
-		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+		assertFalse(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL, ACTIVE_WATER_ROOT, noEmf));
-		assertFalse(eligible("pyrite", "0.18.4+26.2", layer("pyrite", "boat/cyan_stained"),
-			VANILLA_HULL, ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
 		assertFalse(eligible("pyrite", "0.18.3+26.2", layer("pyrite", "boat/cyan_stained"),
+			VANILLA_HULL, ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
+		assertFalse(eligible("pyrite", "0.19.1+26.2", layer("pyrite", "boat/cyan_stained"),
+			VANILLA_HULL, ACTIVE_WATER_ROOT, ACTIVE_RESOURCE));
+		assertFalse(eligible("pyrite", "0.19.0+26.2", layer("pyrite", "boat/cyan_stained"),
 			VANILLA_HULL,
 			new BoatWaterMaskCompatibility.EmfRootInfo(true, true, true, "minecraft:emf/cem/boat_patch.jem", true),
 			ACTIVE_RESOURCE));
@@ -126,7 +128,7 @@ class BoatWaterMaskCompatibilityTest {
 	void hashesOnlyTheActualPathOriginProviderArtifact(@TempDir Path tempDirectory) throws IOException {
 		Path artifact = tempDirectory.resolve("pyrite.jar");
 		Files.writeString(artifact, "abc", StandardCharsets.UTF_8);
-		String version = "0.18.3+26.2";
+		String version = "0.19.0+26.2";
 
 		String abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
@@ -153,8 +155,9 @@ class BoatWaterMaskCompatibilityTest {
 		assertFalse(BoatWaterMaskProfiles.installedProviderMatches(
 			loader(Map.of("promenade", metadataContainer("promenade", "5.6.1"))), "promenade"));
 		assertFalse(BoatWaterMaskProfiles.installedProviderMatches(loader(Map.of()), "promenade"));
-		assertTrue(BoatWaterMaskProfiles.supportedProviderVersion("pyrite", "0.18.3+26.2"));
-		assertFalse(BoatWaterMaskProfiles.supportedProviderVersion("pyrite", "0.18.4+26.2"));
+		assertTrue(BoatWaterMaskProfiles.supportedProviderVersion("pyrite", "0.19.0+26.2"));
+		assertFalse(BoatWaterMaskProfiles.supportedProviderVersion("pyrite", "0.18.3+26.2"));
+		assertFalse(BoatWaterMaskProfiles.supportedProviderVersion("pyrite", "0.19.1+26.2"));
 		assertFalse(BoatWaterMaskProfiles.supportedProviderVersion("wilderwild", "4.3.4"));
 		for (String pinned : new String[] {"pyrite", "promenade", "wilderwild"}) {
 			assertFalse(BoatWaterMaskProfiles.supportedProviderVersion(pinned, "*"));

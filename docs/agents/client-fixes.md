@@ -54,23 +54,6 @@ those slots and replaces the captured parameter `ALOAD`s before each handler cal
 unexpected shape throws `IllegalStateException`. `JustEnoughFiltersContractTest` reproduces the
 `VerifyError` from the real jars and verifies the patched classes. Details: README.
 
-## Status Effect Bars under VanillaHUD (`statuseffectbars`)
-
-Gate: Status Effect Bars and VanillaHUD both present.
-
-```
-EffectIconPosition                  x/y where VanillaHUD's effect background was blitted
-mixin/HudEffectsMixin               opens a capture window around the two background blits in Hud#extractEffects
-mixin/GuiGraphicsExtractorMixin     records the drawn x/y of the six-argument blitSprite while that window is open
-mixin/StatusEffectBarRendererMixin  replaces the x and y of Status Effect Bars' render with the recorded position
-```
-
-Verify: the client logs `Enabled Status Effect Bars alignment with VanillaHUD's status effect icons`.
-`HudEffectsMixin` and `GuiGraphicsExtractorMixin` apply at startup; `StatusEffectBarRendererMixin` only when
-an effect bar is first drawn, so run `/effect give @s poison 60` before reading `debug.log`. With only a
-harmful effect, the bar sits on the icon in the top row. Passed 11 Nov 2026 in a dev client with Status
-Effect Bars 1.0.12, VanillaHUD 3.5.10 and OneConfig 1.6.2; the full pack has not been checked.
-
 ## Signs Faster 1.0.3 blank first line (`signsfaster`)
 
 Gate: Signs Faster 1.0.3 exactly (closed source); other versions WARN. Verify: startup logs `Enabled the
@@ -125,7 +108,7 @@ Gate: `fabric-resource-loader-v1` loaded. `DefaultEnabledPacks` lists the five b
 (Continuity, Elytra Contrails, More Bed Variants); the mixin `@ModifyArg` raises `NORMAL` to
 `DEFAULT_ENABLED` on the client-pack create call in `ResourceLoaderImpl#registerBuiltinPack`.
 
-Verify (Fabric API 0.161.0+26.2, Continuity 3.0.1+26.2, Elytra Contrails 1.6.9-26.2 and More Bed Variants
+Verify (Fabric API 0.161.1+26.2, Continuity 3.0.1+26.2, Elytra Contrails 1.6.9-26.2 and More Bed Variants
 2.2.0+26.2 in `run/mods/`; move out the stale Fabric API 0.152.1 and Figura): startup logs `Enabled default
 selection for 5 built-in resource packs`, `ResourceLoaderImplMixin` applies into
 `net.fabricmc.fabric.impl.resource.ResourceLoaderImpl`, and each ID appears once in a `Raised built-in
@@ -218,8 +201,8 @@ providers stay exact. Keep plugin gates in `BoatWaterMaskProfiles` free of Minec
 
 - EMF is deliberately not gated by version or hash (owner decision, 4 Dec 2026): the defect comes from
   Fresh Animations' `boat_patch.jem`, and it reproduced on every EMF release probed (3.3.11, 3.3.12,
-  3.3.15). The plugin logs `Enabled the boat water-mask fix for EMF <version> (EMF is not version-gated)`,
-  plus a WARN when EMF is not `LAST_PROBED_EMF_VERSION` (3.3.15; bump it after a probe run).
+  3.3.15, 3.3.16). The plugin logs `Enabled the boat water-mask fix for EMF <version> (EMF is not version-gated)`,
+  plus a WARN when EMF is not `LAST_PROBED_EMF_VERSION` (3.3.16; bump it after a probe run).
 - A reflection failure on `EMFModelPartRoot` (`LinkageError` included) returns an unknown root and logs one
   WARN. The per-renderer hull, EMF water-root, reflection and resource-SHA checks keep it fail-closed; do
   not weaken them.

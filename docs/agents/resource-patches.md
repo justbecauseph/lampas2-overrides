@@ -13,8 +13,8 @@ RpgSeriesSpellPatches     77 RPG Series spell patches, one Target per jar (see r
 
 Current targets: `pack.mcmeta` and worldgen resources for Formations Overworld, Grim Kingdoms, Pyrite,
 Easter's Delight, Wilder Wild 4.3.3 (stone-pool radius), Spanish Delight 26.2-1.0.11, Structory: Towers
-1.0.17, Dungeons and Taverns 5.3.2 and Trek B0.6.2 waystone pools; Rogues 3.1.3.003+26.2 Sharpness; the
-seven Paladins and Rogues aeternium weapon recipes; the RPG Series spells.
+1.0.17, Dungeons and Taverns 5.3.2 and Trek B0.6.2 waystone pools; Rogues 3.1.3.003+26.2 Sharpness; Ender
+Zoology 26.2.0 Repellent; the seven Paladins and Rogues aeternium weapon recipes; the RPG Series spells.
 
 ## How patches are keyed and gated
 
@@ -82,3 +82,16 @@ replacements remove only the 32 audited zero entries; do not pre-migrate DataVer
 DFU. Provenance and paths: `docs/evidence/grim-zero-enchantments.json`;
 `tools/repair_grim_zero_enchantments.py` reproduces/verifies the assets using nbtlib 2.0.4. Full
 Minecraft `NbtIo` equality tests preserve all other fields. Live placement is unverified.
+
+## Ender Zoology Repellent
+
+Ender Zoology (`enderzoology`, audited on `26.2.0`, `EnderZoology-v26.2.0-mc26.2.x-Fabric.jar`) ships
+`data/enderzoology/enchantment/repellent.json` with `"max_level": 4`, which Apothic Enchanting scales up
+to VI and Infested Zombie loot rolls up to IV. Instead of a version- and SHA-256-gated replacement,
+`ResourcePatchRegistry` registers an ungated `ResourceTransform` for `enderzoology` +
+`data/enderzoology/enchantment/repellent.json` that parses the upstream JSON object and sets `"max_level": 1`
+in place while preserving all other fields across any Ender Zoology version (falling back to the original
+bytes with a `WARN` if the JSON fails to parse or is not an object). With `max_level` at 1,
+`ApothicEnchanting.computeDefaultMaxLevel()` returns 1 and `getMaxLootLevel()` / `getMaxAnvilCombineLevel()`
+fall back to 1 (matching `apothic_enchanting:rebounding`). Enchantments are a synced registry, so clients
+also need this mod (`side = "both"`).

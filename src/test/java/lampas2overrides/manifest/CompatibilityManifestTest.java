@@ -25,6 +25,7 @@ import lampas2overrides.lootrtickgate.LootrTickGateProfile;
 import lampas2overrides.resourcefix.ResourcePatch;
 import lampas2overrides.resourcefix.ResourcePatchKey;
 import lampas2overrides.resourcefix.ResourcePatchRegistry;
+import lampas2overrides.resourcefix.ResourceTransform;
 
 public class CompatibilityManifestTest {
 
@@ -109,6 +110,15 @@ public class CompatibilityManifestTest {
 			rogues.get("artifact_sha256").getAsString());
 		assertEquals(16, rogues.getAsJsonObject("resources").size(), "Sharpness, eleven spells and four aeternium recipes");
 
+		JsonObject enderZoologyTarget = targets.getAsJsonObject("enderzoology");
+		assertEquals("resource_transform", enderZoologyTarget.get("type").getAsString());
+		JsonObject enderZoology = enderZoologyTarget.getAsJsonObject("versions").getAsJsonObject("26.2.0");
+		assertEquals("patched", enderZoology.get("status").getAsString());
+		assertEquals("570636db6ef49de84436286e5f3b40d555211c5e604f1133ec972ce075e68423",
+			enderZoology.getAsJsonObject("audited_resources").get("data/enderzoology/enchantment/repellent.json").getAsString());
+		assertEquals("0f45423a8a449cde8c99617800e0eaefc8d27e2f90412617a9856830066bcf9e",
+			enderZoology.get("artifact_sha256").getAsString());
+
 		// RPG Series spell patches (D3 P1, D9, fire coefficients): jar SHA-256 and resource count per target.
 		String[][] spellTargets = {
 			{"spell_engine", "1.10.9+26.2", "bfc258875662071d76c448e603f05f0f519bf3e8a0c32207d232d820cab0ab2a", "10"},
@@ -132,7 +142,7 @@ public class CompatibilityManifestTest {
 		assertTrue(puzzles.has("26.2.5"));
 
 		JsonObject chatting = targets.getAsJsonObject("chatting").getAsJsonObject("versions");
-		assertTrue(chatting.has("3.2.5"));
+		assertTrue(chatting.has("3.2.8+26.2"));
 
 		// Verify all registered ResourcePatch entries exist in manifest
 		Map<String, Map<String, String>> registered = new HashMap<>();
@@ -160,6 +170,17 @@ public class CompatibilityManifestTest {
 			Map<String, String> listed = new HashMap<>();
 			resources.entrySet().forEach(resource -> listed.put(resource.getKey(), resource.getValue().getAsString()));
 			assertEquals(entry.getValue(), listed, "Manifest resources differ from the registry for " + entry.getKey());
+		}
+
+		// Verify all registered ResourceTransform entries exist in manifest under their audited version.
+		for (ResourceTransform transform : ResourcePatchRegistry.getAllTransforms().values()) {
+			assertTrue(targets.has(transform.modId()), "Manifest missing transform target: " + transform.modId());
+			JsonObject targetObj = targets.getAsJsonObject(transform.modId());
+			assertEquals("resource_transform", targetObj.get("type").getAsString());
+			JsonObject auditedVersion = targetObj.getAsJsonObject("versions").getAsJsonObject(transform.auditedVersion());
+			assertNotNull(auditedVersion, "Manifest missing audited version " + transform.auditedVersion() + " for " + transform.modId());
+			assertTrue(auditedVersion.getAsJsonObject("audited_resources").has(transform.resourcePath()),
+				"Manifest missing audited resource " + transform.resourcePath() + " for " + transform.modId());
 		}
 	}
 

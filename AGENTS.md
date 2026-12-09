@@ -78,7 +78,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `gardenersdream` | common | Gardener's Dream pot-break check | any (audited 2.6) | datapacks |
 | `stoneholm` | common | Underground Village loot data + worldgen assets | exact 2.1.1 + fingerprints | datapacks |
 | `datapack` | common | `DatapackReplacement`, `ResourceFingerprint` | — | datapacks |
-| `resourcefix` | common | Virtual resource patches (mcmeta, worldgen, Sharpness, recipes, spells) | per mod/version/path + SHA | resource-patches |
+| `resourcefix` | common | Virtual resource patches (mcmeta, worldgen, Sharpness, Repellent, recipes, spells) | per mod/version/path + SHA; Repellent ungated | resource-patches |
 | `crowdcontrol` | common | Apotheosis elite/invader CC immunity | Spell Engine any (pinned 1.10.9) | rpg-spells |
 | `client/jadenameplates` | client | Suppress in-world nameplates for Jade | Jade present | custom-name-jade |
 | `client/jadecustomname` | client | Custom Name display names in Jade titles and owner lines | Jade present | custom-name-jade |
@@ -99,7 +99,6 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `client/voxyreversez` | client | Voxy reverse-Z under Iris shader packs | exact Voxy 0.2.19-beta + Iris 1.11.4, SHA | client-fixes |
 | `client/voxychat` | client | Voxy errors kept out of chat | Voxy present | client-fixes |
 | `client/justenoughfilters` | client | JEF handler slots under R8-shrunk JEI | exact JEF 3.2.0 + SHA, any JEI | client-fixes |
-| `client/statuseffectbars` | client | Status Effect Bars on VanillaHUD icons | both present | client-fixes |
 | `client/signsfaster` | client | Signs with a blank first line | exact 1.0.3 | client-fixes |
 | `client/diagonalbars` | client | Rotated bars post on diagonal bars | exact Diagonal Blocks 26.2.0 | client-fixes |
 | `client/trashslotsnap` | client | Trash slot re-snapped to current screen size | exact 26.2.0.3 | client-fixes |

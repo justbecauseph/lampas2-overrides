@@ -28,10 +28,11 @@ registers a listed pack.
 | [Custom Name multi-word names](#custom-name-multi-word-names) | Custom Name 0.4.4-26.2 | Permits spaces in nickname, prefix, and suffix commands for non-operators |
 | [Custom Name operator gate](#custom-name-operator-gate) | Custom Name 0.4.4-26.2 | Lets only permission level 2 and above rename other players, set their own nickname or rename held items; prefix, suffix and lore stay open to every player |
 | [Wilder Delights tab icon](#wilder-delights-tab-icon) | Wilder Delights 1.0.0-26.2 | Stops the creative inventory crashing when it draws the Wilder Delights tab under Wilder Wild 4.3 |
-| [Virtual Resource & Datapack Patches](#virtual-resource--datapack-patches) | Formations Overworld, Grim Kingdoms, Pyrite, Easter's Delight, Wilder Wild 4.3.3, Spanish Delight 26.2-1.0.11, Paladins and Rogues 3.1.3.003+26.2, RPG Series spells, Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2, Trek B0.6.2 | Transparently repairs malformed `pack.mcmeta` formats, worldgen resources, Rogues' Sharpness, the aeternium weapon recipes and RPG Series spell data at runtime |
+| [Virtual Resource & Datapack Patches](#virtual-resource--datapack-patches) | Formations Overworld, Grim Kingdoms, Pyrite, Easter's Delight, Wilder Wild 4.3.3, Spanish Delight 26.2-1.0.11, Paladins and Rogues 3.1.3.003+26.2, Ender Zoology (any version), RPG Series spells, Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2, Trek B0.6.2 | Transparently repairs malformed `pack.mcmeta` formats, worldgen resources, Rogues' Sharpness, Ender Zoology's Repellent, the aeternium weapon recipes and RPG Series spell data at runtime |
 | [Wilder Wild stone pool](#wilder-wild-stone-pool) | Wilder Wild 4.3.3 | Keeps the mesoglea stone pool inside C2ME's safe worldgen read/write radius |
 | [Spanish Delight wild crops](#spanish-delight-wild-crops) | Spanish Delight 26.2-1.0.11 | Lets the wild garlic and pepper crops generate on grass, podzol, mud and moss blocks again |
 | [Rogues Sharpness](#rogues-sharpness) | Rogues 3.1.3.003+26.2 | Restores flat Sharpness in place of Rogues' +8% base attack damage per level |
+| [Ender Zoology Repellent](#ender-zoology-repellent) | Ender Zoology (any version; audited on 26.2.0) | Caps Repellent to level I (`max_level: 1`), matching Rebounding |
 | [RPG Series spell patches](#rpg-series-spell-patches) | RPG Series 26.2 (Rogues, Wizards, Paladins, Archers, Spell Engine, Skill Tree, Relics) | Martial spell cooldowns ignore haste; crowd-control apply limits reach Pinnacle mobs; Fire Wall and the Meteor burning ground deal 40% of their upstream damage; eleven heals add a share of c x max health: 0.15 for Heal, Holy Shock and Holy Beam, 0.25 for Circle of Healing and Lightwell Heal, 0.1 for the rest (12% for Flash Heal) |
 | [Spell crowd-control immunity](#spell-crowd-control-immunity) | Spell Engine (any version); Placebo + Apotheosis for markers | Apotheosis invaders and elites, their mounts and `lampas.cc_immune` mobs ignore RPG Series crowd control |
 | [Thrown-trident crits](#thrown-trident-crits) | Critical Strike (any version) | Thrown tridents roll Critical Strike crits with the thrower's stats from the moment of the throw |
@@ -45,7 +46,6 @@ registers a listed pack.
 | [Voxy LODs under Iris shader packs](#voxy-lods-under-iris-shader-packs) | Voxy 0.2.19-beta + Iris 1.11.4+mc26.2 | Keeps Voxy's LOD depth reverse-Z so shader packs stop drawing LOD terrain as sky |
 | [Just Enough Filters under R8-shrunk JEI](#just-enough-filters-under-r8-shrunk-jei) | Just Enough Filters 3.2.0 + JEI | Replaces corrupted parameter `ALOAD`s in Just Enough Filters' JEI mixins so `IngredientFilter` does not fail with `VerifyError` |
 | [Lootr container tick delay](#lootr-container-tick-delay) | Lootr 1.24.41.124 | Skips Lootr's per-tick container data lookup on the ticks where Lootr's own schedule does nothing with it |
-| [Status Effect Bars under VanillaHUD](#status-effect-bars-under-vanillahud) | Status Effect Bars + VanillaHUD | Draws the duration bars on the status effect icons where VanillaHUD puts them |
 | [Waystone-free structures](#waystone-free-structures) | Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2, Trek B0.6.2 | Empties the Structory: Towers and Dungeons and Taverns waystone pools and repoints Trek's to a plaza without the waystone, so new structures generate without waystones |
 | [Built-in resource packs selected by default](#built-in-resource-packs-selected-by-default) | Fabric API resource loader; Continuity, Elytra Contrails, More Bed Variants | Selects five of their built-in resource packs on first launch; players can still turn them off |
 | [Signs Faster blank first line](#signs-faster-blank-first-line) | Signs Faster 1.0.3 | Draws the lines of a sign whose first line is blank, which Signs Faster drew as an empty sign |
@@ -104,7 +104,7 @@ change; each logs `Raised built-in resource pack <id> to DEFAULT_ENABLED` on eve
 then selects it. `DefaultPacksMixinPlugin` applies the mixin when `fabric-resource-loader-v1` is loaded. The list is
 fixed in `DefaultEnabledPacks`, so changing it needs a new release.
 
-`DefaultPacksContractTest` reads Fabric API 0.161.0+26.2 and the three mod jars pinned in `gradle.properties` (the
+`DefaultPacksContractTest` reads Fabric API 0.161.1+26.2 and the three mod jars pinned in `gradle.properties` (the
 builds the pack ships) with ASM. It checks the mixin's target, `@At` ordinal and argument index; that the first `create`
 call is `CLIENT_RESOURCES` and receives the registered activation type; that every v1 and v0 overload delegates to the
 target; that Fabric API's `OptionsMixin` runs `DefaultResourcePackStorage.process`, which selects by
@@ -158,14 +158,6 @@ The common `BlockStateTickMixin` injects at `HEAD` of `BlockBehaviour.BlockState
 `MagicVibeTicksMixinPlugin` applies the mixin whenever `magic_vibe_decorations` is installed, with no version gate, and logs a `WARN` for any version other than 3.0.1, the only one inspected. 4.0.0 (Minecraft 26.3 only) renamed every class but keeps the namespace and the scheduled-tick design. A later release could add a block that inherits a vanilla tick or uses its tick for something functional, so on an update bump `magic_vibe_decorations_version` and rerun the contract test and GameTest.
 
 `MagicVibeTicksContractTest` reads the 3.0.1 jar and checks that the entity calls (`getEntitiesOfClass`, `discard`, `hurt`, `setRemainingFireTicks` and similar, as direct calls or method references) occur only in the 12 blocks' `tick` methods, that no class has a random tick, block entity or tick event, that every block extends `Block` directly, and that vanilla `BlockBehaviour#tick` is a bare `RETURN`. `MagicVibeTicksGameTests` places the three crystals next to an Enderman, a Creeper and a Husk on a GameTest server with the real 3.0.1 jar and checks after 30 ticks that every mob is alive at full health and not burning and that no tick is scheduled. With the mixin config removed, the same GameTest fails because the Enderman is removed.
-
-## Status Effect Bars under VanillaHUD
-
-VanillaHUD **3.5.10** wraps the two effect background `blitSprite` calls in `Hud#extractEffects` with `@WrapOperation` and shifts their x/y arguments, for example moving the harmful row up 26 px when there are no beneficial effects. The method's `x` and `y` locals do not change. Status Effect Bars **1.0.12** injects at `getMobEffectSprite` in the same method and passes those unshifted locals to `StatusEffectBarRenderer#render`, so its duration bar is drawn where vanilla would have put the icon, not where VanillaHUD drew it.
-
-The client-only `StatusEffectBarsMixinPlugin` applies three mixins from `lampas2overrides.client.statuseffectbars.mixin`. `HudEffectsMixin` clears the recorded position at the head and return of `extractEffects`, and wraps each background `blitSprite` (the six-argument overload, `require = 2`) to open and close a capture window around it. `GuiGraphicsExtractorMixin` records the x and y that the six-argument `blitSprite` receives while that window is open, after every shift applied by other wrappers, so the record is where the background was drawn. `StatusEffectBarRendererMixin` replaces the x and y arguments of `StatusEffectBarRenderer#render` with the recorded position. Status Effect Bars also calls `render` from the inventory screen, where nothing is recorded, so those arguments pass through unchanged.
-
-The mixins apply whenever both `status-effect-bars` and `vanillahud` are installed, with no version gate, and reference both mods by name only. Verification is by tests only: `EffectIconPositionTest` covers the recording state, and `StatusEffectBarsContractTest` reads `StatusEffectBarRenderer` from Status Effect Bars 1.0.12 and checks the `render` descriptor and the mixin's `@ModifyVariable` targets. Checked on 11 Nov 2026 in a dev client with Status Effect Bars 1.0.12, VanillaHUD 3.5.10 and OneConfig 1.6.2: all three mixins applied and, with Poison as the only effect, the bar sat on the icon in the top row. Not checked in the full pack.
 
 ## Lootr container tick delay
 
@@ -686,7 +678,7 @@ alphabetically by mod ID unless a mod declares `fabric:resource_load_order`, so 
 Apothic Enchanting's and vanilla's. A version- and SHA-gated resource patch replaces it instead of a
 later-loading pack, so a Rogues update is detected rather than silently overridden.
 
-The virtual resource patch replaces Rogues' file with Apothic Enchanting 3.0.3's Sharpness (flat
+The virtual resource patch replaces Rogues' file with Apothic Enchanting's flat Sharpness (checked against 3.0.5: flat
 `minecraft:damage` add, 1.0 + 0.5 per level above the first; Apothic Enchanting's costs, weight and
 max level 5) plus `"exclusive_set": "#minecraft:exclusive_set/damage"`, which Apothic Enchanting's file
 omits. The result is semantically equal to vanilla 26.2 Sharpness. Apothic Enchanting also ships an
@@ -715,6 +707,23 @@ Enchantments are a synced registry. For entries from packs the client also has, 
 contents and each client decodes its own Rogues copy, so the patch must run on clients as well; the
 pipeline ships this jar on both sides. A client without it shows Rogues' +8% modifier in tooltips while
 the server deals flat damage. The client-side path has not been probed.
+
+## Ender Zoology Repellent
+
+Ender Zoology (`enderzoology`, audited on `26.2.0`) ships `data/enderzoology/enchantment/repellent.json` with
+`"max_level": 4`, so Apothic Enchanting scales Repellent up to level VI in creative tabs, enchanting
+tables, anvils and Enchantment Libraries, and Infested Zombie loot rolls up to level IV. An ungated JSON
+resource transform (`ResourceTransform`) parses `data/enderzoology/enchantment/repellent.json` and sets
+`"max_level": 1` in place while preserving all other fields (costs, weight, `supported_items`, `primary_items`,
+and effects). With `max_level` at 1, Apothic Enchanting treats Repellent as a single-level enchantment (like
+Rebounding) and does not scale it above I. Existing items keep their stored levels.
+
+The transform applies for any installed `enderzoology` version without a version or SHA-256 gate; if the
+upstream resource fails to parse as a JSON object, it logs `WARN` and leaves the upstream bytes untouched.
+Because enchantments are a synced registry and clients decode their own Ender Zoology copy, this jar must
+run on both sides (`side = "both"`). Unit tests verify ungated version matching, preservation of upstream JSON
+changes, invalid-JSON fallback, and the deployed `26.2.0` JAR SHA-256 (`0f45423a…6bcf9e`). Creative search,
+enchanting tables, anvils, Enchantment Libraries and Infested Zombie loot in a running game are unverified.
 
 ## RPG Series spell patches
 
@@ -956,7 +965,7 @@ Lampas2 Overrides applies no FrozenLib wind shim: an unpatched isolated client w
 
 EMF can replace Minecraft's shared boat water-patch layer with the Fresh Animations
 `assets/minecraft/optifine/cem/boat_patch.jem` model. That model's animation expects `var.base_*`
-values supplied by Fresh Animations hull models. Plain hulls from the audited Pyrite 0.18.3+26.2,
+values supplied by Fresh Animations hull models. Plain hulls from the audited Pyrite 0.19.0+26.2,
 Promenade 5.6.0, Wilder Wild 4.3.3, BetterEnd, and BetterNether providers do not supply those values.
 BetterEnd and BetterNether are not version-pinned: their layer allowlist applies to any installed release.
 EMF is not version-pinned either: the fix applies under any installed EMF release. The defect comes from the
@@ -968,11 +977,11 @@ the exact provider layer, provider version (except for BetterEnd and BetterNethe
 `minecraft:optifine/cem/boat_patch.jem` root. It replaces the water patch with the vanilla
 `BoatModel.createWaterPatch()` geometry only when the hull root is ordinary vanilla geometry.
 Custom EMF hulls or animations, disabled or different resource packs, absent or mismatched versions
-of the pinned providers, and unlisted boat layers remain untouched. Under an EMF other than 3.3.15, the last
+of the pinned providers, and unlisted boat layers remain untouched. Under an EMF other than 3.3.16, the last
 release probed, the plugin logs a WARN and still applies; if a later EMF release renames the reflected root
 members, every renderer keeps its mask and the fix logs one WARN. The explicit provider list and verification limits are recorded in
-[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.15, pack 2.6.86) are recorded in
-[the 2026-12-04 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-04.json).
+[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.16, pack 2.6.96) are recorded in
+[the 2026-12-09 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-09.json).
 
 The isolated probe verifies artifact identities from the audited pipeline inventory:
 
@@ -986,10 +995,10 @@ The isolated probe verifies artifact identities from the audited pipeline invent
 
 `-MinecraftRoot` defaults to `%APPDATA%\.minecraft-lampas`, which no longer exists on the workstation;
 the runs use a launcher-style root hardlinked from PrismLauncher's 26.2 libraries (see `AGENTS.md`).
-On 2026-12-04 both modes passed against the pack 2.6.86 inventory: the baseline reproduced the
-displaced mask on all 108 supported hulls with EMF 3.3.15, and the patched 1.0.40 run restored vanilla
+On 2026-12-09 both modes passed against the pack 2.6.96 inventory: the baseline reproduced the
+displaced mask on all 108 supported hulls with EMF 3.3.16, and the patched 1.0.43 run restored vanilla
 mask geometry for those 108 layers while leaving the other 26 renderers unchanged. Earlier runs
-(EMF 3.3.11 and 3.3.12) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
+(EMF 3.3.11, 3.3.12, and 3.3.15) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
 
 The runner verifies selected JAR metadata and SHA-256 before creating each fresh fixture,
 preserves prior run evidence, discovers Biolith through the inventory, and uses
@@ -1084,7 +1093,7 @@ Patched mods and resources:
 2. **Grim Kingdoms Lost Structures Ruins (2.0.3)**:
    - **Defect**: Missing `supported_formats` in root `pack.mcmeta`.
    - **Fix**: Virtually replaces `pack.mcmeta` with valid `supported_formats: [48, 107]`. Zero-level enchantments in ten structure templates are repaired separately; see [Grim Kingdoms 2.0.3 zero-level enchantments](#grim-kingdoms-203-zero-level-enchantments).
-3. **Pyrite (0.18.3+26.2)**:
+3. **Pyrite (0.19.0+26.2)**:
    - **Defect**: All four built-in datapacks (`pyrite_azalea`, `pyrite_crafting_tables`, `pyrite_mushrooms`, and `pyrite_oddities`) declare `max_format: 81` in `pack.mcmeta`. In MC 26.2 (which requires format up to 107), Minecraft flags the datapacks as incompatible or fails to load them.
    - **Fix**: Replaces `pack.mcmeta` across all 4 built-in packs with `supported_formats: [48, 107]` and `max_format: 107`.
 4. **Easter's Delight (1.3.1)**:
@@ -1103,6 +1112,7 @@ Patched mods and resources:
 9. **Waystone template pools (Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2, Trek B0.6.2)**: The 16 waystone pools are changed. Structory and Dungeons pools become empty pools; Trek's are repointed to plaza
    templates without the waystone. See [Waystone-free structures](#waystone-free-structures).
 10. **Spanish Delight Refabricated (26.2-1.0.11)**: The wild crop substrate repair is described in [Spanish Delight wild crops](#spanish-delight-wild-crops).
+11. **Ender Zoology (any version; audited on 26.2.0)**: Caps `enderzoology:repellent` to `max_level: 1` via an ungated JSON transform; see [Ender Zoology Repellent](#ender-zoology-repellent).
 
 A registered patch whose mod is installed at a different version is skipped with a WARN naming both
 versions, as a changed SHA-256 is. Fabric Loader reports versions without leading zeros in numeric
@@ -1110,7 +1120,7 @@ components (Rogues `3.1.3.003+26.2` appears as `3.1.3.3+26.2` in the mod list); 
 compared in that form, so register the version the upstream `fabric.mod.json` declares.
 
 The resource hooks on Fabric's `ModNioPackResources` see every resource of every mod pack on each reload. A mod with no
-registered patch, for any version, returns from all four hooks before any path or registry work, so only the 16 patched
+registered patch, for any version, returns from all four hooks before any path or registry work, so only the 17 patched
 mods pay for the version and path lookup. Adding a patch for a new mod ID needs nothing else: registering it adds the ID.
 
 Moog's Voyager Structures 5.2.0 and Moog's Nether Structures 3.1.1 declare `supported_formats: [48, 121]` upstream,
@@ -1151,7 +1161,7 @@ face calls share one scope, which ends even if drawing throws. Players without a
 their skin face.
 
 Activation requires Figura and Chatting. There is no Chatting version or artifact-hash gate.
-The required draw descriptors were inspected in Chatting 3.2.5 with `javap` on 2026-11-01; a changed target causes a clear
+The required draw descriptors were inspected in Chatting 3.2.5 with `javap` on 2026-11-01 and re-confirmed in Chatting 3.2.8+26.2 on 2026-12-09; a changed target causes a clear
 mixin failure at startup. Authenticated avatar rendering still requires a live client check.
 
 Chatting's sender detector is also enhanced with `ChatPlayerResolver` to associate multi-word,
@@ -1174,7 +1184,7 @@ part they hang from, so an avatar stood upright while gliding and swimming.
 at rest the transform is the identity, so avatars render as before when Punchy! Moves leaves the root alone.
 
 Activation requires Figura and Punchy! Moves; there is no version gate. The `Avatar#render` descriptor was checked with
-`javap` against Figura build 11f80e6a (pack 2.5.17), and a changed descriptor fails at startup. A client gametest
+`javap` against Figura build 06d4c4a8 (pack 2.6.96), and a changed descriptor fails at startup. A client gametest
 (Punchy! Moves 1.0.4, Fluid & Foolish 1.0.1, Figura and a local avatar that hides the vanilla model) showed the
 avatar upright while gliding and swimming without the mixin and lying flat with it; standing was unchanged. With Punchy!
 Moves 1.0.5, which brings back vanilla's elytra pitch, the avatar still stood upright without the mixin and followed the
@@ -1195,7 +1205,7 @@ checked with `javap` in Punchy! Moves 1.0.4 and 1.0.5, and a changed descriptor 
 
 WalksyLib checks Modrinth for newer releases of itself and of every Walksy mod, shows a toast for each and offers to
 download the new jar into `mods/`, which would replace the version the pack pins. Its "Notify For New Updates" option
-(Appearance > Notifications) turns this off, but WalksyLib 2.0.7 stores Appearance in a per-user file outside the
+(Appearance > Notifications) turns this off, but WalksyLib 2.0.8 stores Appearance in a per-user file outside the
 instance: `%APPDATA%\WalksyLib\walksylib.json` on Windows, `~/Library/Application Support/WalksyLib/` on macOS and
 `$XDG_CONFIG_HOME/walksylib/` or `~/.config/walksylib/` elsewhere. It imports the instance's
 `config/WalksyLib/walksylib.json` (`Config#importSeed`) only when that file has no Appearance section, so the pack's seed
@@ -1210,7 +1220,7 @@ would turn the option off in the player's other instances too. The option keeps 
 and has no effect in Lampas. The changelog pane still fetches the WalksyLib changelog when a player opens it or clicks
 its refresh or "Try Again" button; that request shows no toast.
 
-Activation requires WalksyLib; there is no version gate. `WalksyLibUpdatesContractTest` reads WalksyLib 2.0.7+26.2 (the
+Activation requires WalksyLib; there is no version gate. `WalksyLibUpdatesContractTest` reads WalksyLib 2.0.8+26.2 (the
 pack's build). It checks that `applyUpdateChecks` reads the option exactly once and that its false branch calls
 `stopChecking`, and it pins every caller and method reference of the option getter, `ModUpdates#checkAll`,
 `ModUpdate#check` and `Changelog#ensureLoaded`/`refresh`. A new caller fails the test, and a changed target fails at

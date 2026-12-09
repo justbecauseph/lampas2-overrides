@@ -121,8 +121,11 @@
       "name": "Pyrite",
       "type": "resource_patch",
       "versions": {
-        "0.18.3+26.2": {
+        "0.19.0+26.2": {
           "status": "patched",
+          "modrinth_project_id": "qO4ozPoe",
+          "modrinth_version_id": "nYKym6aV",
+          "artifact_sha256": "9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e",
           "resources": {
             "resourcepacks/pyrite_azalea/pack.mcmeta": "c8fb5ec87aece1041b99e9910d6f7e07b6dc96f3027b0ec8eae27b3463f90d0d",
             "resourcepacks/pyrite_crafting_tables/pack.mcmeta": "31ce98a55a3b820c736e344379ca8e11cd778b6fb614cfdd1ba20bd6eff1bba0",
@@ -418,30 +421,6 @@
         }
       }
     },
-    "status-effect-bars": {
-      "name": "Status Effect Bars",
-      "type": "presence_mixin",
-      "versions": {
-        "1.0.12": {
-          "modrinth_version_id": "aAXJqboy",
-          "artifact_sha256": "8cb64d13fb73ae1dff415734b980bca0f858311ffa010c8a21522113a9dddee5",
-          "status": "bytecode-reviewed",
-          "verification_limit": "StatusEffectBarsContractTest pins the StatusEffectBarRenderer.render descriptor and its x and y local names, the HudMixin injection that calls render, and the vanilla Hud#extractEffects blit order. The mixins apply only when Status Effect Bars and VanillaHUD are both loaded. Checked on 11 Nov 2026 in a dev client with Status Effect Bars 1.0.12, VanillaHUD 3.5.10 and OneConfig 1.6.2: all three mixins applied and, with Poison as the only effect, the bar sat on the icon in the top row. Not checked in the full pack."
-        }
-      }
-    },
-    "vanillahud": {
-      "name": "VanillaHUD",
-      "type": "presence_mixin",
-      "versions": {
-        "3.5.10+26.2": {
-          "modrinth_version_id": "rcdwsU6K",
-          "artifact_sha256": "ce1143f3619f94342f230075bee645de7246a7b25d50904f39961ce5ab6c8bcb",
-          "status": "bytecode-reviewed",
-          "verification_limit": "No test reads VanillaHUD's classes; only the vanilla Hud#extractEffects blit order is pinned. Checked on 11 Nov 2026 in a dev client with Status Effect Bars 1.0.12, VanillaHUD 3.5.10 and OneConfig 1.6.2: all three mixins applied and, with Poison as the only effect, the bar sat on the icon in the top row. Not checked in the full pack."
-        }
-      }
-    },
     "additionallanterns": {
       "name": "Additional Lanterns",
       "type": "exact_mixin_gate",
@@ -534,11 +513,12 @@
       "name": "Chatting",
       "type": "structural_mixin",
       "versions": {
-        "3.2.5": {
+        "3.2.8+26.2": {
           "status": "bytecode-reviewed",
-          "artifact_sha256": "6960175c0a387a2d4a37d54a40b964b89299d922d5d6be77f10800ac93629315",
+          "modrinth_version_id": "YrXvzlI2",
+          "artifact_sha256": "05bf8626b6e96ceb90570bcd3ce1d6bb222831a48d1248bc432b2eb12c3dd938",
           "activation_policy": "Presence of Figura and Chatting; no Chatting version or artifact gate.",
-          "verification_limit": "draw, drawFace, detect(String) and HeadTextures$Head#getSize match ChattingHeadContract and ChattingHeadTextures. Mixin application and authenticated avatar rendering were not run against 3.2.5."
+          "verification_limit": "draw, drawFace, detect(String) and HeadTextures$Head#getSize()I descriptors match ChattingHeadContract and ChattingHeadTextures (javap, 9 Dec 2026). Mixin application and live avatar rendering were not run against 3.2.8+26.2."
         }
       }
     },
@@ -588,9 +568,9 @@
       "versions": {
         "0.1.6-rc.1+26.2": {
           "status": "bytecode-reviewed",
-          "artifact_sha256": "6f99db9d548926bf56e5bbb2666c1cf1b7ac5f7184ac7f4fc6c5ef06e39b79cd",
-          "build": "11f80e6a",
-          "verification_limit": "All reflective members, mixin target methods and the four TimeController Util.getMillis call sites are present; a seven-argument renderPortrait overload was added and the six-argument one used by chat heads remains. Rendering is a live-client check."
+          "artifact_sha256": "fa36c1dadbf61c73df1d7b6ff4635d78163af31102a5a0f8e2aead7f3449242c",
+          "build": "06d4c4a8",
+          "verification_limit": "All reflective members (FiguraApi, FiguraPortraits), mixin targets, and all four TimeController Util.getMillis call sites were confirmed via javap on 9 Dec 2026; the seven-argument renderPortrait overload and six-argument overload used by chat heads are present. Live rendering remains unverified."
         }
       }
     },
@@ -689,6 +669,23 @@
           "artifact_sha256": "0f4adcbd1cfc69288d62cee490ce2a28a7794e28d694f21dbd24596c76a15a96",
           "activation_policy": "Presence of JEI alongside the audited Just Enough Filters 3.2.0 artifact; no JEI version or artifact gate.",
           "verification_limit": "JustEnoughFiltersContractTest inspects 30.48.0.244, reproduces the JVM VerifyError on the unpatched Mixin-woven IngredientFilter bytecode, and proves that JustEnoughFiltersBytecodePatcher makes both woven classes pass JVM bytecode verification. Live in-game JEI overlay and filter button rendering remain unverified."
+        }
+      }
+    },
+    "enderzoology": {
+      "name": "Ender Zoology",
+      "type": "resource_transform",
+      "versions": {
+        "26.2.0": {
+          "status": "patched",
+          "modrinth_project_id": "CUQhzQjg",
+          "modrinth_version_id": "ZH7vZ3hL",
+          "activation_policy": "Whenever enderzoology is installed; neither the version nor the resource SHA-256 is gated. Parses data/enderzoology/enchantment/repellent.json and sets max_level to 1 while preserving all other fields.",
+          "audited_resources": {
+            "data/enderzoology/enchantment/repellent.json": "570636db6ef49de84436286e5f3b40d555211c5e604f1133ec972ce075e68423"
+          },
+          "artifact_sha256": "0f45423a8a449cde8c99617800e0eaefc8d27e2f90412617a9856830066bcf9e",
+          "verification_limit": "Unit tests verify ungated version matching, preservation of upstream JSON changes, invalid-JSON fallback, and the deployed 26.2.0 jar SHA-256 with -PserverModsDir. Creative search, enchanting table, anvil, Enchantment Library, and Infested Zombie loot in a running game remain unverified."
         }
       }
     }

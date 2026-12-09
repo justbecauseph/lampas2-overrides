@@ -1,5 +1,6 @@
 package lampas2overrides.resourcefix;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -8,6 +9,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 /**
  * Registry of known-defective mod resources targeted for virtual patching.
@@ -23,6 +30,8 @@ public final class ResourcePatchRegistry {
 	 * resource hooks, and only these mods need the key, version and path work.
 	 */
 	private static final Set<String> PATCHED_MOD_IDS = new HashSet<>();
+	private static final Map<String, ResourceTransform> TRANSFORMS = new HashMap<>();
+	private static final Gson PRETTY_GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
 	static {
 		// 1. Formations Overworld 1.0.5+c - The loot tables are already 26.2-compatible; only pack.mcmeta needs the format range.
@@ -105,34 +114,34 @@ public final class ResourcePatchRegistry {
 			"lampas2-overrides/resource-patches/mr_grim_kingdomsloststructuresruins/2.0.3/data/grim_kingdoms/structure/water/ship9.nbt"
 		));
 
-		// 3. Pyrite 0.18.3+26.2 - Builtin datapack pack.mcmeta files with max format 81 instead of 107
+		// 3. Pyrite 0.19.0+26.2 - Builtin datapack pack.mcmeta files with max format 81 instead of 107
 		register(new ResourcePatch(
 			"pyrite",
-			"0.18.3+26.2",
+			"0.19.0+26.2",
 			"resourcepacks/pyrite_azalea/pack.mcmeta",
 			"c8fb5ec87aece1041b99e9910d6f7e07b6dc96f3027b0ec8eae27b3463f90d0d",
-			"lampas2-overrides/resource-patches/pyrite/0.18.3+26.2/resourcepacks/pyrite_azalea/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.0+26.2/resourcepacks/pyrite_azalea/pack.mcmeta"
 		));
 		register(new ResourcePatch(
 			"pyrite",
-			"0.18.3+26.2",
+			"0.19.0+26.2",
 			"resourcepacks/pyrite_crafting_tables/pack.mcmeta",
 			"31ce98a55a3b820c736e344379ca8e11cd778b6fb614cfdd1ba20bd6eff1bba0",
-			"lampas2-overrides/resource-patches/pyrite/0.18.3+26.2/resourcepacks/pyrite_crafting_tables/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.0+26.2/resourcepacks/pyrite_crafting_tables/pack.mcmeta"
 		));
 		register(new ResourcePatch(
 			"pyrite",
-			"0.18.3+26.2",
+			"0.19.0+26.2",
 			"resourcepacks/pyrite_mushrooms/pack.mcmeta",
 			"a1dff9a4b637842f2df0c680dd15e765a2ba99f41aa722b1b8f88201314104d5",
-			"lampas2-overrides/resource-patches/pyrite/0.18.3+26.2/resourcepacks/pyrite_mushrooms/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.0+26.2/resourcepacks/pyrite_mushrooms/pack.mcmeta"
 		));
 		register(new ResourcePatch(
 			"pyrite",
-			"0.18.3+26.2",
+			"0.19.0+26.2",
 			"resourcepacks/pyrite_oddities/pack.mcmeta",
 			"8876a1008cf065aeb81b74e3fae0a7439f098b22cc6dbc11058395f4f1558188",
-			"lampas2-overrides/resource-patches/pyrite/0.18.3+26.2/resourcepacks/pyrite_oddities/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.0+26.2/resourcepacks/pyrite_oddities/pack.mcmeta"
 		));
 
 		// 4. Easter's Delight 1.3.1 - Builtin recipe override pack.mcmeta missing supported_formats
@@ -252,6 +261,16 @@ public final class ResourcePatchRegistry {
 		waystonePool("mr_trek", "1-B0.6.2", trekDir + "taiga.json",
 			"272f6f0e894f8fe61fa811856cb3af93baa6e33a2ad4db25c022cbe3b021a8c6");
 
+		// 10. Ender Zoology (any version, audited on 26.2.0) - Repellent ships with max_level 4, which Apothic
+		// Enchanting scales up to VI (creative tabs, anvil, Enchantment Library) and Infested Zombie loot rolls up to IV.
+		// Cap max_level to 1 in place so it stays a single-level enchantment like Rebounding across Ender Zoology updates.
+		registerTransform(new ResourceTransform(
+			"enderzoology",
+			"data/enderzoology/enchantment/repellent.json",
+			"26.2.0",
+			ResourcePatchRegistry::capEnchantmentMaxLevelToOne
+		));
+
 		VERSIONS.replaceAll((resource, versions) -> versions.stream().sorted().toList());
 	}
 
@@ -264,6 +283,26 @@ public final class ResourcePatchRegistry {
 		VERSIONS.computeIfAbsent(resourceKey(key.modId(), key.resourcePath()), resource -> new ArrayList<>())
 			.add(patch.expectedVersion());
 		PATCHED_MOD_IDS.add(key.modId());
+	}
+
+	private static void registerTransform(ResourceTransform transform) {
+		String normMod = transform.modId().toLowerCase(Locale.ROOT);
+		String normPath = ResourcePatchResolver.normalizePath(transform.resourcePath()).toLowerCase(Locale.ROOT);
+		String key = resourceKey(normMod, normPath);
+		if (TRANSFORMS.put(key, transform) != null) {
+			throw new IllegalStateException("Duplicate resource transform " + key);
+		}
+		PATCHED_MOD_IDS.add(normMod);
+	}
+
+	private static byte[] capEnchantmentMaxLevelToOne(byte[] originalBytes) {
+		JsonElement parsed = JsonParser.parseString(new String(originalBytes, StandardCharsets.UTF_8));
+		if (!parsed.isJsonObject()) {
+			throw new IllegalStateException("Expected JSON object");
+		}
+		JsonObject json = parsed.getAsJsonObject();
+		json.addProperty("max_level", 1);
+		return PRETTY_GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
 	}
 
 	private static void aeterniumRecipe(String modId, String weapon, String upstreamSha256) {
@@ -313,6 +352,19 @@ public final class ResourcePatchRegistry {
 
 	public static Map<ResourcePatchKey, ResourcePatch> getAllPatches() {
 		return Collections.unmodifiableMap(PATCHES);
+	}
+
+	public static ResourceTransform findTransform(String modId, String resourcePath) {
+		if (modId == null || resourcePath == null) {
+			return null;
+		}
+		String normMod = modId.toLowerCase(Locale.ROOT);
+		String normPath = ResourcePatchResolver.normalizePath(resourcePath).toLowerCase(Locale.ROOT);
+		return TRANSFORMS.get(resourceKey(normMod, normPath));
+	}
+
+	public static Map<String, ResourceTransform> getAllTransforms() {
+		return Collections.unmodifiableMap(TRANSFORMS);
 	}
 
 	private ResourcePatchRegistry() {
