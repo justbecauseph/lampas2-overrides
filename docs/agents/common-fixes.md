@@ -171,6 +171,58 @@ JAR `7efacfbb…` and, after the 4.1.0 profile was removed, on `53e278ad…`; th
 done. Re-evaluate bees, spawners and block-attached entity reports after this repair
 (`docs/bee-spawner-dfu-validation.md`).
 
+## Cursor item resync during drag placement (`quickcraftcursor`)
+
+Ungated: the target is vanilla `AbstractContainerMenu`, on both sides (on a client the menu has no
+synchronizer, so the cancel changes nothing there). Reported as the Traveler's Backpack cursor ghost
+(knowledgebase issue 426).
+
+Facts from the 26.2 source that the fix depends on:
+
+- `AbstractContainerScreen#mouseReleased` sends three `QUICK_CRAFT` clicks (`quickCraftToSlots`) when
+  `quickCraftSlots` is not empty, and `mouseDragged` adds the pressed slot as soon as the mouse moves inside
+  it. A press-move-release on one slot is therefore a drag, not a `PICKUP`.
+- `ServerGamePacketListenerImpl#handleContainerClick` calls `setRemoteCarried(packet.carriedItem())` and then
+  `broadcastChanges()` for every click it accepts with a matching state id (a mismatch takes
+  `broadcastFullState` instead). `broadcastChanges` is the only caller of `synchronizeCarriedToRemote`, which
+  sends `ClientboundSetCursorItemPacket` when the client's hash does not match the server's cursor stack.
+  That packet carries no state id, and `ClientPacketListener#handleSetCursorItem` applies it whenever the
+  creative inventory screen is not open, so one sent for the start or add-slot click overwrites the client's
+  later prediction.
+- `quickcraftStatus` is 1 after an accepted start click and after each add-slot click, and
+  `resetQuickCraft()` sets it to 0 in every branch of the end click and for any non-drag click that arrives
+  mid-drag. A start click with an empty server cursor resets it at once. Nothing else resets it: not
+  `removed()`, and not a menu the server opens over `inventoryMenu`. If the server opens a menu, kills the
+  player or makes them a spectator between a start and its end, `inventoryMenu` keeps status 1 and holds
+  cursor corrections until the next click on it (a respawn makes a new player and menu). Only that player's
+  cursor display is affected; a bound was judged unnecessary.
+- `ServerPlayer` hashes its own stacks through a `LoadingCache<TypedDataComponent<?>, Integer>` (256
+  entries, per player object); the client has no cache.
+
+`AbstractContainerMenuMixin` cancels `synchronizeCarriedToRemote` at HEAD while `quickcraftStatus == 1`.
+`broadcastFullState` (state id mismatch) does not go through it and still sends the whole menu. Do not move
+the check into `handleContainerClick`: the per-tick `broadcastChanges()` in `ServerPlayer#tick` would send
+the same packet when a tick falls between the clicks.
+
+The fix hides one symptom of a client/server hash difference; it does not find the component, and it covers
+the drag sequence only. Two plain clicks sent inside one round trip (pick up, then place before the server's
+answer to the first arrives) leave the same ghost, because the answer to the first click is a cursor packet
+and the second click reports an empty cursor.
+
+The reported backpack's component was not identified. Traveler's Backpack 11.3.4's own component codecs and
+Spell Engine 1.10.9's `SpellContainer` look symmetric by inspection, which does not clear them. Candidates not
+traced: a component of an item stored inside the backpack; `RenderInfo`, which wraps a mutable `CompoundTag`
+that `updateCapacity` changes in place (`ItemStack#copy` shares component values, so an in-place change is
+never seen as a slot change); a stale entry in the server's per-player hash cache, which is keyed by
+component value. To find it, take the player's actual stack, round-trip it through
+`ItemStack.OPTIONAL_STREAM_CODEC`, and compare each component's fresh `HashOps.CRC32C_INSTANCE` hash before
+and after, and against the hash the server's cache returns.
+
+Verification: `QuickCraftCursorSyncGameTests` drives `handleContainerClick` on a mock player with a recording
+`ContainerSynchronizer` whose hasher disagrees with the hashes in the packets. `./gradlew runGameTest` must
+log `Mixing AbstractContainerMenuMixin from lampas2-overrides.quickcraftcursor.mixins.json`. The ghost itself
+is client-visible only: confirm in game with a stack that showed it (press a slot, move, release).
+
 ## Retired: FrozenLib wind compatibility
 
 FrozenLib 3.0 clears `loadedExtensions` during reset and Wilder Wild 4.3 applies cloud sync to its

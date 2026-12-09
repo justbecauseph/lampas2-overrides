@@ -93,6 +93,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `betterendknockback` | common | Weapon Attack Knockback added to base knockback | exact 26.201.6 | common-fixes |
 | `tridentcrits` | common | Critical Strike crits for thrown tridents | any (pinned 1.0.6+26.2) | common-fixes |
 | `trinketsdatafix` | common | Trinkets V1460 DFU schema repair | exact 4.1.1 + class SHA | common-fixes |
+| `quickcraftcursor` | common | Cursor item resync held back during a drag placement (ghost cursor item) | ungated (vanilla) | common-fixes |
 | `protocol` | both | `lampas:handshake_*` pack-version handshake; rejects mismatched clients | — | — |
 | `walljumpelytra` | both | Wall-Jump TXF elytra takeoff, grace window, double jumps | any (audited 26.2-1.3.8-fabric) | client-fixes |
 | `client/voxyreversez` | client | Voxy reverse-Z under Iris shader packs | exact Voxy 0.2.19-beta + Iris 1.11.4, SHA | client-fixes |

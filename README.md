@@ -2,8 +2,9 @@
 
 A Fabric mod for Minecraft 26.2 holding compatibility fixes between mods that do not know
 about each other. Each feature is gated on the mods it bridges and is inert without them, except the
-ungated hotbar slot resync after respawn and the default-selected built-in packs, which apply with Fabric API and change
-nothing unless Continuity, Elytra Contrails or More Bed Variants registers a listed pack.
+ungated hotbar slot resync after respawn, the ungated cursor item fix for drag placement, and the default-selected
+built-in packs, which apply with Fabric API and change nothing unless Continuity, Elytra Contrails or More Bed Variants
+registers a listed pack.
 
 | Feature | Needs | What it does |
 |---|---|---|
@@ -40,6 +41,7 @@ nothing unless Continuity, Elytra Contrails or More Bed Variants registers a lis
 | [Beautiful item-model reloads](#beautiful-item-model-reloads) | Beautiful Enchanted Books 6.0.0 and/or Beautiful Potions 2.0.1 | Clears stale extra-model keys so each resource reload uses the keys registered for that reload |
 | [IllagerBlabber voice registry](#illagerblabber-voice-registry) | IllagerBlabber 1.1.0 | Releases per-illager voice state on unload, follows illagers across dimensions, and drops per-tick lock and log overhead |
 | [Hotbar slot resync after respawn](#hotbar-slot-resync-after-respawn) | Nothing (triggered by Debugify MC-143474) | Resends the selected hotbar slot after respawn so the server does not keep slot 0 |
+| [Cursor item ghost after drag placement](#cursor-item-ghost-after-drag-placement) | Nothing (server-side) | Stops the server resending the held item in the middle of a drag placement, which left it drawn on the client's cursor |
 | [Voxy LODs under Iris shader packs](#voxy-lods-under-iris-shader-packs) | Voxy 0.2.19-beta + Iris 1.11.4+mc26.2 | Keeps Voxy's LOD depth reverse-Z so shader packs stop drawing LOD terrain as sky |
 | [Just Enough Filters under R8-shrunk JEI](#just-enough-filters-under-r8-shrunk-jei) | Just Enough Filters 3.2.0 + JEI | Replaces corrupted parameter `ALOAD`s in Just Enough Filters' JEI mixins so `IngredientFilter` does not fail with `VerifyError` |
 | [Lootr container tick delay](#lootr-container-tick-delay) | Lootr 1.24.41.124 | Skips Lootr's per-tick container data lookup on the ticks where Lootr's own schedule does nothing with it |
@@ -452,6 +454,36 @@ the next client tick sends the real slot. On login and dimension change it resen
 fix is deliberately not gated on Debugify or any version, so it also covers any other mod that changes the
 client's selected slot during respawn; `defaultRequire: 1` stops startup if a Minecraft update moves
 `createPlayer` or removes `carriedIndex`. Players need the client jar; a server-only install changes nothing.
+
+## Cursor item ghost after drag placement
+
+A held item placed by pressing a slot and moving the mouse before releasing could stay drawn on the cursor,
+through closing and reopening the inventory, until another slot was clicked. It needs the client's hash of the
+held stack to differ from the server's stack; the reported case was a stack whose data components hash
+differently on the two sides.
+
+Pressing with an item and moving inside the slot is a one-slot drag in vanilla, so on release the client sends
+three `QUICK_CRAFT` clicks (start, add slot, end) instead of one `PICKUP`. Each click carries a hash of the
+client's cursor stack, and after each one `ServerGamePacketListenerImpl#handleContainerClick` sends the cursor
+item again when the hash does not match the server's stack. For the start and add-slot clicks the server still
+holds the item, so it sends `ClientboundSetCursorItemPacket` with the item twice; for the end click both sides
+report an empty cursor, so it sends nothing. The two packets reach the client after it has predicted the
+placement, and the client then shows the item in the slot and on the cursor. Its inventory menu keeps that
+cursor stack until the next click, which the server corrects.
+
+The common mixin cancels `AbstractContainerMenu#synchronizeCarriedToRemote` while a drag is in progress
+(`quickcraftStatus == 1`, from an accepted start click until the end click or any other click). The end click
+compares the cursor again, so a client that really is out of step is still corrected there, and a start click
+the server refuses (its cursor is empty) is corrected at once. Plain clicks are unchanged. The fix is
+server-side: the server needs the jar, clients need nothing. It targets vanilla and is not gated; the
+required mixin config stops startup if a Minecraft update renames the method or the field.
+
+Limits. The fix covers the drag sequence only and does not remove the hash difference: the server still
+resends such a stack after a plain click, so picking it up and placing it with two plain clicks inside one
+network round trip can leave the same ghost. Which component differed on the reported Traveler's Backpack was
+not identified. While a drag start has been accepted and no end or other click has followed on that menu,
+cursor corrections for it are held; the vanilla client sends the three clicks together on release. The fix
+was checked with server GameTests, not in a game client.
 
 ## Visual Workbench tag rebinding
 
