@@ -1150,8 +1150,8 @@ The resource hooks on Fabric's `ModNioPackResources` see every resource of every
 registered patch, for any version, returns from all four hooks before any path or registry work, so only the 17 patched
 mods pay for the version and path lookup. Adding a patch for a new mod ID needs nothing else: registering it adds the ID.
 
-Moog's Voyager Structures 5.2.0 and Moog's Nether Structures 3.1.1 declare `supported_formats: [48, 121]` upstream,
-which covers 26.2's data format 107.1, so neither needs a virtual patch. Better Lib 2.1.2 (and 2.1.3) fixed its POI tag
+Moog's Voyager Structures 5.2.1 declares `supported_formats: [48, 129]` upstream and Moog's Nether Structures 3.2.1
+declares `[48, 121]`; both cover 26.2's data format 107.1, so neither needs a virtual patch. Better Lib 2.1.2 (and 2.1.3) fixed its POI tag
 upstream and needs no virtual patch.
 
 ## Lootr ↔ Fast Item Frames
@@ -1232,7 +1232,7 @@ checked with `javap` in Punchy! Moves 1.0.4 and 1.0.5, and a changed descriptor 
 
 WalksyLib checks Modrinth for newer releases of itself and of every Walksy mod, shows a toast for each and offers to
 download the new jar into `mods/`, which would replace the version the pack pins. Its "Notify For New Updates" option
-(Appearance > Notifications) turns this off, but WalksyLib 2.0.8 stores Appearance in a per-user file outside the
+(Appearance > Notifications) turns this off, but WalksyLib 2.0.10 stores Appearance in a per-user file outside the
 instance: `%APPDATA%\WalksyLib\walksylib.json` on Windows, `~/Library/Application Support/WalksyLib/` on macOS and
 `$XDG_CONFIG_HOME/walksylib/` or `~/.config/walksylib/` elsewhere. It imports the instance's
 `config/WalksyLib/walksylib.json` (`Config#importSeed`) only when that file has no Appearance section, so the pack's seed
@@ -1247,7 +1247,7 @@ would turn the option off in the player's other instances too. The option keeps 
 and has no effect in Lampas. The changelog pane still fetches the WalksyLib changelog when a player opens it or clicks
 its refresh or "Try Again" button; that request shows no toast.
 
-Activation requires WalksyLib; there is no version gate. `WalksyLibUpdatesContractTest` reads WalksyLib 2.0.8+26.2 (the
+Activation requires WalksyLib; there is no version gate. `WalksyLibUpdatesContractTest` reads WalksyLib 2.0.10+26.2 (the
 pack's build). It checks that `applyUpdateChecks` reads the option exactly once and that its false branch calls
 `stopChecking`, and it pins every caller and method reference of the option getter, `ModUpdates#checkAll`,
 `ModUpdate#check` and `Changelog#ensureLoaded`/`refresh`. A new caller fails the test, and a changed target fails at

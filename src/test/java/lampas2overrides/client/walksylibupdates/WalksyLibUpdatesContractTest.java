@@ -36,7 +36,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * Contract tests for the WalksyLib update-check suppression. WalksyLib 2.0.8+26.2, the build the pack runs, is read with
+ * Contract tests for the WalksyLib update-check suppression. WalksyLib 2.0.10+26.2, the build the pack runs, is read with
  * ASM and Gson from the test runtime classpath and never loaded, so none of its classes are initialized.
  */
 class WalksyLibUpdatesContractTest {
@@ -47,7 +47,7 @@ class WalksyLibUpdatesContractTest {
 	private static final String HANDLER = "lampas2$neverCheckForUpdates";
 	private static final String HANDLER_DESC = "(Z)Z";
 
-	private static final String INSPECTED_VERSION = "2.0.8+26.2";
+	private static final String INSPECTED_VERSION = "2.0.10+26.2";
 	private static final String VENDOR_PACKAGE = "main/walksy/";
 	private static final String APPEARANCE = "main/walksy/lib/core/config/internal/AppearanceConfig";
 	private static final String CHECKS_FOR_UPDATES = "checksForUpdates";
