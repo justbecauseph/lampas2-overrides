@@ -108,7 +108,7 @@ Gate: `fabric-resource-loader-v1` loaded. `DefaultEnabledPacks` lists the five b
 (Continuity, Elytra Contrails, More Bed Variants); the mixin `@ModifyArg` raises `NORMAL` to
 `DEFAULT_ENABLED` on the client-pack create call in `ResourceLoaderImpl#registerBuiltinPack`.
 
-Verify (Fabric API 0.161.1+26.2, Continuity 3.0.1+26.2, Elytra Contrails 1.6.9-26.2 and More Bed Variants
+Verify (Fabric API 0.161.2+26.2, Continuity 3.0.1+26.2, Elytra Contrails 1.6.9-26.2 and More Bed Variants
 2.2.0+26.2 in `run/mods/`; move out the stale Fabric API 0.152.1 and Figura): startup logs `Enabled default
 selection for 5 built-in resource packs`, `ResourceLoaderImplMixin` applies into
 `net.fabricmc.fabric.impl.resource.ResourceLoaderImpl`, and each ID appears once in a `Raised built-in

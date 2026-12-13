@@ -12,7 +12,7 @@ the jars actually deployed to the server and Prism instance.
 | Lootr 1.24.41.124 | `../lampas-pipeline/.lampas/cache/modrinth/EltpO5cN/HegkPUoM/lootr-fabric-26.2-1.24.41.124.jar`; sources at `../Lootr` |
 | Fast Item Frames 26.2.1 | `../lampas-server-fabric/mods/FastItemFrames-v26.2.1-mc26.2.x-Fabric.jar`; sources at `../fast-item-frames` |
 | Puzzles Lib 26.2.5 | `../lampas-pipeline/.lampas/cache/modrinth/QAGBst4M/TXPuVSH3/puzzleslib-v26.2.5-mc26.2.x+fabric.jar` |
-| Fabric API 0.161.1+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/P7dR8mSH/cSTVVyPF/fabric-api-0.161.1+26.2.jar` |
+| Fabric API 0.161.2+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/P7dR8mSH/DObWGuFb/fabric-api-0.161.2+26.2.jar` |
 | Better Lib 2.1.3 | `../lampas-pipeline/.lampas/cache/modrinth/2x0ULgTj/AX5DjaUW/better_lib-fabric-26.1-2.1.3.jar` (POI and filesystem defects fixed upstream; demo villager mixin still applies) |
 | Underground Village 2.1.1 | `../lampas-server-fabric/mods/underground_village-fabric-26.1-2.1.1.jar` |
 | Additional Lanterns 1.1.2 | `../lampas-server-fabric/mods/additionallanterns-1.1.2-fabric-mc26.2.jar` |

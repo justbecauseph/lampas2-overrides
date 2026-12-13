@@ -105,7 +105,7 @@ change; each logs `Raised built-in resource pack <id> to DEFAULT_ENABLED` on eve
 then selects it. `DefaultPacksMixinPlugin` applies the mixin when `fabric-resource-loader-v1` is loaded. The list is
 fixed in `DefaultEnabledPacks`, so changing it needs a new release.
 
-`DefaultPacksContractTest` reads Fabric API 0.161.1+26.2 and the three mod jars pinned in `gradle.properties` (the
+`DefaultPacksContractTest` reads Fabric API 0.161.2+26.2 and the three mod jars pinned in `gradle.properties` (the
 builds the pack ships) with ASM. It checks the mixin's target, `@At` ordinal and argument index; that the first `create`
 call is `CLIENT_RESOURCES` and receives the registered activation type; that every v1 and v0 overload delegates to the
 target; that Fabric API's `OptionsMixin` runs `DefaultResourcePackStorage.process`, which selects by
