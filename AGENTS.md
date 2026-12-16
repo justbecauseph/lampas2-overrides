@@ -75,7 +75,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `incendium` | common | Incendium tick-function datapack | exact 5.5.1 + fingerprints | datapacks |
 | `buildersboundry` | common | Builder's Boundry tick datapack | exact 0.2 + fingerprints | datapacks |
 | `dungeonstaverns` | common | Dungeons and Taverns Swift Soar datapack | exact 5.3.2 + fingerprints | datapacks |
-| `gardenersdream` | common | Gardener's Dream pot-break check | any (audited 2.6) | datapacks |
+| `gardenersdream` | common | Gardener's Dream pot-break check | any (audited 2.6.1) | datapacks |
 | `stoneholm` | common | Underground Village loot data + worldgen assets | exact 2.1.1 + fingerprints | datapacks |
 | `datapack` | common | `DatapackReplacement`, `ResourceFingerprint` | — | datapacks |
 | `resourcefix` | common | Virtual resource patches (mcmeta, worldgen, Sharpness, Repellent, recipes, spells) | per mod/version/path + SHA; Repellent ungated | resource-patches |

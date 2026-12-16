@@ -21,11 +21,11 @@ public class GardenersDreamCompatibilityTest {
 	void profileMapsToPackWithoutAnyGate() {
 		DatapackReplacement.Profile profile = GardenersDreamCompatibility.getProfile();
 		// The version only records where the override was audited; registration does not compare it.
-		assertEquals("2.6", profile.version());
+		assertEquals("2.6.1", profile.version());
 		assertEquals(Identifier.fromNamespaceAndPath("lampas2-overrides", "gardeners_dream_optimizations"), profile.packId());
 		// No upstream fingerprints, so the pack registers whenever the mod is installed.
 		assertTrue(profile.expectedResources().isEmpty());
-		assertEquals(java.util.Map.of("2.6", profile), GardenersDreamCompatibility.getProfiles());
+		assertEquals(java.util.Map.of("2.6.1", profile), GardenersDreamCompatibility.getProfiles());
 	}
 
 	@Test

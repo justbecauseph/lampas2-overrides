@@ -10,7 +10,7 @@ the fingerprints. A version or fingerprint mismatch logs that the pack remains d
 | `incendium` | `incendium_5_5_1_optimizations` | Incendium Legacy 5.5.1 + function/predicate fingerprints |
 | `buildersboundry` | `builders_boundry_0_2_optimizations` | Builder's Boundry 0.2 + fingerprints |
 | `dungeonstaverns` | `dungeons_and_taverns_5_3_2_optimizations` | Dungeons and Taverns 5.3.2 + fingerprints |
-| `gardenersdream` | `gardeners_dream_optimizations` | none (any version; audited on 2.6) |
+| `gardenersdream` | `gardeners_dream_optimizations` | none (any version; audited on 2.6.1) |
 | `stoneholm` | `stoneholm_2_1_1_fixes` | Underground Village 2.1.1 + fingerprints of all six targets |
 
 General 26.2 command facts these overrides rely on:
@@ -116,11 +116,11 @@ a Swift Soar happy ghast, dismount, and confirm
   wrong.
 - **Deliberately ungated** (`registerAnyVersion` with an empty resource map; owner decision, 17 Nov 2026).
   `Profile.version()` records only the audited release, and `audited_resources` in
-  `compatibility-targets.json` holds the 2.6 SHA-256 values. On an update, diff `pot_break_check`,
+  `compatibility-targets.json` holds the 2.6.1 SHA-256 values (confirmed byte-identical to 2.6). On an update, diff `pot_break_check`,
   `pot_broken`, `plant_break` and `destroy_halfpot` against those by hand.
 
 Verify: startup logs `Enabled the Gardener's Dream performance datapack for <version> (functions audited
-on 2.6)` and `/datapack list enabled` shows the pack after `mr_gardeners_dream`. Plant a flower in a
+on 2.6.1)` and `/datapack list enabled` shows the pack after `mr_gardeners_dream`. Plant a flower in a
 flower pot, a big plant in a decorated pot and fill a half-pot, break each pot block, and confirm within
 one check delay (2.0 s by default) that the display entity is gone and the plant and pot items drop;
 repeat in the Nether.

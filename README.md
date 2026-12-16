@@ -22,7 +22,7 @@ registers a listed pack.
 | [Incendium tick optimization](#incendium-tick-optimization) | Incendium Legacy 5.5.1 | Removes a redundant 20 Hz entity-ID scan, throttles living-mob initialization, gates the per-player held-item checks, the frozen-mob walk, and the unguarded armor-stand/pillory `loot replace` commands, and stops helper markers accumulating in chunk [0, 0] |
 | [Builder's Boundry tick optimization](#builders-boundry-tick-optimization) | Builder's Boundry 0.2 | Replaces 26 full entity scans per tick with one scan every 4 ticks and repairs the wall-clock function for 26.2 |
 | [Dungeons and Taverns Swift Soar tick](#dungeons-and-taverns-swift-soar-tick) | Dungeons and Taverns 5.3.2 | Limits the per-tick FOV-modifier removal to players that carry it |
-| [Gardener's Dream pot-break check](#gardeners-dream-pot-break-check) | Gardener's Dream (any version; audited on 2.6) | Runs the scheduled pot-break check once per firing instead of once per online player |
+| [Gardener's Dream pot-break check](#gardeners-dream-pot-break-check) | Gardener's Dream (any version; audited on 2.6.1) | Runs the scheduled pot-break check once per firing instead of once per online player |
 | [Gravestones death inscription and glow](#gravestones-death-inscription-and-glow) | Gravestones | Suppresses technical death grave text and renders a glowing outline only on your own graves |
 | [Jade nameplates and Custom Name](#jade-nameplates-and-custom-name) | Client Jade; server TAB name sync | Suppresses vanilla in-world entity/player nameplates and shows server-synced player display names in Jade |
 | [Custom Name multi-word names](#custom-name-multi-word-names) | Custom Name 0.4.4-26.2 | Permits spaces in nickname, prefix, and suffix commands for non-operators |
@@ -609,7 +609,7 @@ the chart-bundle line verbatim. Gated on the exact version and the SHA-256 of th
 
 ## Gardener's Dream pot-break check
 
-Gardener's Dream 2.6 (`mr_gardeners_dream`) schedules `gardenersdream:pot_break_check` every 2.0 s (the default
+Gardener's Dream 2.6.1 (`mr_gardeners_dream`, audited on 2.6 and confirmed byte-identical in 2.6.1) schedules `gardenersdream:pot_break_check` every 2.0 s (the default
 `#gd_setting gd_check_delay` 3; 1.0 s and 0.3 s at settings 2 and 1). Upstream runs `execute as @a run function
 gardenersdream:pot_broken`, and each of `pot_broken`'s four lines is `execute align xyz as
 @e[type=block_display,tag=<smallpp|bigpp|widepp|gd_halfpot_pot>] at @s unless block ... run function ...`. The
@@ -626,7 +626,7 @@ display whose pot is gone, so passes 2..N found nothing. Running from the schedu
 instead of a player's does not narrow the search, because a selector without positional options is not world-limited
 in 26.2 (`EntitySelector.findEntitiesRaw` loops over `getAllLevels()`). The `@a[limit=1]` test keeps upstream's
 behaviour of not checking while nobody is online. The pack is gated on neither the mod version nor the content of
-the upstream functions: it registers whenever Gardener's Dream is installed. The equivalence was checked only on 2.6
+the upstream functions: it registers whenever Gardener's Dream is installed. The equivalence was checked on 2.6 and confirmed byte-identical in 2.6.1
 (SHA-256 of the four functions under `audited_resources` in `compatibility-targets.json`). A later release that makes
 `pot_broken`, `plant_break` or `destroy_halfpot` read the player, changes the reschedule lines or renames
 `pot_broken` still gets this `pot_break_check`, so re-audit those functions when Gardener's Dream is updated.
@@ -1003,7 +1003,7 @@ Lampas2 Overrides applies no FrozenLib wind shim: an unpatched isolated client w
 
 EMF can replace Minecraft's shared boat water-patch layer with the Fresh Animations
 `assets/minecraft/optifine/cem/boat_patch.jem` model. That model's animation expects `var.base_*`
-values supplied by Fresh Animations hull models. Plain hulls from the audited Pyrite 0.19.0+26.2,
+values supplied by Fresh Animations hull models. Plain hulls from the audited Pyrite 0.19.1+26.2,
 Promenade 5.6.0, Wilder Wild 4.3.3, BetterEnd, and BetterNether providers do not supply those values.
 BetterEnd and BetterNether are not version-pinned: their layer allowlist applies to any installed release.
 EMF is not version-pinned either: the fix applies under any installed EMF release. The defect comes from the
@@ -1018,8 +1018,8 @@ Custom EMF hulls or animations, disabled or different resource packs, absent or 
 of the pinned providers, and unlisted boat layers remain untouched. Under an EMF other than 3.3.16, the last
 release probed, the plugin logs a WARN and still applies; if a later EMF release renames the reflected root
 members, every renderer keeps its mask and the fix logs one WARN. The explicit provider list and verification limits are recorded in
-[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.16, pack 2.6.96) are recorded in
-[the 2026-12-09 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-09.json).
+[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.16, Pyrite 0.19.1+26.2, pack 2.7.17) are recorded in
+[the 2026-12-16 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-16.json).
 
 The isolated probe verifies artifact identities from the audited pipeline inventory:
 
@@ -1033,10 +1033,10 @@ The isolated probe verifies artifact identities from the audited pipeline invent
 
 `-MinecraftRoot` defaults to `%APPDATA%\.minecraft-lampas`, which no longer exists on the workstation;
 the runs use a launcher-style root hardlinked from PrismLauncher's 26.2 libraries (see `AGENTS.md`).
-On 2026-12-09 both modes passed against the pack 2.6.96 inventory: the baseline reproduced the
-displaced mask on all 108 supported hulls with EMF 3.3.16, and the patched 1.0.43 run restored vanilla
+On 2026-12-16 both modes passed against the pack 2.7.17 inventory: the baseline reproduced the
+displaced mask on all 108 supported hulls with EMF 3.3.16 and Pyrite 0.19.1+26.2, and the patched 1.0.46 run restored vanilla
 mask geometry for those 108 layers while leaving the other 26 renderers unchanged. Earlier runs
-(EMF 3.3.11, 3.3.12, and 3.3.15) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
+(EMF 3.3.11, 3.3.12, 3.3.15, and 3.3.16 on pack 2.6.96) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
 
 The runner verifies selected JAR metadata and SHA-256 before creating each fresh fixture,
 preserves prior run evidence, discovers Biolith through the inventory, and uses
@@ -1131,7 +1131,7 @@ Patched mods and resources:
 2. **Grim Kingdoms Lost Structures Ruins (2.0.3)**:
    - **Defect**: Missing `supported_formats` in root `pack.mcmeta`.
    - **Fix**: Virtually replaces `pack.mcmeta` with valid `supported_formats: [48, 107]`. Zero-level enchantments in ten structure templates are repaired separately; see [Grim Kingdoms 2.0.3 zero-level enchantments](#grim-kingdoms-203-zero-level-enchantments).
-3. **Pyrite (0.19.0+26.2)**:
+3. **Pyrite (0.19.1+26.2)**:
    - **Defect**: All four built-in datapacks (`pyrite_azalea`, `pyrite_crafting_tables`, `pyrite_mushrooms`, and `pyrite_oddities`) declare `max_format: 81` in `pack.mcmeta`. In MC 26.2 (which requires format up to 107), Minecraft flags the datapacks as incompatible or fails to load them.
    - **Fix**: Replaces `pack.mcmeta` across all 4 built-in packs with `supported_formats: [48, 107]` and `max_format: 107`.
 4. **Easter's Delight (1.3.1)**:

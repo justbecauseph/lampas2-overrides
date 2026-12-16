@@ -121,11 +121,11 @@
       "name": "Pyrite",
       "type": "resource_patch",
       "versions": {
-        "0.19.0+26.2": {
+        "0.19.1+26.2": {
           "status": "patched",
           "modrinth_project_id": "qO4ozPoe",
-          "modrinth_version_id": "nYKym6aV",
-          "artifact_sha256": "9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e",
+          "modrinth_version_id": "vqhmyfVV",
+          "artifact_sha256": "d08a135c45f37bfefb4b8020c4daf453440bc5986ad99f5c93659d90163031b9",
           "resources": {
             "resourcepacks/pyrite_azalea/pack.mcmeta": "c8fb5ec87aece1041b99e9910d6f7e07b6dc96f3027b0ec8eae27b3463f90d0d",
             "resourcepacks/pyrite_crafting_tables/pack.mcmeta": "31ce98a55a3b820c736e344379ca8e11cd778b6fb614cfdd1ba20bd6eff1bba0",
@@ -632,11 +632,12 @@
       "name": "Gardener's Dream",
       "type": "datapack_replacement",
       "versions": {
-        "2.6": {
+        "2.6.1": {
           "status": "patched",
-          "artifact_sha256": "e8969dc76b067fe1bef64c948db13a4d43d1c2a8f92975002e8a707635f1c376",
+          "modrinth_version_id": "KZr7hUza",
+          "artifact_sha256": "bc02f31b89cae82e2e178ffca47bc3f8707bbce6b4304291a8a4eebc637a20dc",
           "pack_id": "lampas2-overrides:gardeners_dream_optimizations",
-          "activation_policy": "Whenever mr_gardeners_dream is installed; neither the version nor any resource fingerprint is compared. audited_resources records the 2.6 functions the equivalence was checked against.",
+          "activation_policy": "Whenever mr_gardeners_dream is installed; neither the version nor any resource fingerprint is compared. audited_resources records the four functions checked on 2.6 and confirmed byte-identical in 2.6.1.",
           "resources": {},
           "audited_resources": {
             "data/gardenersdream/function/pot_break_check.mcfunction": "87ba3baeb6b5c8979abb5bf4271ca620757be3760a88cedea5cf08e5afeb7538",

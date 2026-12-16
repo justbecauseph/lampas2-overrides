@@ -24,7 +24,7 @@ the jars actually deployed to the server and Prism instance.
 | Builder's Boundry 0.2 (`mr_builders_boundry`) | `../lampas-server-fabric/mods/builders-boundry-0.2.jar` |
 | Dungeons and Taverns 5.3.2 (`mr_dungeons_andtaverns`) | `../lampas-server-fabric/mods/dungeons-and-taverns-5.3.2.jar` |
 | Magic Vibe Decorations 3.0.1 (`magic_vibe_decorations`) | `../lampas-pipeline/.lampas/cache/modrinth/MPAgKQOE/48BVdgry/magic_vibe_decorations-3.0.1-fabric-26.1.2-26.3.jar` (SHA-256 `a7d9d509…9ab1`) |
-| Gardener's Dream 2.6 (`mr_gardeners_dream`) | `../lampas-server-fabric/mods/gardeners-dream-2.6.jar` (SHA-256 `e8969dc7…c376`) |
+| Gardener's Dream 2.6.1 (`mr_gardeners_dream`) | `../lampas-server-fabric/mods/gardeners-dream-2.6.1.jar` (SHA-256 `bc02f31b…20dc`) |
 | Structory: Towers 1.0.17 (`structory_towers`) | `../lampas-server-fabric/mods/Structory_Towers_26.2_v1.0.17.jar` (SHA-256 `226d8cb1…a372`) |
 | Trek B0.6.2 (`mr_trek`, declared version `1-B0.6.2`) | `../lampas-server-fabric/mods/trek-B0.6.2.jar` (SHA-256 `5ea0837a…c022`) |
 | Waystones 26.2.0.13 (`waystones`) | `../lampas-server-fabric/mods/waystones-fabric-26.2-26.2.0.13.jar` (SHA-256 `d6cb9d9f…eff0`); source of the plaza templates in `src/test/resources/upstream/waystones/26.2.0.13/` and of the shipped copies in `src/main/resources/data/lampas/structure/village/waystone_plaza/` |
@@ -34,7 +34,7 @@ the jars actually deployed to the server and Prism instance.
 | Mob Filter 0.28.1+26.2 | `../lampas-server-fabric/mods/mobfilter-fabric-0.28.1+26.2.jar` |
 | Formations Overworld 1.0.5+c | `../lampas-server-fabric/mods/formationsoverworld-1.0.5c-mc1.21+.jar` |
 | Grim Kingdoms 2.0.3 | `../lampas-server-fabric/mods/grim-kingdoms-lost-structures-ruins-2.0.3.jar` |
-| Pyrite 0.19.0+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/qO4ozPoe/nYKym6aV/pyrite-0.19.0+26.2-fabric.jar` (SHA-256 `9b49c8be…ea2e`) |
+| Pyrite 0.19.1+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/qO4ozPoe/vqhmyfVV/pyrite-0.19.1+26.2-fabric.jar` (SHA-256 `d08a135c…31b9`) |
 | Easter's Delight 1.3.1 | `../lampas-server-fabric/mods/eastersdelight-fabric-26.2-1.3.1.jar` |
 | Spanish Delight 26.2-1.0.11 (`spanishdelight`) | `../lampas-server-fabric/mods/spanishdelight-26.2-1.0.11.jar` (SHA-256 `dfa91d73…e74c`, Modrinth `E2LV3K2B` version `Eo49hUEj`) |
 | Rogues 3.1.3.003+26.2 | `../lampas-server-fabric/mods/rogues-fabric-3.1.3.003+26.2.jar` |

@@ -2,6 +2,21 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.46
+
+- **Pyrite `0.19.1+26.2` gates, FA Extensions `v1.10.3`, Gardener's Dream `2.6.1`, and pack `2.7.17` pins.**
+  - Pack `2.7.17` updated Pyrite from `0.19.0+26.2` to `0.19.1+26.2` (`pyrite-0.19.1+26.2-fabric.jar`, SHA-256 `d08a135c…31b9`, with `asphodel_api` `1.4.4+26.2` and ETF `7.2.10`). All four `resourcepacks/pyrite_{azalea,crafting_tables,mushrooms,oddities}/pack.mcmeta` files keep `max_format: 81` and the exact `0.19.0+26.2` SHA-256s, and all 52 boat/chest-boat layers and `PyriteFabricClient` bytecode are unchanged. Both `ResourcePatchRegistry` and `BoatWaterMaskProfiles` are updated to `0.19.1+26.2` with the new artifact SHA-256.
+  - Updated `BoatWaterMaskProbe.java` `FA_RESOURCE_PACK_SUFFIX` to `FA+All_Extensions-v1.10.3.zip` (`boat_patch.jem` keeps SHA-256 `4d924242…725b`).
+  - Re-audited Gardener's Dream `2.6.1` (`bc02f31b…20dc`): all four audited functions (`pot_break_check`, `pot_broken`, `plant_break`, `destroy_halfpot`) are byte-identical to `2.6`; updated `GardenersDreamCompatibility.AUDITED_VERSION` and `compatibility-targets.json` to `2.6.1`.
+  - Refreshed Gradle GameTest pins: Cloth Config `26.2.171+fabric` and Player Animation Library `1.3.1+mc.26.x` (`akwsPdPB`).
+
+  Checks run on 16 Dec 2026:
+  - `.\gradlew.bat build --no-daemon`: 352 unit/contract tests across 59 suites passed (0 failed, 0 skipped) and all 24 server GameTests passed; built `build/libs/lampas2-overrides-1.0.46.jar` (SHA-256 `cf094708…81dfb`).
+  - `.\gradlew.bat test "-PserverModsDir=../lampas-server-fabric/mods" --no-daemon`: 352 tests passed (`pyrite-0.19.1+26.2-fabric.jar` is not yet in `../lampas-server-fabric/mods`, so that entry skips until deployment).
+  - Strict boat water-mask probe against `build/pipeline-validation-2026-12-16/inventory.json` (EMF `3.3.16`, ETF `7.2.10`, Asphodel API `1.4.4+26.2`, Pyrite `0.19.1+26.2`, Fabric API `0.161.2+26.2`, FA Extensions `v1.10.3`): baseline (`20261216T103239Z-baseline-7ca644d5`, exit `0`, result SHA-256 `4156aeaf…5c6b`) reproduced the displaced `boat_patch.jem` root on all 108 supported plain hulls; patched (`20261216T103437Z-patched-ef32cb99`, exit `0`, result SHA-256 `14e8112d…2d94c`, `1.0.46` JAR SHA-256 `cf094708…81dfb`) logged `Enabled the boat water-mask fix for EMF 3.3.16 (EMF is not version-gated)` with no unprobed-EMF `WARN`, applied `BoatRendererMixin`, and restored vanilla mask geometry on all 108 renderers (`pyrite` 52, `promenade` 6, `wilderwild` 10, `betterend` 18, `betternether` 22) in `ON-1` and `ON-2` while leaving hull geometry and all 26 control/excluded renderers identical to baseline. Evidence: `docs/evidence/current-pipeline-audit-2026-12-16.json`.
+
+  Not checked: full-pack client against `2.7.17`, live in-game boat/shader/visual rendering, and live server deployment of Pyrite `0.19.1+26.2`.
+
 ## 1.0.45
 
 - **Client Projectiles 1.1.2+26.2 client-side projectiles receive negative entity IDs before spawn.** In Minecraft 26.2, `Entity.<init>` reads `Level#getNextEntityId()`, which returns `0` on `ClientLevel`, and `Entity#getId()` throws `IllegalStateException("Tried to access entity ID before ID assignment")` while `id == 0`. Client Projectiles `1.1.2+26.2` (`clientprojectiles`) creates client-side projectiles (bows, crossbows, ender pearls, experience bottles, splash/lingering potions, and wind charges) directly on `ClientLevel` and wraps them in `ProjectileFactory$ProjectileBuilder` without calling `Entity#setId(int)`, causing an immediate client crash inside `EventBuffer#addEntity`. `ProjectileBuilderIdMixin` (gated by `ClientProjectilesMixinPlugin` to exactly `clientprojectiles` `1.1.2+26.2`; other versions log a `WARN` and stay unpatched, absent mod is silent) injects at `@At("TAIL")` of `ProjectileFactory$ProjectileBuilder.<init>` and assigns a unique negative client-only ID via `ClientProjectilesIdAllocator` (`-1_000_000` downward to `Integer.MIN_VALUE + 1`, skipping any ID already present in `ClientLevel#getEntity(int)`), avoiding `0`, `-1` sentinels, and positive server entity IDs. Client-side; no Client Projectiles classes are compiled in or bundled.

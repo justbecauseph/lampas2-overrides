@@ -23,7 +23,7 @@ public final class BoatWaterMaskProfiles {
 
 	public static final String EMF_MOD_ID = "entity_model_features";
 	public static final String EXPECTED_PYRITE_ARTIFACT_SHA256 =
-		"9b49c8beaab9e6d40128be311796aade8df7c94ded6f422b3ea46601ef0bea2e";
+		"d08a135c45f37bfefb4b8020c4daf453440bc5986ad99f5c93659d90163031b9";
 	public static final String EXPECTED_WILDER_WILD_4_3_3_ARTIFACT_SHA256 =
 		"dfcc128df21715b20fe86bba18c5b9f731a66d3854269044ead125f6f9c20204";
 
@@ -160,7 +160,7 @@ public final class BoatWaterMaskProfiles {
 
 	private static Map<ProviderKey, ProviderProfile> providers() {
 		Map<ProviderKey, ProviderProfile> profiles = new LinkedHashMap<>();
-		addProvider(profiles, new ProviderProfile("pyrite", "0.19.0+26.2", EXPECTED_PYRITE_ARTIFACT_SHA256, Set.of(
+		addProvider(profiles, new ProviderProfile("pyrite", "0.19.1+26.2", EXPECTED_PYRITE_ARTIFACT_SHA256, Set.of(
 			"boat/azalea", "boat/black_stained", "boat/blue_stained", "boat/brown_mushroom",
 			"boat/brown_stained", "boat/cyan_stained", "boat/dragon_stained", "boat/glow_stained",
 			"boat/gray_stained", "boat/green_stained", "boat/honey_stained", "boat/light_blue_stained",
