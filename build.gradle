@@ -126,6 +126,10 @@ dependencies {
 	// nothing from Hardcore Revival is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:HqKoXaXz:${project.hardcore_revival_version}") { transitive = false }
 
+	// ClientProjectilesContractTest reads the pinned Client Projectiles jar. The mixin names ProjectileBuilder only by
+	// string, so nothing from Client Projectiles is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:7GJJosXo:${project.client_projectiles_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }

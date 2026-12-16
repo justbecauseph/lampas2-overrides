@@ -193,6 +193,37 @@ user.
 Gate: mod present. The pack pins these versions, so their update notifications are disabled.
 `WalksyLibUpdatesContractTest` reads the pinned WalksyLib jar.
 
+## Client Projectiles 1.1.2+26.2 entity IDs (`clientprojectiles`)
+
+Gate: Client Projectiles `1.1.2+26.2` (`clientprojectiles`) exactly; other versions WARN and stay unpatched (an
+upstream release is expected to assign client entity IDs itself); absent mod is silent.
+
+- **MC 26.2 leaves `Entity#id == 0` on `ClientLevel` and throws on `Entity#getId()`.** `Entity.<init>` calls
+  `level.getNextEntityId()`, which returns `0` on `Level`/`ClientLevel`, and `Entity#getId()` throws
+  `IllegalStateException("Tried to access entity ID before ID assignment")` while `id == 0`. Client Projectiles
+  `1.1.2+26.2` never calls `Entity#setId(int)` anywhere in the jar; every client-created projectile (bows,
+  crossbows, ender pearls, experience bottles, splash/lingering potions, wind charges) goes through
+  `ProjectileFactory#createProjectile` → `ProjectileFactory$ProjectileBuilder.<init>` → `ProjectileBuilder#spawn` →
+  `EventBuffer#addEntity` (which immediately calls `entity.getId()`).
+- **`ProjectileBuilderIdMixin`** injects at `@At("TAIL")` of
+  `ProjectileFactory$ProjectileBuilder.<init>(Projectile, ClientLevel, ItemStack)V` by string target (`remap = false`)
+  and assigns a unique negative client-only ID via `ClientProjectilesIdAllocator` (`-1_000_000` downward to
+  `Integer.MIN_VALUE + 1`, skipping any ID where `world.getEntity(id) != null`). That keeps IDs clear of `0`, `-1`
+  (used by `BaseSpawner.SPAWNER_ENTITY_ID` and `EventBuffer$ArrowToSpawn(-1, ...)`), and all positive server IDs.
+  Assigning at constructor tail guarantees a valid ID before `.setOwner`, `.withVelocity`, `.configure`, or `.spawn`
+  (and `Entity#equals`/`hashCode`, which also call `getId()`).
+- The only other `ClientLevel#addEntity` call sites in the jar (`ClientProjectiles#addServerArrowToWorld` and
+  `ServerProjectileSync#handOver`) replay server packets whose entities already received their server ID via
+  `Entity#recreateFromPacket`.
+
+Tests: `ClientProjectilesIdAllocatorTest` (range, uniqueness, occupied skip, wrap-around) and
+`ClientProjectilesContractTest` (ASM against the pinned `wr6ziWkB` jar verifying all item mixins, all three
+`createProjectile` overloads, zero upstream `setId` calls, exact `addEntity` call sites, and mixin annotations).
+Verify in a live client: startup logs `Enabled the Client Projectiles 1.1.2+26.2 client entity ID fix`,
+`ProjectileBuilderIdMixin` applies into `walksy.clientprojectiles.factory.ProjectileFactory$ProjectileBuilder`, and
+firing bows/crossbows or throwing pearls/potions/bottles/wind charges does not crash. Live in-game verification
+remains unchecked.
+
 ## Boat water mask (`boatmask`)
 
 Repairs the FA/EMF water mask for 108 boat layers from Pyrite, Promenade, Wilder Wild, BetterEnd and

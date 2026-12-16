@@ -109,6 +109,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `client/visualworkbench` | client | Tag rebinding on reload under Puzzles Lib | both present | client-fixes |
 | `client/beautifulitems` | client | Stale item-model keys after reload | exact versions + SHA, per mod | client-fixes |
 | `client/punchymovesupdates`, `client/walksylibupdates` | client | Update checks off (pack pins versions) | mod present | client-fixes |
+| `client/clientprojectiles` | client | Negative client-only entity IDs for Client Projectiles' local projectiles | exact 1.1.2+26.2 | client-fixes |
 | `client/boatmask` | client | FA/EMF boat water mask for 108 layers | providers exact (BetterX any), EMF any | client-fixes |
 
 ## Verifying changes
