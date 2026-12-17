@@ -2,6 +2,19 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.47
+
+- **Pyrite `0.19.2+26.2` gates for the updated pack (`2.7.20`).**
+  - Pack `2.7.20` (`updated: 2026-12-17T11:04:42.978Z`) updated Pyrite from `0.19.1+26.2` to `0.19.2+26.2` (`pyrite-0.19.2+26.2-fabric.jar`, Modrinth `dcETqXx9`, SHA-256 `f1dda268…448b`). Comparing every entry against `0.19.1+26.2` shows only `fabric.mod.json` changed (`"version"`), while all four `resourcepacks/pyrite_{azalea,crafting_tables,mushrooms,oddities}/pack.mcmeta` files (`max_format: 81`), all 52 boat/chest-boat definitions, and all bytecode are byte-identical. Updated `ResourcePatchRegistry` (and moved the replacement resource directory to `0.19.2+26.2`), `BoatWaterMaskProfiles`, unit/contract tests, `compatibility-targets.json`, and docs.
+  - Other pack changes since `2.7.17` (`lampas-addons` `1.0.39` → `1.0.41`, removed `stackable-totems` `1.3.0`, `mossylib` `2.1.0+26.2+fabric` → `2.2.0+26.2+fabric`, `obe` `1.2.17` → `1.2.18`, `oneconfigbootstrap` `1.12.0` → `1.12.1`, `roomfortwo` `0.3.1` → `0.3.2`) are not targeted by `lampas2-overrides`.
+
+  Checks run on 17 Dec 2026:
+  - `.\gradlew.bat build --no-daemon`: 352 unit/contract tests across 59 suites (0 failed, 1 skipped without `-PserverModsDir`) and all 24 server GameTests passed; built `build/libs/lampas2-overrides-1.0.47.jar` (SHA-256 `14f97dc5…c4604`).
+  - `.\gradlew.bat test "-PserverModsDir=../lampas-server-fabric/mods" --no-daemon`: 352 tests across 59 suites passed (0 failed, 0 skipped; `pyrite-0.19.2+26.2-fabric.jar` is not yet in `../lampas-server-fabric/mods`, so that entry skips until deployment).
+  - Strict boat water-mask probe against `build/pipeline-validation-2026-12-17/inventory.json` (SHA-256 `495c321a…011b8`, EMF `3.3.16`, ETF `7.2.10`, Asphodel API `1.4.4+26.2`, Pyrite `0.19.2+26.2`, Fabric API `0.161.2+26.2`, FA Extensions `v1.10.3`): baseline (`20261217T110045Z-baseline-e0ed6466`, exit `0`, result SHA-256 `0312be37…ae6548`) reproduced the displaced `boat_patch.jem` root on all 108 supported plain hulls; patched (`20261217T110226Z-patched-4e272e3b`, exit `0`, result SHA-256 `5740eb3e…bb07275`, `1.0.47` JAR SHA-256 `14f97dc5…c4604`) logged `Enabled the boat water-mask fix for EMF 3.3.16 (EMF is not version-gated)` with no unprobed-EMF `WARN`, applied `BoatRendererMixin`, and restored vanilla mask geometry on all 108 renderers (`pyrite` 52, `promenade` 6, `wilderwild` 10, `betterend` 18, `betternether` 22) in `ON-1` and `ON-2` while leaving hull geometry and all 26 control/excluded renderers identical to baseline. Evidence: `docs/evidence/current-pipeline-audit-2026-12-17.json`.
+
+  Not checked: full-pack client, live in-game boat/shader/visual rendering, and live server deployment of Pyrite `0.19.2+26.2`.
+
 ## 1.0.46
 
 - **Pyrite `0.19.1+26.2` gates, FA Extensions `v1.10.3`, Gardener's Dream `2.6.1`, and pack `2.7.17` pins.**

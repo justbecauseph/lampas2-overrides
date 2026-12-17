@@ -121,11 +121,11 @@
       "name": "Pyrite",
       "type": "resource_patch",
       "versions": {
-        "0.19.1+26.2": {
+        "0.19.2+26.2": {
           "status": "patched",
           "modrinth_project_id": "qO4ozPoe",
-          "modrinth_version_id": "vqhmyfVV",
-          "artifact_sha256": "d08a135c45f37bfefb4b8020c4daf453440bc5986ad99f5c93659d90163031b9",
+          "modrinth_version_id": "dcETqXx9",
+          "artifact_sha256": "f1dda268aa6fda22e8f3c3b2540c1876f7682b23516240990a77e4768ad9448b",
           "resources": {
             "resourcepacks/pyrite_azalea/pack.mcmeta": "c8fb5ec87aece1041b99e9910d6f7e07b6dc96f3027b0ec8eae27b3463f90d0d",
             "resourcepacks/pyrite_crafting_tables/pack.mcmeta": "31ce98a55a3b820c736e344379ca8e11cd778b6fb614cfdd1ba20bd6eff1bba0",

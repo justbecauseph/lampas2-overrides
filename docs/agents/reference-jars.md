@@ -34,7 +34,7 @@ the jars actually deployed to the server and Prism instance.
 | Mob Filter 0.28.1+26.2 | `../lampas-server-fabric/mods/mobfilter-fabric-0.28.1+26.2.jar` |
 | Formations Overworld 1.0.5+c | `../lampas-server-fabric/mods/formationsoverworld-1.0.5c-mc1.21+.jar` |
 | Grim Kingdoms 2.0.3 | `../lampas-server-fabric/mods/grim-kingdoms-lost-structures-ruins-2.0.3.jar` |
-| Pyrite 0.19.1+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/qO4ozPoe/vqhmyfVV/pyrite-0.19.1+26.2-fabric.jar` (SHA-256 `d08a135c…31b9`) |
+| Pyrite 0.19.2+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/qO4ozPoe/dcETqXx9/pyrite-0.19.2+26.2-fabric.jar` (SHA-256 `f1dda268…448b`) |
 | Easter's Delight 1.3.1 | `../lampas-server-fabric/mods/eastersdelight-fabric-26.2-1.3.1.jar` |
 | Spanish Delight 26.2-1.0.11 (`spanishdelight`) | `../lampas-server-fabric/mods/spanishdelight-26.2-1.0.11.jar` (SHA-256 `dfa91d73…e74c`, Modrinth `E2LV3K2B` version `Eo49hUEj`) |
 | Rogues 3.1.3.003+26.2 | `../lampas-server-fabric/mods/rogues-fabric-3.1.3.003+26.2.jar` |

@@ -1003,7 +1003,7 @@ Lampas2 Overrides applies no FrozenLib wind shim: an unpatched isolated client w
 
 EMF can replace Minecraft's shared boat water-patch layer with the Fresh Animations
 `assets/minecraft/optifine/cem/boat_patch.jem` model. That model's animation expects `var.base_*`
-values supplied by Fresh Animations hull models. Plain hulls from the audited Pyrite 0.19.1+26.2,
+values supplied by Fresh Animations hull models. Plain hulls from the audited Pyrite 0.19.2+26.2,
 Promenade 5.6.0, Wilder Wild 4.3.3, BetterEnd, and BetterNether providers do not supply those values.
 BetterEnd and BetterNether are not version-pinned: their layer allowlist applies to any installed release.
 EMF is not version-pinned either: the fix applies under any installed EMF release. The defect comes from the
@@ -1018,8 +1018,8 @@ Custom EMF hulls or animations, disabled or different resource packs, absent or 
 of the pinned providers, and unlisted boat layers remain untouched. Under an EMF other than 3.3.16, the last
 release probed, the plugin logs a WARN and still applies; if a later EMF release renames the reflected root
 members, every renderer keeps its mask and the fix logs one WARN. The explicit provider list and verification limits are recorded in
-[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.16, Pyrite 0.19.1+26.2, pack 2.7.17) are recorded in
-[the 2026-12-16 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-16.json).
+[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.16, Pyrite 0.19.2+26.2, pack 2.7.20) are recorded in
+[the 2026-12-17 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-17.json).
 
 The isolated probe verifies artifact identities from the audited pipeline inventory:
 
@@ -1033,10 +1033,10 @@ The isolated probe verifies artifact identities from the audited pipeline invent
 
 `-MinecraftRoot` defaults to `%APPDATA%\.minecraft-lampas`, which no longer exists on the workstation;
 the runs use a launcher-style root hardlinked from PrismLauncher's 26.2 libraries (see `AGENTS.md`).
-On 2026-12-16 both modes passed against the pack 2.7.17 inventory: the baseline reproduced the
-displaced mask on all 108 supported hulls with EMF 3.3.16 and Pyrite 0.19.1+26.2, and the patched 1.0.46 run restored vanilla
+On 2026-12-17 both modes passed against the pack 2.7.20 inventory: the baseline reproduced the
+displaced mask on all 108 supported hulls with EMF 3.3.16 and Pyrite 0.19.2+26.2, and the patched 1.0.47 run restored vanilla
 mask geometry for those 108 layers while leaving the other 26 renderers unchanged. Earlier runs
-(EMF 3.3.11, 3.3.12, 3.3.15, and 3.3.16 on pack 2.6.96) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
+(EMF 3.3.11, 3.3.12, 3.3.15, and 3.3.16 on packs 2.6.96 and 2.7.17) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
 
 The runner verifies selected JAR metadata and SHA-256 before creating each fresh fixture,
 preserves prior run evidence, discovers Biolith through the inventory, and uses
@@ -1131,7 +1131,7 @@ Patched mods and resources:
 2. **Grim Kingdoms Lost Structures Ruins (2.0.3)**:
    - **Defect**: Missing `supported_formats` in root `pack.mcmeta`.
    - **Fix**: Virtually replaces `pack.mcmeta` with valid `supported_formats: [48, 107]`. Zero-level enchantments in ten structure templates are repaired separately; see [Grim Kingdoms 2.0.3 zero-level enchantments](#grim-kingdoms-203-zero-level-enchantments).
-3. **Pyrite (0.19.1+26.2)**:
+3. **Pyrite (0.19.2+26.2)**:
    - **Defect**: All four built-in datapacks (`pyrite_azalea`, `pyrite_crafting_tables`, `pyrite_mushrooms`, and `pyrite_oddities`) declare `max_format: 81` in `pack.mcmeta`. In MC 26.2 (which requires format up to 107), Minecraft flags the datapacks as incompatible or fails to load them.
    - **Fix**: Replaces `pack.mcmeta` across all 4 built-in packs with `supported_formats: [48, 107]` and `max_format: 107`.
 4. **Easter's Delight (1.3.1)**:

@@ -114,34 +114,34 @@ public final class ResourcePatchRegistry {
 			"lampas2-overrides/resource-patches/mr_grim_kingdomsloststructuresruins/2.0.3/data/grim_kingdoms/structure/water/ship9.nbt"
 		));
 
-		// 3. Pyrite 0.19.1+26.2 - Builtin datapack pack.mcmeta files with max format 81 instead of 107
+		// 3. Pyrite 0.19.2+26.2 - Builtin datapack pack.mcmeta files with max format 81 instead of 107
 		register(new ResourcePatch(
 			"pyrite",
-			"0.19.1+26.2",
+			"0.19.2+26.2",
 			"resourcepacks/pyrite_azalea/pack.mcmeta",
 			"c8fb5ec87aece1041b99e9910d6f7e07b6dc96f3027b0ec8eae27b3463f90d0d",
-			"lampas2-overrides/resource-patches/pyrite/0.19.1+26.2/resourcepacks/pyrite_azalea/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.2+26.2/resourcepacks/pyrite_azalea/pack.mcmeta"
 		));
 		register(new ResourcePatch(
 			"pyrite",
-			"0.19.1+26.2",
+			"0.19.2+26.2",
 			"resourcepacks/pyrite_crafting_tables/pack.mcmeta",
 			"31ce98a55a3b820c736e344379ca8e11cd778b6fb614cfdd1ba20bd6eff1bba0",
-			"lampas2-overrides/resource-patches/pyrite/0.19.1+26.2/resourcepacks/pyrite_crafting_tables/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.2+26.2/resourcepacks/pyrite_crafting_tables/pack.mcmeta"
 		));
 		register(new ResourcePatch(
 			"pyrite",
-			"0.19.1+26.2",
+			"0.19.2+26.2",
 			"resourcepacks/pyrite_mushrooms/pack.mcmeta",
 			"a1dff9a4b637842f2df0c680dd15e765a2ba99f41aa722b1b8f88201314104d5",
-			"lampas2-overrides/resource-patches/pyrite/0.19.1+26.2/resourcepacks/pyrite_mushrooms/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.2+26.2/resourcepacks/pyrite_mushrooms/pack.mcmeta"
 		));
 		register(new ResourcePatch(
 			"pyrite",
-			"0.19.1+26.2",
+			"0.19.2+26.2",
 			"resourcepacks/pyrite_oddities/pack.mcmeta",
 			"8876a1008cf065aeb81b74e3fae0a7439f098b22cc6dbc11058395f4f1558188",
-			"lampas2-overrides/resource-patches/pyrite/0.19.1+26.2/resourcepacks/pyrite_oddities/pack.mcmeta"
+			"lampas2-overrides/resource-patches/pyrite/0.19.2+26.2/resourcepacks/pyrite_oddities/pack.mcmeta"
 		));
 
 		// 4. Easter's Delight 1.3.1 - Builtin recipe override pack.mcmeta missing supported_formats
