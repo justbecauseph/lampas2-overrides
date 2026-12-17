@@ -2,6 +2,16 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.48
+
+- **Puddles & Floods `1.1.6` block-update packet thread and null-level guard.** Puddles & Floods `1.1.6` (`puddleflood`, shipped as `puddleflood-1.1.6+26.2-fabric.jar`) injects `ClientPacketListenerMixin#suppressPuddleRemoval` at `@At("HEAD")` of `ClientPacketListener#handleBlockUpdate` — before `PacketUtils.ensureRunningOnSameThread` — and reads `Minecraft.getInstance().level.getBlockState(packet.getPos())` with no thread or null check. If an air-block `ClientboundBlockUpdatePacket` arrives on `Netty NIO IO #0` during login before the render thread finishes `handleLogin` and assigns `Minecraft.level`, `suppressPuddleRemoval` throws `NullPointerException` and drops the connection; after login, every air-block update reads `ClientLevel` off-thread. `PuddleFloodPacketListenerMixin` (gated by `PuddleFloodMixinPlugin` to declared `puddleflood` version `1.1.6`; other versions log a `WARN` and stay unpatched, absent mod is silent) uses MixinSquared `@TargetHandler` at `priority = 1500` to cancel only `suppressPuddleRemoval`'s `CallbackInfo` whenever `!PuddleFloodBlockUpdateGuard.shouldRun(hasMinecraft, onMainThread, hasLevel)`, letting `handleBlockUpdate` proceed to `PacketUtils.ensureRunningOnSameThread` and run `suppressPuddleRemoval` on the render thread once `level` is non-null. Client-side; no Puddles & Floods classes are compiled in or bundled.
+
+  Checks run on 17 Dec 2026:
+  - `.\gradlew.bat build --no-daemon`: 358 unit/contract tests across 61 suites passed (0 failed, 1 skipped without `-PserverModsDir`; includes `PuddleFloodBlockUpdateGuardTest` 1/1 and `PuddleFloodContractTest` 5/5 against pinned `3Lk0In7q`) and all 24 server GameTests passed; built `build/libs/lampas2-overrides-1.0.48.jar` (SHA-256 `259e17d7…557a`).
+  - Dev client (`runClient` with Fabric API `0.161.2+26.2`, Puddles & Floods `1.1.6`, `-Dmixin.debug.export=true`, loaded `"New World"`): logged `Enabled the Puddles & Floods 1.1.6 block-update packet guard`, applied `PuddleFloodPacketListenerMixin` into `ClientPacketListener` with zero errors, and `javap` on the exported `ClientPacketListener.class` confirmed `handler$zcl000$puddleflood$suppressPuddleRemoval` guards via `lampas2$skipOffThreadOrNullLevel` and returns early without cancelling `handleBlockUpdate`'s `CallbackInfo`.
+
+  Not checked: live multiplayer join race under concurrent air-block updates and live in-game puddle suppression on a multiplayer server.
+
 ## 1.0.47
 
 - **Pyrite `0.19.2+26.2` gates for the updated pack (`2.7.20`).**

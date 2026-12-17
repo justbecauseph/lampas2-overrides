@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.client.puddleflood.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.client.puddleflood.PuddleFloodMixinPlugin",
+	"client": [
+		"PuddleFloodPacketListenerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -130,6 +130,10 @@ dependencies {
 	// string, so nothing from Client Projectiles is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:7GJJosXo:${project.client_projectiles_version}") { transitive = false }
 
+	// PuddleFloodContractTest reads the pinned Puddles & Floods jar. The mixin targets suppressPuddleRemoval by string
+	// through MixinSquared, so nothing from Puddles & Floods is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:xeRVd78z:${project.puddleflood_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }

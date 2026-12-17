@@ -3,7 +3,7 @@
 	"id": "lampas2-overrides",
 	"version": "${version}",
 	"name": "Lampas2 Overrides",
-	"description": "Compatibility fixes for Figura, ReplayMod, Chatting, Lootr, Fast Item Frames, Better Lib, Underground Village, Additional Lanterns, Mob Filter, Incendium, Visual Workbench, Gravestones, Jade, Custom Name, optional boat water masks, optional beautiful item models, IllagerBlabber 1.1.0 registry cleanup, Spell Engine crowd-control immunity for Apotheosis elites and invaders, Critical Strike crits for thrown tridents, the vanilla hotbar slot resync after respawn, the vanilla cursor item resync held back during drag placement, the Wilder Delights 1.0.0-26.2 creative tab icon under Wilder Wild 4.3, the Lootr 1.24.41.124 container tick-delay gate, Voxy 0.2.19-beta LOD depth under Iris 1.11.4 shader packs, Voxy errors kept out of chat, Magic Vibe Decorations crystal ticks turned off, Signs Faster 1.0.3 blank-first-line sign text, five Continuity, Elytra Contrails and More Bed Variants built-in resource packs selected by default, Wall-Jump TXF elytra compatibility (suppressing jump-to-elytra takeoff during clings, grace windows, and double jumps, cancelling elytra flight on wall grab without clinging, and blocking clings/double jumps while gliding), no elytra gliding for players knocked out by Hardcore Revival, and Client Projectiles 1.1.2+26.2 client-side projectile entity ID assignment.",
+	"description": "Compatibility fixes for Figura, ReplayMod, Chatting, Lootr, Fast Item Frames, Better Lib, Underground Village, Additional Lanterns, Mob Filter, Incendium, Visual Workbench, Gravestones, Jade, Custom Name, optional boat water masks, optional beautiful item models, IllagerBlabber 1.1.0 registry cleanup, Spell Engine crowd-control immunity for Apotheosis elites and invaders, Critical Strike crits for thrown tridents, the vanilla hotbar slot resync after respawn, the vanilla cursor item resync held back during drag placement, the Wilder Delights 1.0.0-26.2 creative tab icon under Wilder Wild 4.3, the Lootr 1.24.41.124 container tick-delay gate, Voxy 0.2.19-beta LOD depth under Iris 1.11.4 shader packs, Voxy errors kept out of chat, Magic Vibe Decorations crystal ticks turned off, Signs Faster 1.0.3 blank-first-line sign text, five Continuity, Elytra Contrails and More Bed Variants built-in resource packs selected by default, Wall-Jump TXF elytra compatibility (suppressing jump-to-elytra takeoff during clings, grace windows, and double jumps, cancelling elytra flight on wall grab without clinging, and blocking clings/double jumps while gliding), no elytra gliding for players knocked out by Hardcore Revival, Client Projectiles 1.1.2+26.2 client-side projectile entity ID assignment, and Puddles & Floods 1.1.6 block-update packet thread/null guard.",
 	"authors": [
 		"justbecauseph"
 	],
@@ -118,6 +118,10 @@
 			"environment": "client"
 		},
 		{
+			"config": "lampas2-overrides.puddleflood.mixins.json",
+			"environment": "client"
+		},
+		{
 			"config": "lampas2-overrides.lootrfastframes.mixins.json"
 		},
 		{
@@ -210,6 +214,7 @@
 		"quad-lolmbdv": "*",
 		"walljump": "*",
 		"hardcorerevival": "*",
-		"clientprojectiles": "1.1.2+26.2"
+		"clientprojectiles": "1.1.2+26.2",
+		"puddleflood": "1.1.6"
 	}
 }

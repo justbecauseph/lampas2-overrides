@@ -224,6 +224,35 @@ Verify in a live client: startup logs `Enabled the Client Projectiles 1.1.2+26.2
 firing bows/crossbows or throwing pearls/potions/bottles/wind charges does not crash. Live in-game verification
 remains unchecked.
 
+## Puddles & Floods 1.1.6 block-update packet guard (`puddleflood`)
+
+Gate: Puddles & Floods `1.1.6` (`puddleflood`) exactly (note: the jar filename is `puddleflood-1.1.6+26.2-fabric.jar`,
+while `fabric.mod.json` declares `"1.1.6"`); other versions WARN and stay unpatched; absent mod is silent.
+
+- **Upstream injects at `@At("HEAD")` of `ClientPacketListener#handleBlockUpdate(ClientboundBlockUpdatePacket)` —
+  before `PacketUtils.ensureRunningOnSameThread(...)` — and reads `Minecraft.getInstance().level.getBlockState(...)`
+  with no thread or null check.** On `Netty NIO IO #0` during login, if an air-block `ClientboundBlockUpdatePacket`
+  arrives before the render thread finishes `handleLogin` and assigns `Minecraft.level`, `suppressPuddleRemoval`
+  throws `NullPointerException` and drops the connection. After login, every air-block update reads `ClientLevel`
+  off-thread.
+- **`PuddleFloodPacketListenerMixin`** (`priority = 1500`, `remap = false`) uses MixinSquared `@TargetHandler`
+  (`mixin = "pigcart.puddleflood.mixin.client.ClientPacketListenerMixin"`, `name = "suppressPuddleRemoval"`,
+  `prefix = "handler"`) to inject at `@At("HEAD")` with `cancellable = true` and cancels only the merged handler's
+  `CallbackInfo` whenever `!PuddleFloodBlockUpdateGuard.shouldRun(minecraft != null, minecraft.isSameThread(), minecraft.level != null)`.
+  Vanilla `handleBlockUpdate` then proceeds to `PacketUtils.ensureRunningOnSameThread(...)`, queues the packet to the
+  render thread, and `suppressPuddleRemoval` runs normally once on the render thread with a non-null `level`.
+
+Tests: `PuddleFloodBlockUpdateGuardTest` (all 8 boolean combinations) and `PuddleFloodContractTest` (ASM against the
+pinned `3Lk0In7q` jar verifying `fabric.mod.json`, `puddleflood.mixins.json`, upstream `HEAD` injection reading
+`Minecraft.level` without a null check, and `PuddleFloodPacketListenerMixin`'s priority and `@TargetHandler`
+contract).
+Dev-client verification (`runClient` with Fabric API `0.161.2+26.2`, Puddles & Floods `1.1.6`, and
+`-Dmixin.debug.export=true` loading `"New World"`): startup logged `Enabled the Puddles & Floods 1.1.6 block-update
+packet guard`, `PuddleFloodPacketListenerMixin` applied into `ClientPacketListener` with zero errors, and `javap` on
+the exported `ClientPacketListener.class` confirmed `handler$zcl000$puddleflood$suppressPuddleRemoval` invokes
+`lampas2$skipOffThreadOrNullLevel` and returns early without cancelling `handleBlockUpdate`'s `CallbackInfo`. Live
+multiplayer login race and in-game puddle suppression on a server remain unverified.
+
 ## Boat water mask (`boatmask`)
 
 Repairs the FA/EMF water mask for 108 boat layers from Pyrite, Promenade, Wilder Wild, BetterEnd and
