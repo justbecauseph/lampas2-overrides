@@ -1,0 +1,64 @@
+{
+  "values": {
+    "apothic_spawners:capturing": {
+      "max_level": 3,
+      "level_cap": 3
+    },
+    "farmersdelight:backstabbing": {
+      "max_level": 4,
+      "level_cap": 4
+    },
+    "combat_roll:acrobat": {
+      "max_level": 5,
+      "level_cap": 5
+    },
+    "combat_roll:longfooted": {
+      "max_level": 4,
+      "level_cap": 4
+    },
+    "combat_roll:multi_roll": {
+      "max_level": 3,
+      "level_cap": 3
+    },
+    "spell_power:magic_protection": {
+      "max_level": 6,
+      "level_cap": 6
+    },
+    "spell_power:sunfire": {
+      "max_level": 5,
+      "level_cap": 5
+    },
+    "spell_power:soulfrost": {
+      "max_level": 5,
+      "level_cap": 5
+    },
+    "spell_power:energize": {
+      "max_level": 5,
+      "level_cap": 5
+    },
+    "spell_power:spell_power": {
+      "max_level": 6,
+      "level_cap": 6
+    },
+    "spell_power:haste": {
+      "max_level": 6,
+      "level_cap": 6
+    },
+    "spell_power:critical_chance": {
+      "max_level": 6,
+      "level_cap": 6
+    },
+    "spell_power:critical_damage": {
+      "max_level": 6,
+      "level_cap": 6
+    },
+    "nova_structures:outreach": {
+      "max_level": 4,
+      "level_cap": 4
+    },
+    "nova_structures:traveler": {
+      "max_level": 3,
+      "level_cap": 3
+    }
+  }
+}

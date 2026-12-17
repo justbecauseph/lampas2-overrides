@@ -70,8 +70,9 @@ public class ResourcePatchResolverTest {
 	@Test
 	void registryContainsAllTargetPatches() {
 		// 19 pack metadata, worldgen and Sharpness patches, 3 Spanish Delight wild crop patches, 7 aeternium recipe patches,
-		// 77 RPG Series spell patches and 16 waystone template pool patches, plus 1 ungated Ender Zoology Repellent transform.
-		assertEquals(122, ResourcePatchRegistry.getAllPatches().size());
+		// 77 RPG Series spell patches, 16 waystone template pool patches and 1 Dungeons and Taverns treasure tag patch,
+		// plus 1 ungated Ender Zoology Repellent transform.
+		assertEquals(123, ResourcePatchRegistry.getAllPatches().size());
 		assertEquals(1, ResourcePatchRegistry.getAllTransforms().size());
 
 		assertNotNull(ResourcePatchRegistry.findPatch("formationsoverworld", "1.0.5+c", "pack.mcmeta"));

@@ -622,7 +622,8 @@
             "data/nova_structures/function/swift_soar_3.mcfunction": "486bfd5df1bc2b5dacaf233e9352c25387fd1572cbf49b8496230f2442593c2a"
           },
           "resource_patches": {
-            "data/nova_structures/worldgen/template_pool/shrine/waystone/waystone.json": "b103d4054cde7d17c49cc65bdf2b328997368f9323f7d4dac2a366e2f2186df1"
+            "data/nova_structures/worldgen/template_pool/shrine/waystone/waystone.json": "b103d4054cde7d17c49cc65bdf2b328997368f9323f7d4dac2a366e2f2186df1",
+            "data/minecraft/tags/enchantment/treasure.json": "330dbf8fb0f3a84091d68ecaeaf4a2fa5fa06f66f42b31d4e621f4dfcab271a2"
           },
           "verification_limit": "Unit tests verify the exact version gate, the upstream fingerprints and that the packaged swift_soar functions differ from upstream only by the lampas.dnt_fov_boost tag line. Swift Soar FOV behaviour on a happy ghast and the one-time migration are verified only by a dedicated-server runtime probe. Unit tests cover the exact version and SHA-256 gate, the WARN paths and that the waystone pool replacement changes only the pool elements. Not run on a server: registry decode of the replaced pool and structure generation without waystones are unverified."
         }

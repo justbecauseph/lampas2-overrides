@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -12,8 +13,17 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import lampas2overrides.datapack.DatapackReplacement;
+import lampas2overrides.resourcefix.ResourcePatch;
+import lampas2overrides.resourcefix.ResourcePatchRegistry;
+import lampas2overrides.resourcefix.ResourcePatchResolver;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.IoSupplier;
 
 public class DungeonsTavernsCompatibilityTest {
 
@@ -75,6 +85,96 @@ public class DungeonsTavernsCompatibilityTest {
 			assertTrue(commands.contains("execute on controller if predicate nova_structures:forward_key run execute on vehicle as @s[tag=sprinting] run attribute @s flying_speed modifier add nova_structures:sprint_flight_speed "
 					+ tier[1] + " add_multiplied_base"));
 			assertTrue(commands.contains("execute as @s[tag=!sprinting] run execute on passengers run attribute @s movement_speed modifier remove nova_structures:boost_player_fov"));
+		}
+	}
+
+	@Test
+	void curatedNovaStructuresEnchantmentTagsRemoveInternalAndBrokenEntries() throws IOException {
+		List<String> removed = List.of(
+			"nova_structures:boss_behaviour",
+			"nova_structures:boss_nether",
+			"nova_structures:shulker_boss",
+			"nova_structures:shulker_miniboss",
+			"nova_structures:librarian_level_checker",
+			"nova_structures:tavern_level_checker",
+			"nova_structures:jockey/spawn_chicken_jockey",
+			"nova_structures:jockey/spawn_stray_horseman",
+			"nova_structures:antidote",
+			"nova_structures:ghasted",
+			"nova_structures:gravity"
+		);
+
+		for (String tagPath : List.of(
+				"data/minecraft/tags/enchantment/treasure.json",
+				"data/minecraft/tags/enchantment/tradeable.json")) {
+			JsonObject tag = JsonParser.parseString(readPackResource(tagPath)).getAsJsonObject();
+			assertFalse(tag.get("replace").getAsBoolean(), tagPath);
+			assertEquals(0, tag.getAsJsonArray("values").size(), tagPath);
+			assertFalse(tag.has("remove"), "Fabric Tag API ignores NeoForge 'remove'; must use 'fabric:remove': " + tagPath);
+			JsonArray fabricRemove = tag.getAsJsonArray("fabric:remove");
+			assertEquals(removed.size(), fabricRemove.size(), tagPath);
+			List<String> actual = fabricRemove.asList().stream().map(JsonElement::getAsString).toList();
+			assertEquals(removed, actual, tagPath);
+		}
+
+		// Also verify the version- and SHA-256-gated resource patch on mr_dungeons_andtaverns 5.3.2 treasure.json.
+		String treasurePath = "data/minecraft/tags/enchantment/treasure.json";
+		ResourcePatch patch = ResourcePatchRegistry.findPatch("mr_dungeons_andtaverns", "5.3.2", treasurePath);
+		assertTrue(patch != null, "Missing mr_dungeons_andtaverns treasure.json resource patch");
+		byte[] upstream;
+		try (InputStream in = DungeonsTavernsCompatibilityTest.class.getClassLoader()
+				.getResourceAsStream("upstream/mr_dungeons_andtaverns/5.3.2/" + treasurePath)) {
+			assertTrue(in != null, "Missing upstream treasure.json fixture");
+			upstream = in.readAllBytes();
+		}
+		assertEquals(patch.expectedSha256(), ResourcePatchResolver.sha256Hex(upstream));
+		byte[] replacement;
+		try (InputStream in = DungeonsTavernsCompatibilityTest.class.getClassLoader()
+				.getResourceAsStream(patch.replacementPath())) {
+			assertTrue(in != null, "Missing replacement treasure.json");
+			replacement = in.readAllBytes();
+		}
+		List<String> curatedValues = JsonParser.parseString(new String(replacement, StandardCharsets.UTF_8))
+			.getAsJsonObject().getAsJsonArray("values").asList().stream().map(JsonElement::getAsString).toList();
+		for (String id : removed) {
+			assertFalse(curatedValues.contains(id), "Curated treasure.json must not contain " + id);
+		}
+		assertEquals(14, curatedValues.size(), "Expected the 14 legitimate Dungeons and Taverns treasure enchantments");
+	}
+
+	@Test
+	void thirdPartyEnchantmentInfoDataMapMergesAllFifteenModdedCaps() throws IOException {
+		String path = "data/apothic_enchanting/data_maps/enchantment/enchantment_info.json";
+		JsonObject root;
+		try (InputStream in = DungeonsTavernsCompatibilityTest.class.getClassLoader().getResourceAsStream(path)) {
+			assertTrue(in != null, "Missing third-party enchantment_info.json data map");
+			root = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+		}
+		assertFalse(root.has("replace"), "Merging data map must omit 'replace' so Apothic-Enchanting entries stay intact");
+		JsonObject values = root.getAsJsonObject("values");
+		assertEquals(15, values.size());
+		java.util.Map<String, Integer> expected = java.util.Map.ofEntries(
+			java.util.Map.entry("apothic_spawners:capturing", 3),
+			java.util.Map.entry("farmersdelight:backstabbing", 4),
+			java.util.Map.entry("combat_roll:acrobat", 5),
+			java.util.Map.entry("combat_roll:longfooted", 4),
+			java.util.Map.entry("combat_roll:multi_roll", 3),
+			java.util.Map.entry("spell_power:magic_protection", 6),
+			java.util.Map.entry("spell_power:sunfire", 5),
+			java.util.Map.entry("spell_power:soulfrost", 5),
+			java.util.Map.entry("spell_power:energize", 5),
+			java.util.Map.entry("spell_power:spell_power", 6),
+			java.util.Map.entry("spell_power:haste", 6),
+			java.util.Map.entry("spell_power:critical_chance", 6),
+			java.util.Map.entry("spell_power:critical_damage", 6),
+			java.util.Map.entry("nova_structures:outreach", 4),
+			java.util.Map.entry("nova_structures:traveler", 3)
+		);
+		for (var entry : expected.entrySet()) {
+			JsonObject info = values.getAsJsonObject(entry.getKey());
+			assertTrue(info != null, "Missing enchantment_info entry for " + entry.getKey());
+			assertEquals(entry.getValue().intValue(), info.get("max_level").getAsInt(), entry.getKey() + " max_level");
+			assertEquals(entry.getValue().intValue(), info.get("level_cap").getAsInt(), entry.getKey() + " level_cap");
 		}
 	}
 

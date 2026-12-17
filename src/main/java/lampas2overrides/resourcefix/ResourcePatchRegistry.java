@@ -243,6 +243,16 @@ public final class ResourcePatchRegistry {
 		waystonePool("mr_dungeons_andtaverns", "5.3.2", dungeonsDir + "waystone.json",
 			"b103d4054cde7d17c49cc65bdf2b328997368f9323f7d4dac2a366e2f2186df1");
 
+		// 9b. Dungeons and Taverns 5.3.2 - remove internal marker/jockey-bug enchantments plus antidote, ghasted and
+		// gravity from #minecraft:treasure so Treasure Shelves cannot roll broken or internal enchantments.
+		register(new ResourcePatch(
+			"mr_dungeons_andtaverns",
+			"5.3.2",
+			"data/minecraft/tags/enchantment/treasure.json",
+			"330dbf8fb0f3a84091d68ecaeaf4a2fa5fa06f66f42b31d4e621f4dfcab271a2",
+			"lampas2-overrides/resource-patches/mr_dungeons_andtaverns/5.3.2/data/minecraft/tags/enchantment/treasure.json"
+		));
+
 		String trekDir = "data/trek/worldgen/template_pool/village/waystone/";
 		waystonePool("mr_trek", "1-B0.6.2", trekDir + "cherry.json",
 			"850017bd0e275709407cda7e963c645c959a295de194512ce6b1b70647f61f4a");

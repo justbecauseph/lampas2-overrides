@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [],
+  "fabric:remove": [
+    "nova_structures:boss_behaviour",
+    "nova_structures:boss_nether",
+    "nova_structures:shulker_boss",
+    "nova_structures:shulker_miniboss",
+    "nova_structures:librarian_level_checker",
+    "nova_structures:tavern_level_checker",
+    "nova_structures:jockey/spawn_chicken_jockey",
+    "nova_structures:jockey/spawn_stray_horseman",
+    "nova_structures:antidote",
+    "nova_structures:ghasted",
+    "nova_structures:gravity"
+  ]
+}

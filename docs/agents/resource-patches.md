@@ -95,3 +95,18 @@ bytes with a `WARN` if the JSON fails to parse or is not an object). With `max_l
 `ApothicEnchanting.computeDefaultMaxLevel()` returns 1 and `getMaxLootLevel()` / `getMaxAnvilCombineLevel()`
 fall back to 1 (matching `apothic_enchanting:rebounding`). Enchantments are a synced registry, so clients
 also need this mod (`side = "both"`).
+
+## Dungeons and Taverns 5.3.2 enchantment tags and third-party enchantment caps
+
+- **Curated `#minecraft:treasure` and `#minecraft:tradeable` tags:** `mr_dungeons_andtaverns` `5.3.2` adds
+  internal marker/jockey-bug enchantments (`boss_behaviour`, `boss_nether`, `shulker_boss`, `shulker_miniboss`,
+  `librarian_level_checker`, `tavern_level_checker`, `jockey/spawn_chicken_jockey`, `jockey/spawn_stray_horseman`)
+  plus `antidote`, `ghasted`, and `gravity` to `#minecraft:treasure`. A version- and SHA-256-gated resource patch
+  replaces `mr_dungeons_andtaverns`'s `data/minecraft/tags/enchantment/treasure.json` in place, and the built-in
+  `dungeons_and_taverns_5_3_2_optimizations` datapack also ships `"fabric:remove"` entries for both
+  `#minecraft:treasure` and `#minecraft:tradeable` (since Fabric Tag API v1 requires `"fabric:remove"` and applies
+  removals in pack load order after mod packs).
+- **Third-party `enchantment_info.json` data map:** `src/main/resources/data/apothic_enchanting/data_maps/enchantment/enchantment_info.json`
+  merges (no `"replace": true`) `max_level` and `level_cap` caps for 15 third-party modded enchantments
+  (`apothic_spawners`, `farmersdelight`, `combat_roll`, `spell_power`, `nova_structures`) alongside `Apothic-Enchanting`'s
+  own `minecraft:*` and `apothic_enchanting:*` entries via Placebo's `FabricDataMaps`.
