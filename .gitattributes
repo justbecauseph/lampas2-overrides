@@ -36,3 +36,6 @@
 /src/main/resources/lampas2-overrides/resource-patches/spanishdelight/26.2-1.0.11/data/spanishdelight/worldgen/configured_feature/wild_garlic.json -text
 /src/main/resources/lampas2-overrides/resource-patches/spanishdelight/26.2-1.0.11/data/spanishdelight/worldgen/configured_feature/wild_green_pepper.json -text
 /src/main/resources/lampas2-overrides/resource-patches/spanishdelight/26.2-1.0.11/data/spanishdelight/worldgen/configured_feature/wild_red_pepper.json -text
+# Dungeons and Taverns 5.3.2 treasure enchantment tag: upstream jar entry uses CRLF.
+/src/test/resources/upstream/mr_dungeons_andtaverns/5.3.2/data/minecraft/tags/enchantment/treasure.json -text
+/src/main/resources/lampas2-overrides/resource-patches/mr_dungeons_andtaverns/5.3.2/data/minecraft/tags/enchantment/treasure.json -text
