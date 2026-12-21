@@ -16,7 +16,7 @@ registers a listed pack.
 | [BetterEnd weapon knockback](#betterend-weapon-knockback) | BetterEnd 26.201.6 | Stops BetterEnd adding the held weapon's Attack Knockback to every hit's base knockback, so Apothic Attributes' melee knockback cap holds |
 | [Lootr fast item frames](#lootr--fast-item-frames) | Lootr + Fast Item Frames | Converts Lootr item-frame entities into blocks while preserving per-player loot |
 | [Underground Village fixes](#underground-village-fixes) | Underground Village 2.1.1 | Repairs obsolete/absent-mod loot tables and worldgen structure/pool data defects |
-| [Additional Lanterns chunk loading](#additional-lanterns-chunk-loading) | Additional Lanterns 1.1.2 | Prevents redstone neighbor checks from synchronously loading unloaded chunks |
+| [Additional Lanterns chunk loading](#additional-lanterns-chunk-loading) | Additional Lanterns 1.2.0 | Prevents redstone neighbor checks from synchronously loading unloaded chunks |
 | [Mob Filter worldgen safety and dimension context](#mob-filter-worldgen-safety-and-dimension-context) | Mob Filter | Prevents C2ME worldgen deadlock on rejected mobs and provides dimension context for worldgen rules |
 | [Visual Workbench tag rebinding](#visual-workbench-tag-rebinding) | Visual Workbench + Puzzles Lib | Prevents replay loading and tag reload crashes from stale Visual Workbench tags |
 | [Incendium tick optimization](#incendium-tick-optimization) | Incendium Legacy 5.5.1 | Removes a redundant 20 Hz entity-ID scan, throttles living-mob initialization, gates the per-player held-item checks, the frozen-mob walk, and the unguarded armor-stand/pillory `loot replace` commands, and stops helper markers accumulating in chunk [0, 0] |
@@ -1024,11 +1024,11 @@ the exact provider layer, provider version (except for BetterEnd and BetterNethe
 `minecraft:optifine/cem/boat_patch.jem` root. It replaces the water patch with the vanilla
 `BoatModel.createWaterPatch()` geometry only when the hull root is ordinary vanilla geometry.
 Custom EMF hulls or animations, disabled or different resource packs, absent or mismatched versions
-of the pinned providers, and unlisted boat layers remain untouched. Under an EMF other than 3.3.16, the last
+of the pinned providers, and unlisted boat layers remain untouched. Under an EMF other than 3.3.17, the last
 release probed, the plugin logs a WARN and still applies; if a later EMF release renames the reflected root
 members, every renderer keeps its mask and the fix logs one WARN. The explicit provider list and verification limits are recorded in
-[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.16, Pyrite 0.19.2+26.2, pack 2.7.20) are recorded in
-[the 2026-12-17 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-17.json).
+[docs/boat-water-mask.md](docs/boat-water-mask.md). The latest probe runs (EMF 3.3.17, ETF 7.2.11, Pyrite 0.19.2+26.2, pack 2.7.26) are recorded in
+[the 2026-12-21 pipeline audit](docs/evidence/current-pipeline-audit-2026-12-21.json).
 
 The isolated probe verifies artifact identities from the audited pipeline inventory:
 
@@ -1042,10 +1042,10 @@ The isolated probe verifies artifact identities from the audited pipeline invent
 
 `-MinecraftRoot` defaults to `%APPDATA%\.minecraft-lampas`, which no longer exists on the workstation;
 the runs use a launcher-style root hardlinked from PrismLauncher's 26.2 libraries (see `AGENTS.md`).
-On 2026-12-17 both modes passed against the pack 2.7.20 inventory: the baseline reproduced the
-displaced mask on all 108 supported hulls with EMF 3.3.16 and Pyrite 0.19.2+26.2, and the patched 1.0.47 run restored vanilla
+On 2026-12-21 both modes passed against the pack 2.7.26 inventory: the baseline reproduced the
+displaced mask on all 108 supported hulls with EMF 3.3.17, ETF 7.2.11, and Pyrite 0.19.2+26.2, and the patched 1.0.50 run restored vanilla
 mask geometry for those 108 layers while leaving the other 26 renderers unchanged. Earlier runs
-(EMF 3.3.11, 3.3.12, 3.3.15, and 3.3.16 on packs 2.6.96 and 2.7.17) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
+(EMF 3.3.11, 3.3.12, 3.3.15, and 3.3.16 on packs 2.6.96, 2.7.17, and 2.7.20) are in [docs/boat-water-mask.md](docs/boat-water-mask.md).
 
 The runner verifies selected JAR metadata and SHA-256 before creating each fresh fixture,
 preserves prior run evidence, discovers Biolith through the inventory, and uses
@@ -1055,7 +1055,7 @@ resource provenance, and renderer geometry only; live rendering in the installed
 
 ## Additional Lanterns chunk loading
 
-Additional Lanterns 1.1.2 hooks `ServerLevel` neighbor updates (`updateNeighborsAt` and
+Additional Lanterns 1.2.0 hooks `ServerLevel` neighbor updates (`updateNeighborsAt` and
 `updateNeighborsAtExceptFromFacing`) and inspects each adjacent block to convert powered vanilla
 lanterns into Additional Lanterns equivalents.
 
@@ -1064,7 +1064,7 @@ then synchronously requests that chunk from `ServerChunkCache`, stalling the ser
 
 Lampas2 Overrides cancels Additional Lanterns' `VanillaLanternEvents.handleLanternRedstone` call
 when the target position's chunk is not currently loaded in `ServerChunkCache`. Loaded chunks retain
-the original behavior. The mixin is version-gated to Additional Lanterns 1.1.2.
+the original behavior. The mixin is version-gated to Additional Lanterns 1.2.0.
 
 ## Underground Village fixes
 
@@ -1170,8 +1170,8 @@ The resource hooks on Fabric's `ModNioPackResources` see every resource of every
 registered patch, for any version, returns from all four hooks before any path or registry work, so only the 17 patched
 mods pay for the version and path lookup. Adding a patch for a new mod ID needs nothing else: registering it adds the ID.
 
-Moog's Voyager Structures 5.2.1 declares `supported_formats: [48, 129]` upstream and Moog's Nether Structures 3.2.1
-declares `[48, 121]`; both cover 26.2's data format 107.1, so neither needs a virtual patch. Better Lib 2.1.2 (and 2.1.3) fixed its POI tag
+Moog's Voyager Structures 5.2.1 and Moog's Nether Structures 3.2.2 both declare
+`supported_formats: [48, 129]` upstream; both cover 26.2's data format 107.1, so neither needs a virtual patch. Better Lib 2.1.2 (and 2.1.3) fixed its POI tag
 upstream and needs no virtual patch.
 
 ## Lootr ↔ Fast Item Frames

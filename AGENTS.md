@@ -85,7 +85,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `customname` | common | Multi-word Custom Name arguments | exact 0.4.4-26.2 | custom-name-jade |
 | `customnamepermissions` | common | Operator gate on `/name other`, `/name nickname`, `/itemname` | any (audited 0.4.4-26.2) | custom-name-jade |
 | `betterlib` | common | Better Lib demo villager registration | Better Lib present | common-fixes |
-| `additionallanterns` | common | Redstone check loading unloaded chunks | exact 1.1.2 | common-fixes |
+| `additionallanterns` | common | Redstone check loading unloaded chunks | exact 1.2.0 | common-fixes |
 | `mobfilter` | common | Worldgen discard deadlock + dimension context | any (pinned 0.28.1+26.2) | common-fixes |
 | `magicvibe` | common | Scheduled block ticks off for the namespace | any (audited 3.0.1) | common-fixes |
 | `illagerblabber` | common | Voice-registry leak | exact 1.1.0 + SHA | common-fixes |

@@ -2,6 +2,20 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.50
+
+- **Additional Lanterns `1.2.0` gate and EMF `3.3.17` / MNS `3.2.2` pack updates (`2.7.26`).**
+  - Pack `2.7.26` updates Additional Lanterns from `1.1.2` to `1.2.0` (`additionallanterns-1.2.0-fabric-mc26.2.jar`, Modrinth `jXNvTKds` version `G7KQFDBz`, SHA-256 `16a52800…183f`). `javap` confirms `ServerLevelMixin` still hooks `updateNeighborsAt` and `updateNeighborsAtExceptFromFacing` and calls `VanillaLanternEvents.handleLanternRedstone(Level, BlockPos)`, which still calls `Level#getBlockState(BlockPos)` unconditionally without checking `ServerChunkCache#hasChunk`. Updated `AdditionalLanternsMixinPlugin` (`AFFECTED_VERSION = "1.2.0"`), `compatibility-targets.json`, and docs.
+  - Pack `2.7.26` updates Entity Model Features from `3.3.16` to `3.3.17` (`entity_model_features-3.3.17-26.2-fabric.jar`, Modrinth `FYTQC7OW`, SHA-256 `6c6d71b8…aeda`, alongside ETF `7.2.11` and Asphodel API `1.4.5+26.2`). `javap` confirms `EMFModelPartRoot` (`getRoot`, `containsCustomModel`, `containsCustomAnims`, `directoryContext`) and `EMFDirectoryHandler#getFinalFileLocation` are unchanged. Updated `BoatWaterMaskProfiles.LAST_PROBED_EMF_VERSION` to `3.3.17` and verified with strict baseline and patched boat water-mask probes.
+  - Pack `2.7.26` updates Moog's Nether Structures from `3.2.1` to `3.2.2` (`MoogsNetherStructures-universal-1.21-3.2.2.jar`, Modrinth `5J0Tdae7`, SHA-256 `95be1a08…fad0`); its `pack.mcmeta` declares `supported_formats: [48, 129]`, covering 26.2 without a virtual patch.
+  - Other pack bumps since `2.7.20` (`asphodel-api`, `bsl-shaders`, `cubes-without-borders`, `dbtools`, `elytratrims`, `entitytexturefeatures`, `fusion`, `mezzconfig`, `mru`, `obe`, `polycompose`, `sounds`, `supermartijn642corelib`, and the Apothic suite in `2.7.22`) are not targeted by `lampas2-overrides`.
+
+  Checks run on 21 Dec 2026:
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 360 unit/contract tests across 61 suites (0 failed, 2 skipped without `-PserverModsDir`) and all 24 server GameTests passed; built `build/libs/lampas2-overrides-1.0.50.jar` (SHA-256 `f158d3a2…7507`).
+  - Strict boat water-mask probe against `build/pipeline-validation-2026-12-21/inventory.json` (SHA-256 `d25defd4…c8c3`, EMF `3.3.17`, ETF `7.2.11`, Asphodel API `1.4.5+26.2`, Pyrite `0.19.2+26.2`, Fabric API `0.161.2+26.2`, FA Extensions `v1.10.3`): baseline (`20261221T043405Z-baseline-ed6de281`, exit `0`, result SHA-256 `5f71ec4f…9e6e`) reproduced the displaced `boat_patch.jem` root on all 108 supported plain hulls; patched (`20261221T043434Z-patched-90fe321c`, exit `0`, result SHA-256 `6c602301…af56`, `1.0.50` JAR SHA-256 `f158d3a2…7507`) logged `Enabled the boat water-mask fix for EMF 3.3.17 (EMF is not version-gated)` with no unprobed-EMF `WARN`, applied `BoatRendererMixin`, and restored vanilla mask geometry on all 108 renderers in `ON-1` and `ON-2` while leaving hull geometry and all 26 control/excluded renderers identical to baseline. Evidence: `docs/evidence/current-pipeline-audit-2026-12-21.json`.
+
+  Not checked: dedicated-server runtime with Additional Lanterns `1.2.0`, full-pack client, and live in-game boat/shader/visual rendering.
+
 ## 1.0.49
 
 - **Curated `nova_structures` enchantment tags (`#minecraft:treasure` and `#minecraft:tradeable`).** Dungeons and Taverns `5.3.2` (`mr_dungeons_andtaverns`) adds six internal marker enchantments (`boss_behaviour`, `boss_nether`, `shulker_boss`, `shulker_miniboss`, `librarian_level_checker`, `tavern_level_checker`), two internal jockey-spawner bug enchantments (`jockey/spawn_chicken_jockey`, `jockey/spawn_stray_horseman`), and three problematic enchantments (`antidote`, `ghasted`, `gravity`) to `#minecraft:treasure`. Added both a version- and SHA-256-gated `ResourcePatchRegistry` replacement for `mr_dungeons_andtaverns` `5.3.2`'s `data/minecraft/tags/enchantment/treasure.json` (retaining the 14 legitimate treasure enchantments) and Fabric `"fabric:remove"` entries for all 11 IDs in `resourcepacks/dungeons_and_taverns_5_3_2_optimizations/data/minecraft/tags/enchantment/{treasure,tradeable}.json`.

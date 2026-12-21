@@ -42,7 +42,7 @@ construct the shared water patch; it needs a separate repair target.
 
 Activation requires EMF (any version) and at least one supported provider. EMF is not gated by
 version or artifact hash since 1.0.40: the defect comes from the Fresh Animations model EMF selects,
-and every EMF release probed (3.3.11, 3.3.12, 3.3.15, 3.3.16) reproduces it. Under an EMF other than 3.3.16, the
+and every EMF release probed (3.3.11, 3.3.12, 3.3.15, 3.3.16, 3.3.17) reproduces it. Under an EMF other than 3.3.17, the
 last release probed, the plugin logs a WARN and still applies. If a later EMF release renames the
 reflected root members (or they fail to link), every renderer keeps its mask and the fix logs one WARN. Pyrite
 requires artifact SHA-256
@@ -369,3 +369,29 @@ BetterEnd 18, BetterNether 22) in `ON-1` and `ON-2` while keeping hull geometry 
 renderers identical to baseline (`OFF` and `OFF-2` matched baseline). Gameplay, visual rendering, and shader
 behavior remain unverified. Recorded in
 [`docs/evidence/current-pipeline-audit-2026-12-17.json`](evidence/current-pipeline-audit-2026-12-17.json).
+
+## Update — 2026-12-21 EMF 3.3.17
+
+Pack `2.7.26` moved EMF from `3.3.16` to `3.3.17` (SHA-256
+`6c6d71b8e36b46f4c3787465cc4d11cc3cc3d4ba8caa3a862ee2c6ab24f7aeda`), ETF from `7.2.10` to `7.2.11`
+(SHA-256 `9c9f2514ffbe0eaae0a221c77775de8e79717b742e85571ddbd20e9a55759440`), and
+Asphodel API from `1.4.4+26.2` to `1.4.5+26.2` (in `2.7.24`). `javap` confirmed EMF `3.3.17` retains
+`EMFModelPartRoot#getRoot`, `containsCustomModel`, `containsCustomAnims`, `directoryContext`, and
+`EMFDirectoryHandler#getFinalFileLocation`. In `1.0.50`, `BoatWaterMaskProfiles.LAST_PROBED_EMF_VERSION`
+updates from `3.3.16` to `3.3.17`.
+
+Both strict probe modes ran against `build/pipeline-validation-2026-12-21/inventory.json` (SHA-256
+`d25defd430035d28e3067e002f70957b6d1973af512d4a2c472a386a9637c8c3`, including EMF `3.3.17`, ETF `7.2.11`,
+Asphodel API `1.4.5+26.2`, Pyrite `0.19.2+26.2`, Fabric API `0.161.2+26.2`, and FA Extensions `v1.10.3`)
+on `build/boat-mask-probe/mcroot`. The unpatched baseline (`20261221T043405Z-baseline-ed6de281`, result
+SHA-256 `5f71ec4f2f4e798626eb369b647d38f7b9a41b95029ae92ffc982bc42d539e6e`) passed all four stages with
+exit `0`, reproducing the displaced `boat_patch.jem` EMF water root on all 108 plain hulls. The patched
+run (`20261221T043434Z-patched-90fe321c`, result SHA-256
+`6c602301025768d65ab1c67e5c1db3491715eb72aa319cf71d4b373d5d11af56`) used the `1.0.50` JAR (SHA-256
+`f158d3a29344be3d7b3b8dec3fcfa9a9cc134d4addc249b87ff0e4d897307507`), logged `Enabled the boat water-mask
+fix for EMF 3.3.17 (EMF is not version-gated)` with no unprobed-EMF `WARN`, applied `BoatRendererMixin`,
+and restored vanilla mask geometry on all 108 supported renderers (Pyrite 52, Promenade 6, Wilder Wild 10,
+BetterEnd 18, BetterNether 22) in `ON-1` and `ON-2` while keeping hull geometry and all 26 control/excluded
+renderers identical to baseline (`OFF` and `OFF-2` matched baseline). Gameplay, visual rendering, and shader
+behavior remain unverified. Recorded in
+[`docs/evidence/current-pipeline-audit-2026-12-21.json`](evidence/current-pipeline-audit-2026-12-21.json).

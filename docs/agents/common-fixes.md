@@ -12,7 +12,7 @@ and runs `registerJsonVillagers()`, registering `better_lib:andesite_worker` int
 Underground Village) and clients lacking it, Fabric Registry Sync aborts with `RemapException`. The mixin
 cancels `CommonClass.registerJsonVillagers()`.
 
-## Additional Lanterns 1.1.2 (`additionallanterns`)
+## Additional Lanterns 1.2.0 (`additionallanterns`)
 
 `VanillaLanternEvents.handleLanternRedstone` calls `Level#getBlockState` on every neighbor update; at
 chunk boundaries that makes `ServerChunkCache` synchronously load or generate the adjacent unloaded chunk

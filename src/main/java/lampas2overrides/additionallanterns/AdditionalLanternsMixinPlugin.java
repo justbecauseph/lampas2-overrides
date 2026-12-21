@@ -12,7 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 /** Applies the unloaded-chunk redstone guard only to the affected Additional Lanterns release. */
 public final class AdditionalLanternsMixinPlugin implements IMixinConfigPlugin {
 
-	private static final String AFFECTED_VERSION = "1.1.2";
+	private static final String AFFECTED_VERSION = "1.2.0";
 
 	private boolean apply;
 

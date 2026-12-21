@@ -425,8 +425,12 @@
       "name": "Additional Lanterns",
       "type": "exact_mixin_gate",
       "versions": {
-        "1.1.2": {
-          "status": "patched"
+        "1.2.0": {
+          "status": "patched",
+          "modrinth_project_id": "jXNvTKds",
+          "modrinth_version_id": "G7KQFDBz",
+          "artifact_sha256": "16a528004bc940b855150307721f11f08a6da89c99c7a5fc32066ee0026b183f",
+          "verification_limit": "javap confirmed ServerLevelMixin still hooks updateNeighborsAt and updateNeighborsAtExceptFromFacing and calls VanillaLanternEvents.handleLanternRedstone(Level, BlockPos), which still calls Level#getBlockState(BlockPos) unconditionally before any chunk-loaded check. Dedicated-server runtime with Additional Lanterns 1.2.0 is unverified."
         }
       }
     },

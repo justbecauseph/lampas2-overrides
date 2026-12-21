@@ -34,7 +34,7 @@ import net.minecraft.resources.Identifier;
 
 class BoatWaterMaskCompatibilityTest {
 
-	private static final String EMF_VERSION = "3.3.16";
+	private static final String EMF_VERSION = "3.3.17";
 	private static final BoatWaterMaskCompatibility.EmfRootInfo VANILLA_HULL =
 		new BoatWaterMaskCompatibility.EmfRootInfo(false, false, false, null, true);
 	private static final BoatWaterMaskCompatibility.EmfRootInfo ACTIVE_WATER_ROOT =

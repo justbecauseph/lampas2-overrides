@@ -42,7 +42,7 @@ public final class BoatWaterMaskProfiles {
 	 * Fresh Animations {@code boat_patch.jem} model EMF selects, not in a particular EMF build. Each renderer
 	 * still has to pass the hull, EMF water-root and selected-resource checks.
 	 */
-	public static final String LAST_PROBED_EMF_VERSION = "3.3.16";
+	public static final String LAST_PROBED_EMF_VERSION = "3.3.17";
 
 	public static boolean emfInstalled(String emfVersion) {
 		return emfVersion != null;

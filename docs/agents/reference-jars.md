@@ -15,7 +15,7 @@ the jars actually deployed to the server and Prism instance.
 | Fabric API 0.161.2+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/P7dR8mSH/DObWGuFb/fabric-api-0.161.2+26.2.jar` |
 | Better Lib 2.1.3 | `../lampas-pipeline/.lampas/cache/modrinth/2x0ULgTj/AX5DjaUW/better_lib-fabric-26.1-2.1.3.jar` (POI and filesystem defects fixed upstream; demo villager mixin still applies) |
 | Underground Village 2.1.1 | `../lampas-server-fabric/mods/underground_village-fabric-26.1-2.1.1.jar` |
-| Additional Lanterns 1.1.2 | `../lampas-server-fabric/mods/additionallanterns-1.1.2-fabric-mc26.2.jar` |
+| Additional Lanterns 1.2.0 | `../lampas-pipeline/.lampas/cache/modrinth/jXNvTKds/G7KQFDBz/additionallanterns-1.2.0-fabric-mc26.2.jar` (SHA-256 `16a52800…183f`) |
 | Jade 26.2.11 | `../lampas-server-fabric/mods/Jade-mc26.2-Fabric-26.2.11.jar` |
 | Custom Name 0.4.4 | `../lampas-server-fabric/mods/customname-fabric-0.4.4-26.2.jar` (SHA-256 `d70aff25…bb04`, Modrinth `saIlazMs` version `w6yXsioC`; the Gradle test and GameTest classpath copy is byte-identical; nests Common Permissions API 0.1.3-26.2) |
 | Wilder Delights 1.0.0-26.2 | `../lampas-server-fabric/mods/wilderdelights-1.0.0-26.2.jar` (SHA-256 `b21035bd…c543`, Modrinth version `eeUXfbLN`) |

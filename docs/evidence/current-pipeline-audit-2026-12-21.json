@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-21",
+  "pack_version": "2.7.26",
+  "minecraft": "26.2",
+  "loader": {
+    "type": "fabric",
+    "version": "0.20.1"
+  },
+  "scope": "Compatibility update of lampas2-overrides (1.0.50) against pack 2.7.26: updating Additional Lanterns 1.2.0 mixin gate, probing EMF 3.3.17 / ETF 7.2.11 / Asphodel API 1.4.5+26.2 for boat water-mask compatibility, and auditing Moog's Nether Structures 3.2.2 and other pack bumps since 2.7.20.",
+  "changed_affecting_overrides": [
+    {
+      "lock_key": "additionallanterns",
+      "from": "1.1.2",
+      "to": "1.2.0",
+      "filename": "additionallanterns-1.2.0-fabric-mc26.2.jar",
+      "lock_sha256": "16a528004bc940b855150307721f11f08a6da89c99c7a5fc32066ee0026b183f",
+      "finding": "javap confirmed ServerLevelMixin still hooks updateNeighborsAt and updateNeighborsAtExceptFromFacing and calls VanillaLanternEvents.handleLanternRedstone(Level, BlockPos), which still calls Level#getBlockState(BlockPos) unconditionally at offset 0 without checking hasChunk. Updated AdditionalLanternsMixinPlugin AFFECTED_VERSION to 1.2.0."
+    },
+    {
+      "lock_key": "entity-model-features",
+      "from": "3.3.16",
+      "to": "3.3.17",
+      "filename": "entity_model_features-3.3.17-26.2-fabric.jar",
+      "lock_sha256": "6c6d71b8e36b46f4c3787465cc4d11cc3cc3d4ba8caa3a862ee2c6ab24f7aeda",
+      "finding": "javap confirmed EMFModelPartRoot#getRoot, containsCustomModel, containsCustomAnims, directoryContext, and EMFDirectoryHandler#getFinalFileLocation are unchanged. Updated BoatWaterMaskProfiles.LAST_PROBED_EMF_VERSION to 3.3.17 and verified with strict baseline and patched boat water-mask probes."
+    },
+    {
+      "lock_key": "mns-moogs-nether-structures",
+      "from": "3.2.1",
+      "to": "3.2.2",
+      "filename": "MoogsNetherStructures-universal-1.21-3.2.2.jar",
+      "lock_sha256": "95be1a083cfddd093fb928013b6f2484d08d369b3f9504ebbff4015f707efad0",
+      "finding": "pack.mcmeta declares supported_formats [48, 129], covering Minecraft 26.2 data format 107.1; no virtual resource patch needed. Updated README note."
+    }
+  ],
+  "changed_not_affecting_overrides": [
+    {
+      "lock_key": "asphodel-api",
+      "from": "1.4.4+26.2",
+      "to": "1.4.5+26.2",
+      "filename": "asphodel_api-1.4.5+26.2-fabric.jar",
+      "lock_sha256": "96bddf969f398f35b943cf91fecdd1dea690ce41466b7c9dea6bcf46a690c4d0",
+      "note": "Updated in pack 2.7.24; included in boat water-mask probe inventory."
+    },
+    {
+      "lock_key": "bsl-shaders",
+      "from": "v10.1.9",
+      "to": "v10.1.10",
+      "filename": "BSL_v10.1.10.zip",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "cubes-without-borders",
+      "from": "5.0.0+26.2",
+      "to": "5.0.1+26.2",
+      "filename": "cwb-5.0.1+26.2.jar",
+      "note": "Updated in pack 2.7.24; not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "dbtools",
+      "from": "2.5.0",
+      "to": "2.6.0",
+      "filename": "DBTools-2.6.0+MC26.2-AX6.2.1.jar",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "elytratrims",
+      "from": "4.9.6+26.2",
+      "to": "4.9.8+26.2",
+      "filename": "elytratrims-fabric-4.9.8+26.2.jar",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "entitytexturefeatures",
+      "from": "7.2.10",
+      "to": "7.2.11",
+      "filename": "entity_texture_features-7.2.11-26.2-fabric.jar",
+      "note": "Not targeted directly by lampas2-overrides; included in boat water-mask probe inventory."
+    },
+    {
+      "lock_key": "fusion",
+      "from": "1.3.17.1",
+      "to": "1.3.18",
+      "filename": "fusion-1.3.18-fabric-mc26.2.jar",
+      "note": "Updated in pack 2.7.24; not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "mezzconfig",
+      "from": "0.7.4",
+      "to": "0.7.6",
+      "filename": "mezz_config-26.2-fabric-0.7.6.jar",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "mru",
+      "from": "1.0.46+26.2",
+      "to": "1.0.47+26.2",
+      "filename": "mru-1.0.47+26.2-fabric.jar",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "obe",
+      "from": "1.2.18",
+      "to": "1.3.2",
+      "filename": "obe+26.2-1.3.2.jar",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "polycompose",
+      "from": "3.2.1",
+      "to": "3.2.2",
+      "filename": "polycompose-26.2-fabric-3.2.2.jar",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "sounds",
+      "from": "2.7.0+26.2",
+      "to": "2.7.1+26.2",
+      "filename": "sounds-2.7.1+26.2-fabric.jar",
+      "note": "Not targeted by lampas2-overrides."
+    },
+    {
+      "lock_key": "supermartijn642corelib",
+      "from": "1.1.28",
+      "to": "1.1.29",
+      "filename": "supermartijn642corelib-1.1.29-fabric-mc26.2.jar",
+      "note": "Not targeted by lampas2-overrides."
+    }
+  ],
+  "boat_water_mask_probe": {
+    "inventory": "build/pipeline-validation-2026-12-21/inventory.json",
+    "inventory_sha256": "d25defd430035d28e3067e002f70957b6d1973af512d4a2c472a386a9637c8c3",
+    "minecraft_root": "C:\\Users\\markj\\source\\repos\\lampas2-overrides\\build\\boat-mask-probe\\mcroot",
+    "baseline_run": "20261221T043405Z-baseline-ed6de281",
+    "baseline_result_sha256": "5f71ec4f2f4e798626eb369b647d38f7b9a41b95029ae92ffc982bc42d539e6e",
+    "patched_run": "20261221T043434Z-patched-90fe321c",
+    "patched_result_sha256": "6c602301025768d65ab1c67e5c1db3491715eb72aa319cf71d4b373d5d11af56",
+    "production_jar_sha256": "f158d3a29344be3d7b3b8dec3fcfa9a9cc134d4addc249b87ff0e4d897307507 (1.0.50)",
+    "baseline": "PASS, exit 0; with FA Extensions v1.10.3 enabled all 108 supported hulls (Pyrite 52, Promenade 6, Wilder Wild 10, BetterEnd 18, BetterNether 22) are plain while the water patch is the selected boat_patch.jem EMF root",
+    "patched": "PASS, exit 0; logged Enabled the boat water-mask fix for EMF 3.3.17 (EMF is not version-gated) with no unprobed-EMF WARN; BoatRendererMixin applied; in ON-1 and ON-2 exactly those 108 renderers changed, each to vanilla mask geometry; hull geometry equal to baseline for all 134 renderers; OFF and OFF-2 identical to baseline"
+  },
+  "verification_limits": [
+    "Static checks: javap on Additional Lanterns 1.2.0 (ServerLevelMixin and VanillaLanternEvents), javap on EMF 3.3.17 (EMFModelPartRoot and EMFDirectoryHandler), pack.mcmeta inspection of Moog's Nether Structures 3.2.2, and compatibility-targets.json SHA-256 cross-check against pack.lock.json.",
+    "Runtime coverage is .\\gradlew.bat build --no-daemon (360 unit/contract tests across 61 suites: 0 failed, 2 skipped without -PserverModsDir, and 24 server GameTests passing), plus the isolated strict boat-mask client probe pair above.",
+    "Dedicated-server runtime with Additional Lanterns 1.2.0, full-pack client, and live in-game boat, shader, and visual rendering remain unverified."
+  ]
+}

@@ -261,8 +261,8 @@ providers stay exact. Keep plugin gates in `BoatWaterMaskProfiles` free of Minec
 
 - EMF is deliberately not gated by version or hash (owner decision, 4 Dec 2026): the defect comes from
   Fresh Animations' `boat_patch.jem`, and it reproduced on every EMF release probed (3.3.11, 3.3.12,
-  3.3.15, 3.3.16). The plugin logs `Enabled the boat water-mask fix for EMF <version> (EMF is not version-gated)`,
-  plus a WARN when EMF is not `LAST_PROBED_EMF_VERSION` (3.3.16; bump it after a probe run).
+  3.3.15, 3.3.16, 3.3.17). The plugin logs `Enabled the boat water-mask fix for EMF <version> (EMF is not version-gated)`,
+  plus a WARN when EMF is not `LAST_PROBED_EMF_VERSION` (3.3.17; bump it after a probe run).
 - A reflection failure on `EMFModelPartRoot` (`LinkageError` included) returns an unknown root and logs one
   WARN. The per-renderer hull, EMF water-root, reflection and resource-SHA checks keep it fail-closed; do
   not weaken them.
