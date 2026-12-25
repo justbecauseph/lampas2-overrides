@@ -2,6 +2,16 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.52
+
+- **Mark `lootr:item_frame` optional in `fastitemframes:item_frames` tag (`#1`).**
+  - `data/fastitemframes/tags/entity_type/item_frames.json` listed `"lootr:item_frame"` as a bare required entry, causing Minecraft to drop the entire `fastitemframes:item_frames` entity-type tag whenever Lootr was not installed (breaking Fast Item Frames for vanilla `item_frame` and `glow_item_frame` too). Changed the entry to `{ "id": "lootr:item_frame", "required": false }` and added `LootrFastFramesTagTest` to guard it.
+
+  Checks run on 25 Dec 2026:
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 355 unit/contract tests across 61 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `LootrFastFramesTagTest` 1/1) and all 24 server GameTests passed with zero `Couldn't load tag fastitemframes:item_frames` errors in `build/run/gameTest/logs/latest.log`; built `build/libs/lampas2-overrides-1.0.52.jar` (SHA-256 `975cb968…6be3`).
+
+  Not checked: live runtime with Fast Item Frames and without Lootr, and live runtime with both Fast Item Frames and Lootr.
+
 ## 1.0.51
 
 - **Chatting `3.2.11+26.2` sender-detector update, BetterEnd `26.201.7` knockback gate, retired `client/justenoughfilters`, and Fresh Animations `1.11.3` probe bump.**

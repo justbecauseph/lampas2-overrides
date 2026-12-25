@@ -1,6 +1,9 @@
 {
 	"replace": false,
 	"values": [
-		"lootr:item_frame"
+		{
+			"id": "lootr:item_frame",
+			"required": false
+		}
 	]
 }

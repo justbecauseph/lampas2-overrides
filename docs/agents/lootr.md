@@ -29,8 +29,10 @@ entity UUID, reference inventory and opened state. It must remain an `ILootrBloc
 inventories or Lootr packets stop resolving it.
 
 - **Fast Item Frames discovers convertible entity types through its entity-type tag.** The bridge adds
-  `lootr:item_frame` to `data/fastitemframes/tags/entity_type/item_frames.json`; conversion is then
-  performed by Fast Item Frames itself rather than by a duplicate scanner.
+  `lootr:item_frame` as an optional (`"required": false`) entry in
+  `data/fastitemframes/tags/entity_type/item_frames.json`; conversion is then performed by Fast Item
+  Frames itself rather than by a duplicate scanner, while leaving the vanilla frame entries intact when
+  Lootr is not installed.
 - **Conversion must capture Lootr state before the source entity disappears.** The
   `ItemFrameHandlerMixin` tail hook runs after Fast Item Frames places its block entity but while the
   original `LootrItemFrame` argument is still available, allowing the UUID, reference inventory and
