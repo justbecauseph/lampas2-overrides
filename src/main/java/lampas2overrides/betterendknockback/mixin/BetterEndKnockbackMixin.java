@@ -10,7 +10,7 @@ import com.bawnorton.mixinsquared.TargetHandler;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Stops BetterEnd 26.201.6 adding the attacker's held weapon's Attack Knockback to the base knockback of every hit.
+ * Stops BetterEnd 26.201.7 adding the attacker's held weapon's Attack Knockback to the base knockback of every hit.
  * <p>
  * BetterEnd's {@code org.betterx.betterend.mixin.common.LivingEntityMixin#be_increaseKnockback} is a {@code @ModifyArg}
  * (priority 200) on the {@code knockback} call in {@code LivingEntity#dealDefaultKnockback}. It returns the vanilla 0.4 plus

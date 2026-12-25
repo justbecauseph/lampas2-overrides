@@ -29,7 +29,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * Contract tests for the BetterEnd 26.201.6 knockback fix. The pinned BetterEnd jar is on the test runtime classpath and is
+ * Contract tests for the BetterEnd 26.201.7 knockback fix. The pinned BetterEnd jar is on the test runtime classpath and is
  * read with ASM and Gson, never loaded. The fix targets BetterEnd's handler by name through MixinSquared, so a renamed or
  * retyped handler, a moved injection point, or a priority that no longer applies BetterEnd's mixin first would fail at
  * startup or silently stop matching; these tests catch that before a release.

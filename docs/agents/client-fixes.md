@@ -42,17 +42,12 @@ suppression in chat (errors still go to the log)`, `VoxyLoggerMixin` applies int
 `me.cortex.voxy.common.Logger` before the title screen, and Voxy errors still appear in `latest.log` under
 the `Voxy` logger.
 
-## Just Enough Filters 3.2.0 under R8-shrunk JEI (`justenoughfilters`)
+## Retired: Just Enough Filters under R8-shrunk JEI (`justenoughfilters`)
 
-Gate: exact Just Enough Filters 3.2.0 mod ID, version and JAR SHA-256, plus any JEI; another JEF release
-WARNs and stays unpatched. Since JEI 30.47.0.239 the jar is R8-shrunk, and R8 reuses dead parameter
-slots. Two JEF `@Inject` handlers declare (but never read) target parameters whose slots R8 overwrote, so
-Mixin's `aload_1` passes the wrong type (`VerifyError` loading `IngredientFilter`). Priority-1100 mixins on
-`IngredientFilter` and `IngredientListOverlayController` let `JustEnoughFiltersMixinPlugin.postApply` run
-after JEF (priority 1000) has woven: `JustEnoughFiltersBytecodePatcher` checks the handlers do not touch
-those slots and replaces the captured parameter `ALOAD`s before each handler call with `ACONST_NULL`; any
-unexpected shape throws `IllegalStateException`. `JustEnoughFiltersContractTest` reproduces the
-`VerifyError` from the real jars and verifies the patched classes. Details: README.
+Retired in 1.0.51. Just Enough Filters 3.2.2+fabric-26.2 fixed `pSUNSET/JustEnoughFilters#11` upstream;
+`javap` on 3.2.3+fabric-26.2 confirmed `JeiIngredientFilterMixin#jef$applyFilters` and
+`JeiIngredientListOverlayControllerMixin#jef$updateJefBounds` dropped their unused target parameters, so
+the R8 local-slot bytecode patcher is no longer needed.
 
 ## Signs Faster 1.0.3 blank first line (`signsfaster`)
 

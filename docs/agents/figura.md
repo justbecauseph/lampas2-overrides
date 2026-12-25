@@ -79,8 +79,7 @@ Code: `ChatHeadAvatars` (entry point; scopes owner/avatar state to Chatting's co
   `drawHead` into `drawFace`; both cached textures and skin fallbacks use that boundary. The previous
   `PlayerFaceExtractor` hooks miss cached heads and must not be restored as the main route. Scope state
   to the full draw with cleanup in `finally`; shadow and main calls must draw the avatar once. The
-  `draw`, `drawFace` and `detect(String)` descriptors were confirmed against 3.2.5 with `javap` on
-  2026-11-01 and re-confirmed against 3.2.8+26.2 on 2026-12-09.
+  `draw`, `drawFace` and `detect(ClientPacketListener, String)` descriptors were confirmed against 3.2.11+26.2 with `javap` on 2026-12-25 (`3.2.11` replaced `detect(String)` with `detect(ClientPacketListener, String)`, called from the caching `detect(Component)` wrapper).
 - **Figura already replaces skin faces with avatar faces** in the tab list and permissions screen via
   `Avatar#renderPortrait`, using the trick of zeroing the vanilla face's size. Reuse that entry point
   rather than rendering an avatar head by hand, and pass a model scale of twice the face size as its tab

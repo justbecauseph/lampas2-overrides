@@ -27,6 +27,10 @@ class ChatHeadsBridgeContractTest {
 	@Test
 	void targetsThePlayerInfoDrawBoundaryAndRequiredFaceBoundary() throws IOException {
 		assertEquals(
+				"detect(Lnet/minecraft/client/multiplayer/ClientPacketListener;Ljava/lang/String;)"
+						+ "Lnet/minecraft/client/multiplayer/PlayerInfo;",
+				ChattingHeadContract.DETECT_METHOD);
+		assertEquals(
 				"draw(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/multiplayer/PlayerInfo;III)V",
 				ChattingHeadContract.DRAW_METHOD);
 		assertEquals(
@@ -38,6 +42,7 @@ class ChatHeadsBridgeContractTest {
 				.getResourceAsStream("lampas2-overrides.chatheads.mixins.json")) {
 			assertTrue(input != null);
 			String config = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+			assertTrue(config.contains("ChatHeadsMixin"));
 			assertTrue(config.contains("ChatHeadDrawMixin"));
 			assertTrue(config.contains("\"defaultRequire\": 1"));
 			assertFalse(config.contains("PlayerFaceExtractorMixin"));

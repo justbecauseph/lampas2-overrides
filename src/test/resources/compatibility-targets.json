@@ -517,12 +517,12 @@
       "name": "Chatting",
       "type": "structural_mixin",
       "versions": {
-        "3.2.8+26.2": {
+        "3.2.11+26.2": {
           "status": "bytecode-reviewed",
-          "modrinth_version_id": "YrXvzlI2",
-          "artifact_sha256": "05bf8626b6e96ceb90570bcd3ce1d6bb222831a48d1248bc432b2eb12c3dd938",
+          "modrinth_version_id": "TKc9r1Iu",
+          "artifact_sha256": "891b0de0bccf7ef92f73978253bf5de1a873545984bdc3c9bc2927d5c8077994",
           "activation_policy": "Presence of Figura and Chatting; no Chatting version or artifact gate.",
-          "verification_limit": "draw, drawFace, detect(String) and HeadTextures$Head#getSize()I descriptors match ChattingHeadContract and ChattingHeadTextures (javap, 9 Dec 2026). Mixin application and live avatar rendering were not run against 3.2.8+26.2."
+          "verification_limit": "draw, drawFace, detect(ClientPacketListener, String) and HeadTextures$Head#getSize()I descriptors match ChattingHeadContract and ChattingHeadTextures (javap, 25 Dec 2026). Mixin application and live avatar rendering were not run against 3.2.11+26.2."
         }
       }
     },
@@ -651,30 +651,6 @@
             "data/gardenersdream/function/destroy_halfpot.mcfunction": "6a597481b65a2b0f33efb1a949f94a68d524c589bc441e5e4bbe6b8b0fcf1e73"
           },
           "verification_limit": "Unit tests verify that the profile has no gate, that the replacement runs pot_broken once per firing only while a player is online, and that the three reschedule lines are upstream's verbatim. The equivalence argument (pot_broken, plant_break and destroy_halfpot never read the executing player, and un-ranged @e selectors search every level) was checked by reading the 2.6 functions and the 26.2 EntitySelector sources. On 17 Nov 2026 a temporary, uncommitted GameTest ran with the real 2.6 jar and with a copy relabelled 2.7: both enabled the pack after mr_gardeners_dream, and one pot_break_check with one mock player removed orphaned smallpp and gd_halfpot_pot displays in the Overworld and a widepp display in the Nether, dropped their plants, and kept a smallpp display on a flower pot. Not checked: a real server with player-placed pots, and the tick-time saving."
-        }
-      }
-    },
-    "justenoughfilters": {
-      "name": "Just Enough Filters",
-      "type": "exact_mixin_gate",
-      "versions": {
-        "3.2.0": {
-          "status": "patched",
-          "artifact_sha256": "488ae982d99de57cb1505f63bcafb5d97d57e764988ac6e348209b8d0f7b0733",
-          "companion_mod": "jei",
-          "verification_limit": "JustEnoughFiltersContractTest verifies the exact version and JAR SHA-256 gate for Just Enough Filters 3.2.0 with any installed JEI version, reproduces the JVM VerifyError on the unpatched Mixin-woven IngredientFilter bytecode from JEI 30.48.0.244, and proves that JustEnoughFiltersBytecodePatcher makes both woven classes pass JVM bytecode verification. Live in-game JEI overlay and filter button rendering remain unverified."
-        }
-      }
-    },
-    "jei": {
-      "name": "Just Enough Items",
-      "type": "structural_mixin",
-      "versions": {
-        "30.48.0.244": {
-          "status": "bytecode-reviewed",
-          "artifact_sha256": "0f4adcbd1cfc69288d62cee490ce2a28a7794e28d694f21dbd24596c76a15a96",
-          "activation_policy": "Presence of JEI alongside the audited Just Enough Filters 3.2.0 artifact; no JEI version or artifact gate.",
-          "verification_limit": "JustEnoughFiltersContractTest inspects 30.48.0.244, reproduces the JVM VerifyError on the unpatched Mixin-woven IngredientFilter bytecode, and proves that JustEnoughFiltersBytecodePatcher makes both woven classes pass JVM bytecode verification. Live in-game JEI overlay and filter button rendering remain unverified."
         }
       }
     },

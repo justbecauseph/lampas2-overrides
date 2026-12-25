@@ -8,7 +8,7 @@ the jars actually deployed to the server and Prism instance.
 |---|---|
 | Figura 0.1.6-rc.1+26.2 (build 06d4c4a8) | `../lampas-pipeline/pack/custom/figura-0.1.6-rc.1+26.2.jar` — pipeline artifact; sources at `../figura-port` |
 | ReplayMod 26.2-2.6.28 | `../lampas-pipeline/.lampas/cache/modrinth/Nv2fQJo5/eHbYuA7P/replaymod-26.2-2.6.28.jar` (2.6.27 remains in the Prism instance) |
-| Chatting 3.2.8+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/8pJYUDNi/YrXvzlI2/chatting-3.2.8+26.2.jar`; sources at `../Chatting` (stonecutter — trust the built jar) |
+| Chatting 3.2.11+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/8pJYUDNi/TKc9r1Iu/chatting-3.2.11+26.2.jar` (SHA-256 `891b0de0…7994`); sources at `../Chatting` (stonecutter — trust the built jar) |
 | Lootr 1.24.41.124 | `../lampas-pipeline/.lampas/cache/modrinth/EltpO5cN/HegkPUoM/lootr-fabric-26.2-1.24.41.124.jar`; sources at `../Lootr` |
 | Fast Item Frames 26.2.1 | `../lampas-server-fabric/mods/FastItemFrames-v26.2.1-mc26.2.x-Fabric.jar`; sources at `../fast-item-frames` |
 | Puzzles Lib 26.2.5 | `../lampas-pipeline/.lampas/cache/modrinth/QAGBst4M/TXPuVSH3/puzzleslib-v26.2.5-mc26.2.x+fabric.jar` |
@@ -31,7 +31,7 @@ the jars actually deployed to the server and Prism instance.
 | WalksyLib 2.0.10+26.2 (`walksylib`) | `../lampas-pipeline/.lampas/cache/modrinth/7P86n6Vg/QLiSwrkr/WalksyLib-2.0.10+26.2.jar` (SHA-256 `e5ff8bbf…36a7`, Modrinth `7P86n6Vg` version `QLiSwrkr`); test-only Modrinth dependency read by `WalksyLibUpdatesContractTest` |
 | Client Projectiles 1.1.2+26.2 (`clientprojectiles`) | `../lampas-pipeline/.lampas/cache/modrinth/7GJJosXo/wr6ziWkB/ClientProjectiles-1.1.2+26.2.jar` (SHA-256 `47d3ca31…c3259`, Modrinth `7GJJosXo` version `wr6ziWkB`); test-only Modrinth dependency read by `ClientProjectilesContractTest` |
 | Puddles & Floods 1.1.6 (`puddleflood`) | `../lampas-pipeline/.lampas/cache/modrinth/xeRVd78z/3Lk0In7q/puddleflood-1.1.6+26.2-fabric.jar` (SHA-256 `e5789d0a…be39`, Modrinth `xeRVd78z` version `3Lk0In7q`, declared `fabric.mod.json` version `1.1.6`); test-only Modrinth dependency read by `PuddleFloodContractTest` |
-| BetterEnd 26.201.6 (`betterend`, Modrinth `gc8OEnCC` version `caQSJrrF`) | `../lampas-server-fabric/mods/better-end-26.201.6.jar` (SHA-256 `6399628c…df88`); test-only Modrinth dependency read by `BetterEndKnockbackContractTest`. A runtime check also needs `bclib-26.201.6.jar`, `worldweaver-26.201.6.jar` (mod ID `wover`) and `wunderlib-26.201.2.jar` from the same folder |
+| BetterEnd 26.201.7 (`betterend`, Modrinth `gc8OEnCC` version `6kQHZbDi`) | `better-end-26.201.7.jar` (SHA-256 `16c9d1bf…505a`); test-only Modrinth dependency read by `BetterEndKnockbackContractTest`. A runtime check also needs `bclib-26.201.7.jar`, `worldweaver-26.201.7.jar` (mod ID `wover`) and `wunderlib-26.201.3.jar` |
 | Mob Filter 0.28.1+26.2 | `../lampas-server-fabric/mods/mobfilter-fabric-0.28.1+26.2.jar` |
 | Formations Overworld 1.0.5+c | `../lampas-server-fabric/mods/formationsoverworld-1.0.5c-mc1.21+.jar` |
 | Grim Kingdoms 2.0.3 | `../lampas-server-fabric/mods/grim-kingdoms-lost-structures-ruins-2.0.3.jar` |
@@ -46,8 +46,6 @@ the jars actually deployed to the server and Prism instance.
 | Critical Strike 1.0.6+26.2 | `../lampas-server-fabric/mods/critical_strike-fabric-1.0.6+26.2.jar` (SHA-256 `69872634…1234`, Modrinth version `eozhJvBr`); nests Tiny Config 4.0.1 (`net.tiny_config.ConfigManager`) |
 | Voxy 0.2.19-beta | `../lampas-pipeline/.lampas/cache/modrinth/fxxUqruK/LzyXnE51/voxy-0.2.19-beta.jar`; sources at `../voxy` (commit `02dfb1b7` is the 0.2.19-beta build; upstream branch `263` holds the reverse-Z fix) |
 | Iris 1.11.4+mc26.2 | `../lampas-pipeline/.lampas/cache/modrinth/YL57xq9U/gxZWWnKH/iris-fabric-1.11.4+mc26.2.jar`; sources at `../Iris` (`f98544835^` matches the jar's `DepthTransformer`) |
-| Just Enough Filters 3.2.0 | `../lampas-pipeline/.lampas/cache/modrinth/Ka9cnIsF/UHcUj9wX/justenoughfilters-3.2.0+fabric-26.2.jar` (SHA-256 `488ae982…0733`) |
-| JEI 30.48.0.244 | `../lampas-pipeline/.lampas/cache/modrinth/u6dRKJwZ/j62WSkzi/jei-26.2-fabric-30.48.0.244.jar` (SHA-256 `0f4adcbd…5a96`, shrunk with R8 9.5.26) |
 | Signs Faster 1.0.3 (`sf-plus`, Modrinth `UsPHgp6z`) | `../lampas-pipeline/.lampas/cache/modrinth/NqwetDY4/UsPHgp6z/Signs Faster (v1.0.3) - 26.2 (Fabric).jar` (SHA-256 `849496da…7e41`; closed source; the test classpath uses the same Modrinth version) |
 | Diagonal Windows 26.2.0 (`diagonalwindows`, Modrinth `oOi0CKes` version `6dcXwYY3`; nests Diagonal Blocks 26.2.0) | `../lampas-pipeline/.lampas/cache/modrinth/oOi0CKes/6dcXwYY3/DiagonalWindows-v26.2.0-mc26.2.x-Fabric.jar` |
 | TrashSlot 26.2.0.3 (`trashslot`, Modrinth `vRYk0bv7` version `AnS25HnQ`) | `../lampas-pipeline/.lampas/cache/modrinth/vRYk0bv7/AnS25HnQ/trashslot-fabric-26.2-26.2.0.3.jar` (SHA-256 `0b73489b…e82a`; the compile and test classpath use the same Modrinth version) |

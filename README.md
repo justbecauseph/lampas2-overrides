@@ -13,7 +13,7 @@ registers a listed pack.
 | [Figura avatars under Punchy! Moves](#figura-avatars-under-punchy-moves) | Figura + Punchy! Moves | Lays Figura avatars flat for elytra flight and swimming, as Punchy! Moves lays the vanilla model |
 | [Punchy! Moves update check](#punchy-moves-update-check) | Punchy! Moves | Stops the Modrinth update request and the update toast |
 | [WalksyLib update check](#walksylib-update-check) | WalksyLib | Keeps WalksyLib's Modrinth update check, update toasts and download offers off, whatever its per-user setting says |
-| [BetterEnd weapon knockback](#betterend-weapon-knockback) | BetterEnd 26.201.6 | Stops BetterEnd adding the held weapon's Attack Knockback to every hit's base knockback, so Apothic Attributes' melee knockback cap holds |
+| [BetterEnd weapon knockback](#betterend-weapon-knockback) | BetterEnd 26.201.7 | Stops BetterEnd adding the held weapon's Attack Knockback to every hit's base knockback, so Apothic Attributes' melee knockback cap holds |
 | [Lootr fast item frames](#lootr--fast-item-frames) | Lootr + Fast Item Frames | Converts Lootr item-frame entities into blocks while preserving per-player loot |
 | [Underground Village fixes](#underground-village-fixes) | Underground Village 2.1.1 | Repairs obsolete/absent-mod loot tables and worldgen structure/pool data defects |
 | [Additional Lanterns chunk loading](#additional-lanterns-chunk-loading) | Additional Lanterns 1.2.0 | Prevents redstone neighbor checks from synchronously loading unloaded chunks |
@@ -45,7 +45,6 @@ registers a listed pack.
 | [Hotbar slot resync after respawn](#hotbar-slot-resync-after-respawn) | Nothing (triggered by Debugify MC-143474) | Resends the selected hotbar slot after respawn so the server does not keep slot 0 |
 | [Cursor item ghost after drag placement](#cursor-item-ghost-after-drag-placement) | Nothing (server-side) | Stops the server resending the held item in the middle of a drag placement, which left it drawn on the client's cursor |
 | [Voxy LODs under Iris shader packs](#voxy-lods-under-iris-shader-packs) | Voxy 0.2.19-beta + Iris 1.11.4+mc26.2 | Keeps Voxy's LOD depth reverse-Z so shader packs stop drawing LOD terrain as sky |
-| [Just Enough Filters under R8-shrunk JEI](#just-enough-filters-under-r8-shrunk-jei) | Just Enough Filters 3.2.0 + JEI | Replaces corrupted parameter `ALOAD`s in Just Enough Filters' JEI mixins so `IngredientFilter` does not fail with `VerifyError` |
 | [Lootr container tick delay](#lootr-container-tick-delay) | Lootr 1.24.41.124 | Skips Lootr's per-tick container data lookup on the ticks where Lootr's own schedule does nothing with it |
 | [Waystone-free structures](#waystone-free-structures) | Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2, Trek B0.6.2 | Empties the Structory: Towers and Dungeons and Taverns waystone pools and repoints Trek's to a plaza without the waystone, so new structures generate without waystones |
 | [Built-in resource packs selected by default](#built-in-resource-packs-selected-by-default) | Fabric API resource loader; Continuity, Elytra Contrails, More Bed Variants | Selects five of their built-in resource packs on first launch; players can still turn them off |
@@ -187,17 +186,6 @@ Lootr **1.24.41.124** runs `ILootrAPI#handleInstanceTick` every server tick for 
 `LootrAPITickGateMixin`, applied by the common `LootrTickGateMixinPlugin`, injects at `HEAD` of the static `LootrAPI#handleInstanceTick(ILootrContainerInstance)` and cancels the call when the container is on a server level and the same modulo is non-zero, so the lookup runs only on the ticks where Lootr acts: one in `tick_delay + offset` (20–39 with the default `tick_delay` of 20). Decay and refresh timing are unchanged. The lookup's own side effects move to the container's next scheduled tick: loading or creating its `Section` and store, and `LootrInventoryStore#update` re-comparing the full container record (position, name, dimension, size, reference inventory, loot table and seed) and marking the section changed when it differs. Opening a container still fetches its data immediately through `getInventory`. A zero period is left to Lootr, which throws as before.
 
 The gate requires `lootr` `1.24.41.124` (exact version and full JAR SHA-256); another Lootr release logs a `WARN` and leaves the method untouched. `LootrTickGateVendorContractTest` reads the deployed Fabric jar (checked by SHA-256) and verifies that `LootrAPI#handleInstanceTick` only delegates to `ILootrAPI#handleInstanceTick`, that no class from Lootr's Fabric `LootrAPIImpl` up through `DefaultLootrAPIImpl` overrides it, that only the null and client-side checks, `getData` and the three schedule reads run before the modulo, that the modulo is `getCurrentTicks() % (getTickDelay() + getRandomOffset())`, and that a non-zero result jumps straight to `RETURN`. The production per-tick saving has not been measured yet.
-
-## Just Enough Filters under R8-shrunk JEI
-
-Starting in JEI **30.47.0.239** ([`mezz/JustEnoughItems@44bf26e`](https://github.com/mezz/JustEnoughItems/commit/44bf26ee6086942a875622dc5904b97c52bd3682)), JEI's published jar is shrunk with R8 (`shrink.set(true)`), which reuses dead parameter local-variable slots inside methods. Just Enough Filters **3.2.0** declares the target method parameters in two of its `@Inject` handlers even though neither handler reads them ([pSUNSET/JustEnoughFilters#11](https://github.com/pSUNSET/JustEnoughFilters/issues/11)):
-
-- `JeiIngredientFilterMixin#jef$applyFilters(String, CallbackInfoReturnable)` injects at `RETURN` of `IngredientFilter#getIngredientListUncached(String)`. R8 overwrites slot 1 (`String filterText`) with a `java.util.List` at offset 39 (`astore_1`). Mixin emits `aload_1` to pass `filterText` to the handler, so loading `IngredientFilter` fails JVM bytecode verification with `VerifyError: Type 'java/util/List' (current frame, stack[2]) is not assignable to 'java/lang/String'` and aborts JEI GUI startup.
-- `JeiIngredientListOverlayControllerMixin#jef$updateJefBounds(IGuiProperties, Set, CallbackInfo)` injects at `TAIL` of `IngredientListOverlayController#updateBounds(IGuiProperties, Set)`. R8 overwrites slot 1 (`IGuiProperties guiProperties`) with `istore_1`, `astore_1` (`Layout`), and `astore_1` (`SearchAndConfigAreas`), so Mixin's `aload_1` passes `SearchAndConfigAreas` into the `IGuiProperties` parameter.
-
-The client-only `JustEnoughFiltersMixinPlugin` registers priority-1100 mixins on `IngredientFilter` and `IngredientListOverlayController`. In `postApply`, after Just Enough Filters (priority 1000) has woven its handlers, `JustEnoughFiltersBytecodePatcher` checks that the merged `handler$*$jef$applyFilters` and `handler$*$jef$updateJefBounds` methods do not touch those parameter slots and replaces the captured parameter `ALOAD` instructions before each handler call with `ACONST_NULL`. Any missing target method, missing handler call, unexpected local-slot access in the handler, or altered argument load sequence throws `IllegalStateException`.
-
-The gate requires `jei` (any version) and `justenoughfilters` `3.2.0` (exact version and full JAR SHA-256); another Just Enough Filters release logs a `WARN` and leaves the classes unpatched. `JustEnoughFiltersContractTest` inspects JEI `30.48.0.244`, reproduces the JVM `VerifyError` on the unpatched Mixin-woven `IngredientFilter` bytecode from the real jars, and verifies that the patched `IngredientFilter` and `IngredientListOverlayController` classes pass JVM bytecode verification. Live in-game JEI overlay and filter button rendering remain unverified.
 
 ## Voxy LODs under Iris shader packs
 
@@ -1208,7 +1196,7 @@ face calls share one scope, which ends even if drawing throws. Players without a
 their skin face.
 
 Activation requires Figura and Chatting. There is no Chatting version or artifact-hash gate.
-The required draw descriptors were inspected in Chatting 3.2.5 with `javap` on 2026-11-01 and re-confirmed in Chatting 3.2.8+26.2 on 2026-12-09; a changed target causes a clear
+The required draw and detect descriptors were inspected in Chatting 3.2.5 with `javap` on 2026-11-01, re-confirmed in Chatting 3.2.8+26.2 on 2026-12-09, and updated for Chatting 3.2.11+26.2 (`detect(ClientPacketListener, String)`) on 2026-12-25; a changed target causes a clear
 mixin failure at startup. Authenticated avatar rendering still requires a live client check.
 
 Chatting's sender detector is also enhanced with `ChatPlayerResolver` to associate multi-word,
@@ -1275,7 +1263,7 @@ startup.
 
 ## BetterEnd weapon knockback
 
-BetterEnd 26.201.6's `LivingEntityMixin#be_increaseKnockback` is a `@ModifyArg` on the `knockback` call in
+BetterEnd 26.201.7's `LivingEntityMixin#be_increaseKnockback` is a `@ModifyArg` on the `knockback` call in
 `LivingEntity#dealDefaultKnockback`, the 0.4 base knockback every hurt deals. It adds the amount of the last
 `minecraft:attack_knockback` modifier on the attacker's main-hand item, whatever the item. Apotheosis affixes and gems
 reach that modifier list through Apothic Attributes, so a Forceful or Tyrannical weapon pushed harder on every hit, at full
@@ -1289,7 +1277,7 @@ weapon's knockback counts once, through `getKnockback`. BetterEnd's other inject
 effects and `hurtServer` hook) are untouched. The mixin has priority 1500, after BetterEnd's 200, which MixinSquared needs
 to find the merged handler.
 
-Gated on the exact BetterEnd version 26.201.6; another version logs a WARN and is left alone. Common-side: the
+Gated on the exact BetterEnd version 26.201.7; another version logs a WARN and is left alone. Common-side: the
 knockback is dealt on the server. `BetterEndKnockbackContractTest` reads the pinned jar: the handler's name, descriptor,
 `@ModifyArg` target and argument, that it still reads the main-hand item's knockback, that the mixin is in BetterEnd's
 common mixin config, and that this mixin's priority is above BetterEnd's.

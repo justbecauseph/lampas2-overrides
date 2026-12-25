@@ -2,6 +2,20 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.51
+
+- **Chatting `3.2.11+26.2` sender-detector update, BetterEnd `26.201.7` knockback gate, retired `client/justenoughfilters`, and Fresh Animations `1.11.3` probe bump.**
+  - **Chatting `3.2.11+26.2`** (`chatting-3.2.11+26.2.jar`, Modrinth `8pJYUDNi` version `TKc9r1Iu`, SHA-256 `891b0de0…7994`) replaced `ChatHeads#detect(String)` with `private final PlayerInfo detect(ClientPacketListener, String)` behind a caching `detect(Component)` wrapper. Updated `ChatHeadsMixin` and `ChattingHeadContract.DETECT_METHOD` to inject at `detect(ClientPacketListener, String)` and pass `connection.getOnlinePlayers()` directly to `ChatPlayerResolver.resolve(...)`. `javap` confirmed `draw`, `drawHead` (`+1, +1` shadow offset), `drawFace`, and `HeadTextures$Head#getSize()I` are unchanged.
+  - **BetterEnd `26.201.7`** (`better-end-26.201.7.jar`, Modrinth `gc8OEnCC` version `6kQHZbDi`, SHA-256 `16c9d1bf…505a`): `javap` and `BetterEndKnockbackContractTest` confirmed `LivingEntityMixin#be_increaseKnockback(D)D` (`priority = 200`, `@ModifyArg` on `dealDefaultKnockback` → `LivingEntity#knockback`, index `0`) is unchanged. Updated `BetterEndKnockbackMixinPlugin.AUDITED_VERSION` to `26.201.7` and pinned `betterend_version=6kQHZbDi` in `gradle.properties`. BetterEnd `26.201.7` (18 boat items) and BetterNether `26.201.7` (22 boat items) keep the same boat list (`boatmask` is version-unpinned for both).
+  - **Retired `client/justenoughfilters`**: Just Enough Filters `3.2.2+fabric-26.2` fixed `pSUNSET/JustEnoughFilters#11` upstream; `javap` on `justenoughfilters-3.2.3+fabric-26.2.jar` (`BBmyxHfk`, SHA-256 `21761afb…c8df`) confirmed `JeiIngredientFilterMixin#jef$applyFilters` and `JeiIngredientListOverlayControllerMixin#jef$updateJefBounds` dropped their unused target parameters. Removed the `client/justenoughfilters` package, mixin config, `fabric.mod.json` entry/suggests, test pins, contract test, and manifest entries so launching with `3.2.3` no longer logs an unsupported-version `WARN`.
+  - **Fresh Animations `1.11.3`** (`FreshAnimations_v1.11.3_26.1+.zip`, Modrinth `50dA9Sha` version `2xpwnIdv`, SHA-256 `5bfd33ea…8383`): contains no boat CEM files (`optifine/cem/boat_patch.jem` still comes from `FA+All_Extensions-v1.10.3.zip`, SHA-256 `4d924242…725b`); bumped `FA_BASE_PACK_SUFFIX` in `tools/boat-water-mask-probe/BoatWaterMaskProbe.java`.
+  - **C2ME `0.4.2-alpha.0.79+26.2`** (`AwlLBKzp`): still nests `mixinsquared-fabric-0.3.7-beta.1.jar` (behind this mod's bundled `0.3.7-beta.3`). Other pack updates (`architectury-api`, `bclib`, `beautify-refabricated`, `chattweaks`, `chunksmith`, `delightlib`, `kitchen-projectiles`, `mru`, `sounds`, `streams-reflowing`, `vanillahud`, `wover`, `wunderlib`) are not targeted by `lampas2-overrides`.
+
+  Checks run on 25 Dec 2026:
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 354 unit/contract tests across 60 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `BetterEndKnockbackContractTest` 4/4 against `6kQHZbDi`, `ChatHeadsBridgeContractTest` 6/6, `CompatibilityManifestTest` 1/1) and all 24 server GameTests passed; built `build/libs/lampas2-overrides-1.0.51.jar` (SHA-256 `b052baae…ba9f`).
+
+  Not checked: dev-client or live-client mixin weaving with Chatting `3.2.11+26.2` and Just Enough Filters `3.2.3+fabric-26.2`, BetterEnd `26.201.7` runtime weaving on a server, boat water-mask probe run against `FreshAnimations_v1.11.3_26.1+.zip`, and live in-game chat heads / knockback / JEI rendering.
+
 ## 1.0.50
 
 - **Additional Lanterns `1.2.0` gate and EMF `3.3.17` / MNS `3.2.2` pack updates (`2.7.26`).**

@@ -75,9 +75,6 @@ dependencies {
 	testRuntimeOnly("maven.modrinth:critical-strike:${project.critical_strike_version}") { transitive = false }
 	// Wilder Delights 1.0.0-26.2, read by WilderDelightsTabIconContractTest; not bundled.
 	testRuntimeOnly("maven.modrinth:2r4rp5Ns:eeUXfbLN") { transitive = false }
-	// Just Enough Filters 3.2.0 and JEI 30.48.0.244, read by JustEnoughFiltersContractTest; not bundled.
-	testRuntimeOnly("maven.modrinth:Ka9cnIsF:${project.just_enough_filters_version}") { transitive = false }
-	testRuntimeOnly("maven.modrinth:u6dRKJwZ:${project.jei_version}") { transitive = false }
 
 	// Signs Faster 1.0.3 is test-only. SignsFasterContractTest reads its SignTextureManager bytecode and fabric.mod.json;
 	// the mixin names the mod only by string, so nothing from it is compiled in or bundled.
@@ -92,7 +89,7 @@ dependencies {
 	// layout API. TrashSlotSnapTest runs the real snap providers and TrashSlotSnapContractTest reads its bytecode. Not bundled.
 	compileOnly("maven.modrinth:trashslot:${project.trashslot_version}") { transitive = false }
 	testRuntimeOnly("maven.modrinth:trashslot:${project.trashslot_version}") { transitive = false }
-	// BetterEndKnockbackContractTest reads BetterEnd 26.201.6's LivingEntityMixin and mixin config. The fix binds no BetterEnd
+	// BetterEndKnockbackContractTest reads BetterEnd 26.201.7's LivingEntityMixin and mixin config. The fix binds no BetterEnd
 	// class at compile time (MixinSquared targets the handler by name), so nothing is compile-only or bundled.
 	testRuntimeOnly("maven.modrinth:gc8OEnCC:${project.betterend_version}") { transitive = false }
 	// DefaultPacksContractTest reads Fabric API's built-in pack registration path and the pack IDs that Continuity,

@@ -15,13 +15,13 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 
 /**
- * Applies the BetterEnd knockback fix only to the audited BetterEnd 26.201.6 release. Any other installed version is left
+ * Applies the BetterEnd knockback fix only to the audited BetterEnd 26.201.7 release. Any other installed version is left
  * unchanged and named in a WARN, and an absent mod is silent. Common-side: the knockback is dealt on the server.
  */
 public final class BetterEndKnockbackMixinPlugin implements IMixinConfigPlugin {
 
 	static final String MOD_ID = "betterend";
-	static final String AUDITED_VERSION = "26.201.6";
+	static final String AUDITED_VERSION = "26.201.7";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(Lampas2Overrides.MOD_ID + "/betterend-knockback");
 

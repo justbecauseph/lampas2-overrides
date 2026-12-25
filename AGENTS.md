@@ -90,7 +90,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `magicvibe` | common | Scheduled block ticks off for the namespace | any (audited 3.0.1) | common-fixes |
 | `illagerblabber` | common | Voice-registry leak | exact 1.1.0 + SHA | common-fixes |
 | `wilderdelights` | common | Creative tab icon under Wilder Wild 4.3 | exact 1.0.0-26.2 | common-fixes |
-| `betterendknockback` | common | Weapon Attack Knockback added to base knockback | exact 26.201.6 | common-fixes |
+| `betterendknockback` | common | Weapon Attack Knockback added to base knockback | exact 26.201.7 | common-fixes |
 | `tridentcrits` | common | Critical Strike crits for thrown tridents | any (pinned 1.0.6+26.2) | common-fixes |
 | `knockoutglide` | both | No elytra gliding while knocked out by Hardcore Revival | any (pinned 26.2.0.6) | common-fixes |
 | `trinketsdatafix` | common | Trinkets V1460 DFU schema repair | exact 4.1.1 + class SHA | common-fixes |
@@ -99,7 +99,6 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `walljumpelytra` | both | Wall-Jump TXF elytra takeoff, grace window, double jumps | any (audited 26.2-1.3.8-fabric) | client-fixes |
 | `client/voxyreversez` | client | Voxy reverse-Z under Iris shader packs | exact Voxy 0.2.19-beta + Iris 1.11.4, SHA | client-fixes |
 | `client/voxychat` | client | Voxy errors kept out of chat | Voxy present | client-fixes |
-| `client/justenoughfilters` | client | JEF handler slots under R8-shrunk JEI | exact JEF 3.2.0 + SHA, any JEI | client-fixes |
 | `client/signsfaster` | client | Signs with a blank first line | exact 1.0.3 | client-fixes |
 | `client/diagonalbars` | client | Rotated bars post on diagonal bars | exact Diagonal Blocks 26.2.0 | client-fixes |
 | `client/trashslotsnap` | client | Trash slot re-snapped to current screen size | exact 26.2.0.3 | client-fixes |

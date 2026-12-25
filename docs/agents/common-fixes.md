@@ -110,9 +110,9 @@ Verify (Wilder Delights, Wilder Wild 4.3.x, FrozenLib, Farmer's Delight Refabric
 before the title screen; in game, the Wilder Delights creative tab shows the split coconut icon without a
 `NoSuchFieldError`.
 
-## BetterEnd 26.201.6 knockback (`betterendknockback`)
+## BetterEnd 26.201.7 knockback (`betterendknockback`)
 
-Gate: BetterEnd 26.201.6 exactly; WARNs on any other version.
+Gate: BetterEnd 26.201.7 exactly; WARNs on any other version.
 
 - BetterEnd's `LivingEntityMixin` (priority 200, common, no plugin) stores `source.getEntity()` at
   `hurtServer` HEAD (`be_hurt`), and `be_increaseKnockback` is a `@ModifyArg` on the
@@ -127,7 +127,7 @@ Gate: BetterEnd 26.201.6 exactly; WARNs on any other version.
 
 Verify: copy BetterEnd, BCLib, WorldWeaver and WunderLib into an empty folder and run
 `./gradlew runGameTest` with `JAVA_TOOL_OPTIONS="-Dfabric.addMods=<folder> -Dmixin.debug.export=true"`.
-Startup logs `Enabled the BetterEnd 26.201.6 knockback fix`; `build/run/gameTest/logs/debug.log` shows
+Startup logs `Enabled the BetterEnd 26.201.7 knockback fix`; `build/run/gameTest/logs/debug.log` shows
 `Mixing BetterEndKnockbackMixin ... into net.minecraft.world.entity.LivingEntity`; the exported
 `build/run/gameTest/.mixin.out/class/net/minecraft/world/entity/LivingEntity.class` shows
 `modify$…$betterend$be_increaseKnockback` calling `lampas2$keepBaseKnockback` first. Knockback in a real
