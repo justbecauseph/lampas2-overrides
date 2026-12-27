@@ -56,6 +56,19 @@ registers a listed pack.
 | [Client Projectiles entity ID assignment](#client-projectiles-entity-id-assignment) | Client Projectiles 1.1.2+26.2 | Assigns unique negative client-only entity IDs to Client Projectiles' local projectiles so Minecraft 26.2 does not crash with `Tried to access entity ID before ID assignment` |
 | [Puddles & Floods block-update packet guard](#puddles--floods-block-update-packet-guard) | Puddles & Floods 1.1.6 | Guards `suppressPuddleRemoval` against running on the Netty IO thread or while `Minecraft.level` is `null`, preventing login-time `NullPointerException` disconnects |
 | [Amecs key name off-thread font width guard](#amecs-key-name-off-thread-font-width-guard) | Amecs Key Modifiers 1.0.2+mc26.2-pre-2 (in Amecs 1.6.5+mc26.2-pre-2) | Guards `MixinKeyMapping#getLocalizedName` against calling `Font#width` off the render thread during background search-tree indexing, preventing creative-search and recipe-search crashes |
+| [Raid boss bar NaN and scaled health fix](#raid-boss-bar-nan-and-scaled-health-fix) | Nothing (vanilla + Lithium/LevelledMobs) | Keeps `Raid#totalHealth` synced with post-spawn health scaling and sanitizes non-finite boss bar progress on server and client so `0.0F / 0.0F` (`NaN`) cannot lock a raid bar empty |
+
+## Raid boss bar NaN and scaled health fix
+
+Vanilla `Raid#updateBossbar` (and Lithium's `RaidMixin#onTick`) sets the raid boss bar progress to `Mth.clamp(getHealthOfLivingRaiders() / totalHealth, 0.0F, 1.0F)`. Because `Mth.clamp(Float.NaN, 0.0F, 1.0F)` returns `Float.NaN`, removing the last raider with `removeFromTotalHealth = true` (or subtracting a LevelledMobs-scaled raider's higher HP from the unbuffed base `totalHealth` recorded in `Raid#addWaveMob` before `END_SERVER_TICK` scaling) can drive `totalHealth` to `0.0F` or negative, producing `0.0F / 0.0F = NaN`. Once `ServerBossEvent` sends `NaN` to a client, `LerpingBossEvent#getProgress` (`Mth.lerp(alpha, progress, targetPercent)`) propagates `NaN` permanently across every subsequent update, leaving the raid bar stuck empty (width 0) until the player leaves and re-enters the 96-block raid radius.
+
+The ungated `raidbossbar` (common) and `raidbossbar-client` (client) mixins fix both sides:
+
+- `RaidBossBarMixin` (priority 900, running before Lithium's priority-1000 `RaidMixin#onTick` at `Raid#tick` HEAD) clamps `totalHealth >= 0.0F` on `tick` and `removeFromRaid`, and raises `totalHealth` to `getHealthOfLivingRaiders()` whenever living raiders' health exceeds it (matching LevelledMobs/Apotheosis post-spawn health scaling).
+- `ServerBossEventMixin` sanitizes `ServerBossEvent#setProgress` via `BossBarProgressSanitizer`, mapping non-finite values (`NaN`, `±Infinity`) to `0.0F` and clamping finite values to `[0.0F, 1.0F]`.
+- Client `LerpingBossEventMixin` sanitizes constructor, incoming `setProgress`, and existing `progress`/`targetPercent` fields on `setProgress` and `getProgress`, recovering even if an unpatched server sends `NaN`.
+
+`BossBarProgressSanitizerTest` covers all non-finite and boundary values, and `RaidBossBarGameTests` verifies `ServerBossEvent` `NaN` sanitization, post-spawn scaled health sync on `Raid#tick`, and final `removeFromRaid(..., true)` clamping on a real GameTest server.
 
 ## Amecs key name off-thread font width guard
 

@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.raidbossbar.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"RaidBossBarMixin",
+		"ServerBossEventMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

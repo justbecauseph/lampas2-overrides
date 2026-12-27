@@ -122,6 +122,10 @@
 			"environment": "client"
 		},
 		{
+			"config": "lampas2-overrides.raidbossbar-client.mixins.json",
+			"environment": "client"
+		},
+		{
 			"config": "lampas2-overrides.lootrfastframes.mixins.json"
 		},
 		{
@@ -174,6 +178,9 @@
 		},
 		{
 			"config": "lampas2-overrides.knockoutglide.mixins.json"
+		},
+		{
+			"config": "lampas2-overrides.raidbossbar.mixins.json"
 		}
 	],
 	"depends": {

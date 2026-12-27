@@ -259,6 +259,25 @@ Verification: `QuickCraftCursorSyncGameTests` drives `handleContainerClick` on a
 log `Mixing AbstractContainerMenuMixin from lampas2-overrides.quickcraftcursor.mixins.json`. The ghost itself
 is client-visible only: confirm in game with a stack that showed it (press a slot, move, release).
 
+## Raid boss bar NaN and scaled health (`raidbossbar`, `client/raidbossbar`)
+
+Ungated (vanilla; interacts with Lithium `RaidMixin` and LevelledMobs `END_SERVER_TICK` mob scaling).
+
+- Vanilla `Raid#joinRaid` calls `addWaveMob` (adding base HP to `totalHealth`) before LevelledMobs raises
+  `MAX_HEALTH` and health on `END_SERVER_TICK`, while `removeFromRaid(..., true)` subtracts the mob's
+  current (scaled) `getHealth()`. When `totalHealth` hits `0.0F` with 0 living raiders, `0.0F / 0.0F` is
+  `Float.NaN`, `Mth.clamp(Float.NaN, 0.0F, 1.0F)` returns `Float.NaN`, `ServerBossEvent#setProgress`
+  broadcasts `NaN`, and client `LerpingBossEvent#getProgress` (`Mth.lerp`) stays `NaN` permanently across
+  future updates, pinning the bar at width 0.
+- `RaidBossBarMixin` uses `priority = 900` so its `Raid#tick` HEAD check runs before Lithium's default-1000
+  `RaidMixin#onTick` flush. It keeps `totalHealth >= 0.0F` (on `tick` and `removeFromRaid`) and raises
+  `totalHealth` to `getHealthOfLivingRaiders()` whenever living health exceeds it.
+- `ServerBossEventMixin` sanitizes `ServerBossEvent#setProgress` (catching both vanilla `Raid#updateBossbar`
+  and Lithium's `@Overwrite`/`onTick` without conflicting with Lithium); client `LerpingBossEventMixin`
+  sanitizes construction, updates, and reads for defense in depth.
+
+Verification: `BossBarProgressSanitizerTest` and `RaidBossBarGameTests` (`./gradlew build runGameTest`).
+
 ## Retired: FrozenLib wind compatibility
 
 FrozenLib 3.0 clears `loadedExtensions` during reset and Wilder Wild 4.3 applies cloud sync to its

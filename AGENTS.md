@@ -95,6 +95,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `knockoutglide` | both | No elytra gliding while knocked out by Hardcore Revival | any (pinned 26.2.0.6) | common-fixes |
 | `trinketsdatafix` | common | Trinkets V1460 DFU schema repair | exact 4.1.1 + class SHA | common-fixes |
 | `quickcraftcursor` | common | Cursor item resync held back during a drag placement (ghost cursor item) | ungated (vanilla) | common-fixes |
+| `raidbossbar`, `client/raidbossbar` | both | Raid `totalHealth` sync with post-spawn health scaling and `NaN` boss bar sanitization | ungated (vanilla) | common-fixes |
 | `protocol` | both | `lampas:handshake_*` pack-version handshake; rejects mismatched clients | — | — |
 | `walljumpelytra` | both | Wall-Jump TXF elytra takeoff, grace window, double jumps | any (audited 26.2-1.3.8-fabric) | client-fixes |
 | `client/voxyreversez` | client | Voxy reverse-Z under Iris shader packs | exact Voxy 0.2.19-beta + Iris 1.11.4, SHA | client-fixes |
