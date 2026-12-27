@@ -757,7 +757,7 @@ physical_ranged school with a cooldown above 0 gets `"haste_affected": false` as
 | Spell Engine `rpg_series` (1.10.9+26.2) | cleave, fan_of_knives, flurry, ground_slam, impale, smash, swift_strikes, swipe, thrust, whirlwind |
 | Paladins & Priests (3.1.3.003+26.2) | judgement |
 | Archers (3.1.3.003+26.2) | barrage, entangling_roots, magic_arrow, power_shot, rain_of_arrows |
-| Skill Tree (1.6.2+26.2) | 18 passives: archer tier 1-3, paladin tier 1 and 3, rogue tier 1-3, warrior tier 1 and 3, weapon_bow_passive_1, weapon_swipe_modifier_2 |
+| Skill Tree (1.7.0+26.2) | 18 passives: archer tier 1-3, paladin tier 1 and 3, rogue tier 1-3, warrior tier 1 and 3, weapon_bow_passive_1, weapon_swipe_modifier_2 |
 | Relics (1.4.1+26.2) | 14 procs and uses, including medium_proc_attack_speed, whose own attack speed used to shorten its 45 s cooldown |
 
 `archers:spirit_wolf` already sets `haste_affected: false`, and `rogues:last_stand` is in the health

@@ -41,7 +41,7 @@ the jars actually deployed to the server and Prism instance.
 | Rogues 3.1.3.003+26.2 | `../lampas-server-fabric/mods/rogues-fabric-3.1.3.003+26.2.jar` |
 | Ender Zoology 26.2.0 (`enderzoology`) | `../lampas-server-fabric/mods/EnderZoology-v26.2.0-mc26.2.x-Fabric.jar` (SHA-256 `0f45423a…6bcf9e`, Modrinth `CUQhzQjg` version `ZH7vZ3hL`) |
 | Apothic Enchanting 3.0.5 | `../lampas-pipeline/pack/custom/ApothicEnchanting-26.2-3.0.5.jar` (SHA-256 `c12c0c9b…f2d2`; source of the flat Sharpness definition) |
-| RPG Series spell jars | `../lampas-server-fabric/mods/`: `wizards-`, `paladins-`, `archers-fabric-3.1.3.003+26.2.jar`, `spell_engine-fabric-1.10.9+26.2.jar`, `skill_tree-fabric-1.6.2+26.2.jar`, `relics-fabric-1.4.1+26.2.jar`; pins in `tools/generate_rpg_spell_patches.py` |
+| RPG Series spell jars | `../lampas-server-fabric/mods/`: `wizards-`, `paladins-`, `archers-fabric-3.1.3.003+26.2.jar`, `spell_engine-fabric-1.10.9+26.2.jar`, `skill_tree-fabric-1.7.0+26.2.jar`, `relics-fabric-1.4.1+26.2.jar`; pins in `tools/generate_rpg_spell_patches.py` |
 | Spell Power 1.6.2 | `../lampas-server-fabric/mods/spell_power-fabric-1.6.2+26.2.jar` (`SpellPower.getHaste`, `SpellPower$Result`) |
 | Critical Strike 1.0.6+26.2 | `../lampas-server-fabric/mods/critical_strike-fabric-1.0.6+26.2.jar` (SHA-256 `69872634…1234`, Modrinth version `eozhJvBr`); nests Tiny Config 4.0.1 (`net.tiny_config.ConfigManager`) |
 | Voxy 0.2.19-beta | `../lampas-pipeline/.lampas/cache/modrinth/fxxUqruK/LzyXnE51/voxy-0.2.19-beta.jar`; sources at `../voxy` (commit `02dfb1b7` is the 0.2.19-beta build; upstream branch `263` holds the reverse-Z fix) |

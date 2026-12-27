@@ -2,6 +2,19 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.53
+
+- **Re-pin the 21 `skill_tree_rpgs` RPG Series spell patches to Skill Tree `1.7.0+26.2`.**
+  - Updated `skill_tree_rpgs` from `1.6.2+26.2` to `1.7.0+26.2` (`skill_tree-fabric-1.7.0+26.2.jar`, SHA-256 `48601a94…9a20`) across `RpgSeriesSpellPatches`, `tools/generate_rpg_spell_patches.py`, `tools/rpg-spell-patch-probe/run.py`, `src/test/resources/compatibility-targets.json`, unit/contract tests, `docs/evidence/rpg-spell-patches.manifest.json`, `docs/agents/reference-jars.md`, and `README.md`.
+  - Regenerated the 21 `skill_tree_rpgs` replacements (18 P1 martial cooldowns, 1 FIRE `fire_tier_3_spell_1_modifier_2`, 2 HEAL `paladin_tier_2_spell_2_modifier_2` and `priest_tier_4_spell_2_modifier_1`) and upstream fixtures under `1.7.0+26.2` and removed the superseded `1.6.2+26.2` directories. Three patched upstream spells changed in `1.7.0+26.2` and received updated SHA-256 pins: `archer_tier_2_passive_2` (`f4fb1996…5b49`, ROLL trigger chance removed, cooldown `10.0` → `15.0`), `rogue_tier_2_passive_2` (`018c63c9…a170`, ROLL trigger chance removed, cooldown `10.0` → `15.0`), and `rogue_tier_3_passive_2` (`4eff2587…36c8`, EVASION trigger chance `0.25` → `0.5`). `archer_tier_4_spell_2_modifier_1` (Conjured Arrow) remains unpatched.
+
+  Checks run on 27 Dec 2026:
+  - `python -I tools/generate_rpg_spell_patches.py --mods <temp-mods-170> --check`: 77 replacements (59 P1, 12 D9, 7 both, 2 FIRE, 11 HEAL); all replacements, fixtures, and manifest match the pinned jars.
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 355 unit/contract tests across 61 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `CompatibilityManifestTest` 1/1) and all 24 server GameTests passed; built `build/libs/lampas2-overrides-1.0.53.jar` (SHA-256 `41aa0868…98dbb`).
+  - `.\gradlew.bat test --tests lampas2overrides.resourcefix.RpgSeriesSpellPatchTest "-PserverModsDir=<temp-mods-170>" --rerun-tasks --no-daemon`: 13/13 passed (0 failed, 0 skipped), including `deployedJarsHaveNoUnpatchedMartialCooldownOrApplyLimit`.
+
+  Not checked: dedicated-server `rpg-spell-patch-probe` rerun and live in-game Skill Tree `1.7.0+26.2` runtime.
+
 ## 1.0.52
 
 - **Mark `lootr:item_frame` optional in `fastitemframes:item_frames` tag (`#1`).**

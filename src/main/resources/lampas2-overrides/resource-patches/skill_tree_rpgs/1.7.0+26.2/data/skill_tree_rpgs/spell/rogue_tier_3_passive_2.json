@@ -8,7 +8,7 @@
       {
         "target_override": "CASTER",
         "type": "EVASION",
-        "chance": 0.25
+        "chance": 0.5
       }
     ]
   },
@@ -70,7 +70,8 @@
   "cost": {
     "durability": 0,
     "cooldown": {
-      "duration": 30.0
+      "duration": 30.0,
+      "haste_affected": false
     }
   }
 }

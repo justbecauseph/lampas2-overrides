@@ -58,8 +58,8 @@ JARS = [
      "ced172215b3f5fb4301252d171e26c621fbebcc579fc67bd639fb2d92a8034a2"),
     ("spell_engine-fabric-1.10.9+26.2.jar", "spell_engine", "1.10.9+26.2",
      "bfc258875662071d76c448e603f05f0f519bf3e8a0c32207d232d820cab0ab2a"),
-    ("skill_tree-fabric-1.6.2+26.2.jar", "skill_tree_rpgs", "1.6.2+26.2",
-     "405ff761ba518c87a14d8923f0c8db5f01311b86d58ca78c3e1f2731d3469901"),
+    ("skill_tree-fabric-1.7.0+26.2.jar", "skill_tree_rpgs", "1.7.0+26.2",
+     "48601a944ef087fc0dd73012459f4b5b9bbe5900664de2a485f85e3245779a20"),
     ("relics-fabric-1.4.1+26.2.jar", "relics_rpgs", "1.4.1+26.2",
      "013eae223a352138342e5d629e5fec75ee7f19405b82589435993f403be8469f"),
 ]

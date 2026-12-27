@@ -78,10 +78,10 @@ final class RpgSeriesSpellPatches {
 		wizards.spell("frost_spikes", "50d2d9e0e6d4525a1779178d6f70a1b2254ca22f010493f088d165b74e6aa96a"); // D9 impacts[1] apply_limit 60+4P -> 60+6.5P, no P1 (caster)
 		wizards.spell("frostbolt", "92d85ac73a1441eeb0e8de4871da5bf7bb0cc27d0a682e30c3c6011c14547477"); // D9 impacts[1] apply_limit 100+4P -> 100+6P, no P1 (caster)
 
-		Target skillTree = new Target(register, "skill_tree_rpgs", "1.6.2+26.2", "skill_tree_rpgs"); // skill_tree-fabric-1.6.2+26.2.jar
+		Target skillTree = new Target(register, "skill_tree_rpgs", "1.7.0+26.2", "skill_tree_rpgs"); // skill_tree-fabric-1.7.0+26.2.jar
 		skillTree.spell("archer_tier_1_passive_1", "ba97a94a0e3bc9920d17a44c4a0cec8c3cd7241ba8c5b5cb318e8ac2d1158352");
 		skillTree.spell("archer_tier_2_passive_1", "a660998a1e1645be2d0332b2b4f76264c2768fd1da366ee7965554f6bbedb0c6");
-		skillTree.spell("archer_tier_2_passive_2", "9dce597e94ef2324e8305ed92a29e74344ed15c16ff0f96895ce9297d396cdbf");
+		skillTree.spell("archer_tier_2_passive_2", "f4fb1996ae190175c10da0848d5138f6c5a00ce64f72b21856b56726f2525b49");
 		skillTree.spell("archer_tier_3_passive_1", "76d9925eb3fdbe4404c29db29ec7bbb308aebef7ea94f6cabc354952d7f64b54");
 		skillTree.spell("archer_tier_3_passive_2", "6b98d8eacb90199234a7f29f38673ecb2327d1ea36d02681a3c1ba4747fc44fb");
 		skillTree.spell("fire_tier_3_spell_1_modifier_2", "2544bbb53753ef276caa1488deb430b60010cf39842cc88a8d07219cb36a2ad1"); // Meteor burning ground: impacts[0] damage spell_power_coefficient 0.3 -> 0.12
@@ -90,9 +90,9 @@ final class RpgSeriesSpellPatches {
 		skillTree.spell("paladin_tier_3_passive_2", "87caab49c3b400009198ff4e79541ee5682e6ccba18ff6e574a5b6b161872694");
 		skillTree.spell("priest_tier_4_spell_2_modifier_1", "36b6f9a9573d16a2bfc62265a367c8c207d8d919c625fad426ff15ab48f3091f"); // HEAL impacts[0] 0.1 -> 0.11, target max health
 		skillTree.spell("rogue_tier_1_passive_2", "6ecd5b00ab1598fc2c23d5327cb1c0d493ca91c094f58cc7a72c9b494783524c");
-		skillTree.spell("rogue_tier_2_passive_2", "a13709a6a6d9585f5eab9459e4a03dda0806b64357f303f9c6847d821129cc35");
+		skillTree.spell("rogue_tier_2_passive_2", "018c63c92500bc8d3641c560d17c58a9b07cd0055e03df4d2a5eccc4e1aca170");
 		skillTree.spell("rogue_tier_3_passive_1", "41473ec727c3d2b13ecdf33aadb37bc4bd3a6330725811d87fb0e6432aca9a9f");
-		skillTree.spell("rogue_tier_3_passive_2", "a1ad5617bcb70961ee66a492a777efbacda49ee96f339c5a96f14d98fae1458f");
+		skillTree.spell("rogue_tier_3_passive_2", "4eff25874c265d8290e8e70893bf86bb758accfe63d1922ef4f1b5e4f30936c8");
 		skillTree.spell("warrior_tier_1_passive_1", "754bf09a56688923ff383f72911c97ff7e457bb5f53f3ca41a91d29e6a25262b");
 		skillTree.spell("warrior_tier_1_passive_2", "d95e1f20ea7ea35bd5588ea3e8701c0634f5833e770fe2752febb3fd359cc77d");
 		skillTree.spell("warrior_tier_3_passive_1", "5398782fb1ec3aaedde7cfdc06e0103d67f6e496de5b64f88fe83c8ad664839d");

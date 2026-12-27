@@ -62,7 +62,7 @@ public class RpgSeriesSpellPatchTest {
 		{"paladins-fabric-3.1.3.003+26.2.jar", "paladins", RPG, "f36009e6a60fae66ca195fc9165a2d7a59c92bd55fd75b1e2e18620ffa4fc492"},
 		{"archers-fabric-3.1.3.003+26.2.jar", "archers", RPG, "4ee9c35f54d74f28f742f36a4f0b319d4d3936bc0731bd95cb823c17225db22d"},
 		{"spell_engine-fabric-1.10.9+26.2.jar", "spell_engine", "1.10.9+26.2", "bfc258875662071d76c448e603f05f0f519bf3e8a0c32207d232d820cab0ab2a"},
-		{"skill_tree-fabric-1.6.2+26.2.jar", "skill_tree_rpgs", "1.6.2+26.2", "405ff761ba518c87a14d8923f0c8db5f01311b86d58ca78c3e1f2731d3469901"},
+		{"skill_tree-fabric-1.7.0+26.2.jar", "skill_tree_rpgs", "1.7.0+26.2", "48601a944ef087fc0dd73012459f4b5b9bbe5900664de2a485f85e3245779a20"},
 		{"relics-fabric-1.4.1+26.2.jar", "relics_rpgs", "1.4.1+26.2", "013eae223a352138342e5d629e5fec75ee7f19405b82589435993f403be8469f"},
 	};
 
@@ -74,7 +74,7 @@ public class RpgSeriesSpellPatchTest {
 			"smash", "swift_strikes", "swipe", "thrust", "whirlwind"),
 		spells("paladins", RPG, "paladins", "judgement"),
 		spells("archers", RPG, "archers", "barrage", "entangling_roots", "magic_arrow", "power_shot", "rain_of_arrows"),
-		spells("skill_tree_rpgs", "1.6.2+26.2", "skill_tree_rpgs", "archer_tier_1_passive_1", "archer_tier_2_passive_1",
+		spells("skill_tree_rpgs", "1.7.0+26.2", "skill_tree_rpgs", "archer_tier_1_passive_1", "archer_tier_2_passive_1",
 			"archer_tier_2_passive_2", "archer_tier_3_passive_1", "archer_tier_3_passive_2", "paladin_tier_1_passive_1",
 			"paladin_tier_3_passive_2", "rogue_tier_1_passive_2", "rogue_tier_2_passive_2", "rogue_tier_3_passive_1",
 			"rogue_tier_3_passive_2", "warrior_tier_1_passive_1", "warrior_tier_1_passive_2", "warrior_tier_3_passive_1",
@@ -146,7 +146,7 @@ public class RpgSeriesSpellPatchTest {
 		// Damage spell_power_coefficient x 0.4. Upstream values as read from the deployed jars: Fire Wall 0.8 (0.8 x 0.4 =
 		// 0.32), burning ground 0.3 (0.3 x 0.4 = 0.12; the balance model also uses 0.3).
 		coefficient("wizards", RPG, "data/wizards/spell/fire_wall.json", 0, 0.8, 0.32);
-		coefficient("skill_tree_rpgs", "1.6.2+26.2", "data/skill_tree_rpgs/spell/fire_tier_3_spell_1_modifier_2.json", 0, 0.3, 0.12);
+		coefficient("skill_tree_rpgs", "1.7.0+26.2", "data/skill_tree_rpgs/spell/fire_tier_3_spell_1_modifier_2.json", 0, 0.3, 0.12);
 
 		// HEAL: each heal adds its share s of max health, s x c x max health. PLAIN and BLENDED heals rewrite the impact with
 		// coefficient c x (1 + s), so the heal is c x P + s x c x max health. APPEND keeps the upstream impact and adds
@@ -164,9 +164,9 @@ public class RpgSeriesSpellPatchTest {
 				Kind.APPEND, 0.1, 8.0);
 		heal("relics_rpgs", "1.4.1+26.2", "data/relics_rpgs/spell/greater_perk_heal_danger.json", -1, 0, 0.3, 0.03, false,
 				Kind.APPEND, 0.1, 10.0);
-		heal("skill_tree_rpgs", "1.6.2+26.2", "data/skill_tree_rpgs/spell/priest_tier_4_spell_2_modifier_1.json", -1, 0, 0.1, 0.11,
+		heal("skill_tree_rpgs", "1.7.0+26.2", "data/skill_tree_rpgs/spell/priest_tier_4_spell_2_modifier_1.json", -1, 0, 0.1, 0.11,
 				true, Kind.PLAIN, 0.1);
-		heal("skill_tree_rpgs", "1.6.2+26.2", "data/skill_tree_rpgs/spell/paladin_tier_2_spell_2_modifier_2.json", 0, 0, 0.25,
+		heal("skill_tree_rpgs", "1.7.0+26.2", "data/skill_tree_rpgs/spell/paladin_tier_2_spell_2_modifier_2.json", 0, 0, 0.25,
 				0.275, false, Kind.BLENDED, 0.1);
 	}
 
@@ -494,7 +494,7 @@ public class RpgSeriesSpellPatchTest {
 			{"paladins", RPG, "3.1.3.3+26.2", "data/paladins/spell/judgement.json"},
 			{"archers", RPG, "3.1.3.3+26.2", "data/archers/spell/power_shot.json"},
 			{"spell_engine", "1.10.9+26.2", "1.10.9+26.2", "data/rpg_series/spell/flurry.json"},
-			{"skill_tree_rpgs", "1.6.2+26.2", "1.6.2+26.2", "data/skill_tree_rpgs/spell/warrior_tier_3_passive_2.json"},
+			{"skill_tree_rpgs", "1.7.0+26.2", "1.7.0+26.2", "data/skill_tree_rpgs/spell/warrior_tier_3_passive_2.json"},
 			{"relics_rpgs", "1.4.1+26.2", "1.4.1+26.2", "data/relics_rpgs/spell/medium_proc_attack_speed.json"},
 		};
 		for (String[] sample : samples) {
