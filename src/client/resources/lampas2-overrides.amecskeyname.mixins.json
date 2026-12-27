@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.client.amecskeyname.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.client.amecskeyname.AmecsKeyNameMixinPlugin",
+	"client": [
+		"AmecsKeyMappingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

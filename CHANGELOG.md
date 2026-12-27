@@ -2,6 +2,18 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.54
+
+- **Guard Amecs Key Modifiers `1.0.2+mc26.2-pre-2`'s `MixinKeyMapping#getLocalizedName` against calling `Font#width` off the render thread.**
+  - Amecs Key Modifiers (`amecs_key_modifiers` `1.0.2+mc26.2-pre-2`, nested inside `amecs-bundle-1.6.5+mc26.2-pre-2.jar`, Modrinth `rcLriA4v` version `amSqflWR`, outer SHA-256 `717d51cf…860a`, nested SHA-256 `c41f4202…cfaa`) injects at `@At("TAIL")` of `KeyMapping#getTranslatedKeyMessage()` and unconditionally calls `Minecraft.getInstance().font.width(fullName)` in its prefix-shortening loop. When `SessionSearchTrees#updateCreativeTooltips` (or `updateRecipes`) builds search trees on `ForkJoinPool.commonPool` and any item tooltip queries a keybind name (such as Rechiseled's `ChiselItem`), any unbaked glyph triggers `FontTexture#add` → `GlCommandEncoder#copyBufferToTexture` → `RenderSystem.assertOnRenderThread()`, throwing `IllegalStateException: Rendersystem called from wrong thread` and permanently failing the session's search tree so typing in creative search leaves the grid unfiltered.
+  - Added client-only `AmecsKeyNameMixinPlugin` (exact gate on `amecs_key_modifiers` `1.0.2+mc26.2-pre-2`; WARNs on other versions; silent when absent), `AmecsKeyNameGuard`, and `AmecsKeyMappingMixin` (`priority = 1500`, MixinSquared `@TargetHandler` + MixinExtras `@WrapOperation` on `Font#width(FormattedText)I`) returning `0` whenever `instance == null || !RenderSystem.isOnRenderThread()`. Off-thread callers keep the full `WIDEST` keybind text without touching `Font` or `RenderSystem`; render-thread callers keep normal Controls-screen shrinking.
+
+  Checks run on 27 Dec 2026:
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 362 unit/contract tests across 63 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `AmecsKeyNameGuardTest` 2/2 and `AmecsKeyNameContractTest` 5/5 against `amSqflWR`) and all 24 server GameTests passed; built `build/libs/lampas2-overrides-1.0.54.jar` (SHA-256 `4952c14a…580`).
+  - Dev-client weaving (`runClient` with Fabric API `0.161.2+26.2`, Amecs `1.6.5+mc26.2-pre-2`, and `-Dmixin.debug.export=true`): startup logged `Enabled the Amecs Key Modifiers 1.0.2+mc26.2-pre-2 off-thread font width guard`, `AmecsKeyMappingMixin` applied into `KeyMapping` with zero errors, and `javap` on the exported `KeyMapping.class` confirmed `handler$zjo000$amecs_key_modifiers$getLocalizedName` invokes `wrapOperation$zne000$lampas2-overrides$lampas2$guardOffThreadFontWidth` around `Font#width`.
+
+  Not checked: live full-pack creative item search, recipe-book search, and Controls-screen rendering.
+
 ## 1.0.53
 
 - **Re-pin the 21 `skill_tree_rpgs` RPG Series spell patches to Skill Tree `1.7.0+26.2`.**

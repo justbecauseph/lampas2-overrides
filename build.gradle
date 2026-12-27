@@ -131,6 +131,10 @@ dependencies {
 	// through MixinSquared, so nothing from Puddles & Floods is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:xeRVd78z:${project.puddleflood_version}") { transitive = false }
 
+	// AmecsKeyNameContractTest reads the nested amecs-key-modifiers jar inside the pinned Amecs bundle. The mixin targets
+	// MixinKeyMapping#getLocalizedName by string through MixinSquared, so nothing from Amecs is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:rcLriA4v:${project.amecs_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
