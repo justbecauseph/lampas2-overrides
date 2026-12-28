@@ -133,6 +133,34 @@ Startup logs `Enabled the BetterEnd 26.201.7 knockback fix`; `build/run/gameTest
 `modify$…$betterend$be_increaseKnockback` calling `lampas2$keepBaseKnockback` first. Knockback in a real
 hit is not covered by any test.
 
+## BetterNether 26.201.7 entity attributes (`betternetherattributes`)
+
+Gate: BetterNether 26.201.7 exactly; WARNs on any other version.
+
+- `EntityNagaProjectile` (`betternether:naga_projectile`) extends `net.minecraft.world.entity.Mob`
+  (`LivingEntity`). Unlike BetterNether's six regular mobs, which call
+  `FabricDefaultAttributeRegistry.register`, `NetherEntities.register()` calls
+  `NetherEntities.registerEntity("naga_projectile", NAGA_PROJECTILE)` →
+  `registerEntity(String, EntityType, AttributeSupplier)`, storing `Mob.createMobAttributes().build()` in
+  BetterNether's private `NetherEntities.ATTRIBUTES` map while `DefaultAttributeRegistryMixin` short-circuits
+  `DefaultAttributes#getSupplier` and `hasSupplier` at HEAD.
+- Because `NetherEntities.ATTRIBUTES` never enters `DefaultAttributes.SUPPLIERS`,
+  `FabricDefaultAttributeRegistry.MODIFY` listeners (`ApothicAttributesFabric`, `ApothicEnchantingFabric`)
+  never modify `betternether:naga_projectile`. When another projectile (such as a Ghast `LargeFireball` or
+  arrow) hits a Naga projectile mid-air, `PlaceboEvents.PROJECTILE_IMPACT` passes it as a `LivingEntity` to
+  `ProjectileImpactEvents#dodgeProjectile`, which threw
+  `IllegalArgumentException: Can't find attribute apothic_attributes:dodge_chance`.
+- `NetherEntitiesMixin` redirects the `Map#put` inside
+  `NetherEntities#registerEntity(String, EntityType, AttributeSupplier)` to
+  `FabricDefaultAttributeRegistry.register(entityType, supplier)`, leaving `NetherEntities.ATTRIBUTES` empty
+  so `DefaultAttributes` owns the supplier and `FabricDefaultAttributeRegistry.MODIFY` augments it.
+
+Verify: `BetterNetherAttributesContractTest` checks `EntityNagaProjectile`'s superclass, the
+`NetherEntities#register` → `registerEntity` call chain, `DefaultAttributeRegistryMixin`, and our `@Redirect`
+descriptor (`./gradlew test`). With BetterNether, BCLib, WorldWeaver and WunderLib loaded, startup logs
+`Enabled the BetterNether 26.201.7 entity attribute registration fix` and `NetherEntitiesMixin` applies
+during `BetterNether#onInitialize`.
+
 ## Thrown-trident crits (`tridentcrits`)
 
 Gate: Critical Strike present, any version; member contract pinned to 1.0.6+26.2.

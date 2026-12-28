@@ -92,6 +92,9 @@ dependencies {
 	// BetterEndKnockbackContractTest reads BetterEnd 26.201.7's LivingEntityMixin and mixin config. The fix binds no BetterEnd
 	// class at compile time (MixinSquared targets the handler by name), so nothing is compile-only or bundled.
 	testRuntimeOnly("maven.modrinth:gc8OEnCC:${project.betterend_version}") { transitive = false }
+	// BetterNetherAttributesContractTest reads BetterNether 26.201.7's NetherEntities and DefaultAttributeRegistryMixin. The
+	// mixin names NetherEntities only by string, so nothing from BetterNether is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:MpzVLzy5:${project.betternether_version}") { transitive = false }
 	// DefaultPacksContractTest reads Fabric API's built-in pack registration path and the pack IDs that Continuity,
 	// Elytra Contrails and More Bed Variants register, from the versions the pack ships. None of them is bundled.
 	testRuntimeOnly(fabricApi.module("fabric-resource-loader-v1", project.fabric_api_version)) { transitive = false }

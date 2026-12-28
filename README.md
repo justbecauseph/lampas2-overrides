@@ -1304,6 +1304,25 @@ knockback is dealt on the server. `BetterEndKnockbackContractTest` reads the pin
 `@ModifyArg` target and argument, that it still reads the main-hand item's knockback, that the mixin is in BetterEnd's
 common mixin config, and that this mixin's priority is above BetterEnd's.
 
+## BetterNether Naga projectile attributes
+
+BetterNether 26.201.7 implements `betternether:naga_projectile` (`EntityNagaProjectile`) as a subclass of `Mob`
+(`LivingEntity`), so projectile collision checks treat it as a living target. While BetterNether registers its six regular
+mobs through `FabricDefaultAttributeRegistry.register`, `NetherEntities#register` registers `naga_projectile` through a
+separate `NetherEntities#registerEntity` helper that puts `Mob.createMobAttributes().build()` into a private
+`NetherEntities.ATTRIBUTES` map and intercepts `DefaultAttributes#getSupplier` at HEAD via `DefaultAttributeRegistryMixin`.
+Because that supplier never enters `DefaultAttributes.SUPPLIERS`, `FabricDefaultAttributeRegistry.MODIFY` callbacks (such
+as Apothic Attributes and Apothic Enchanting) never run on `betternether:naga_projectile`, crashing the server with
+`IllegalArgumentException: Can't find attribute apothic_attributes:dodge_chance` when another projectile (such as a Ghast
+fireball) collides with a Naga projectile mid-air.
+
+`NetherEntitiesMixin` redirects the `Map#put` inside `NetherEntities#registerEntity(String, EntityType, AttributeSupplier)`
+to `FabricDefaultAttributeRegistry.register`, leaving `NetherEntities.ATTRIBUTES` empty so `DefaultAttributes` owns the
+supplier and `FabricDefaultAttributeRegistry.MODIFY` adds every shared living-entity attribute to `betternether:naga_projectile`.
+Common-side and gated on the exact BetterNether version 26.201.7 (another version logs a WARN and is left alone);
+`BetterNetherAttributesContractTest` pins `EntityNagaProjectile`'s superclass, the `NetherEntities` registration chain,
+`DefaultAttributeRegistryMixin`, and the redirect contract.
+
 ## Figura ↔ ReplayMod
 
 ### Why a bridge is needed

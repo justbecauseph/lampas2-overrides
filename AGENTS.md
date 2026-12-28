@@ -91,6 +91,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `illagerblabber` | common | Voice-registry leak | exact 1.1.0 + SHA | common-fixes |
 | `wilderdelights` | common | Creative tab icon under Wilder Wild 4.3 | exact 1.0.0-26.2 | common-fixes |
 | `betterendknockback` | common | Weapon Attack Knockback added to base knockback | exact 26.201.7 | common-fixes |
+| `betternetherattributes` | common | `betternether:naga_projectile` registered through `FabricDefaultAttributeRegistry` | exact 26.201.7 | common-fixes |
 | `tridentcrits` | common | Critical Strike crits for thrown tridents | any (pinned 1.0.6+26.2) | common-fixes |
 | `knockoutglide` | both | No elytra gliding while knocked out by Hardcore Revival | any (pinned 26.2.0.6) | common-fixes |
 | `trinketsdatafix` | common | Trinkets V1460 DFU schema repair | exact 4.1.1 + class SHA | common-fixes |

@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.betternetherattributes.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.betternetherattributes.BetterNetherAttributesMixinPlugin",
+	"mixins": [
+		"NetherEntitiesMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
