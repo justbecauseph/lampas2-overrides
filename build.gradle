@@ -138,6 +138,10 @@ dependencies {
 	// MixinKeyMapping#getLocalizedName by string through MixinSquared, so nothing from Amecs is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:rcLriA4v:${project.amecs_version}") { transitive = false }
 
+	// ClutteredContractTest reads the pinned Cluttered jar. The mixins name Cluttered classes only by string, so nothing
+	// from Cluttered is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:lkSv4ZVS:${project.cluttered_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
@@ -179,6 +183,8 @@ dependencies {
 	gametestCompileOnly("maven.modrinth:HqKoXaXz:${project.hardcore_revival_version}") { transitive = false }
 	gametestRuntimeOnly("maven.modrinth:HqKoXaXz:${project.hardcore_revival_version}") { transitive = false }
 	gametestRuntimeOnly("maven.modrinth:MBAkmtvl:${project.balm_version}") { transitive = false }
+	// ClutteredGameTests runs with the real Cluttered jar to verify HandDrillItem guards and ChairEntity/ChairBlock fixes.
+	gametestRuntimeOnly("maven.modrinth:lkSv4ZVS:${project.cluttered_version}") { transitive = false }
 }
 
 def gameTestReportFile = layout.buildDirectory.file('test-results/gameTest/TEST-lampas2-overrides-gametest.xml')

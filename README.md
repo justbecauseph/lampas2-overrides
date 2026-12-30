@@ -1453,3 +1453,23 @@ only the recorded zero-level removals, alongside version/hash/missing-resource g
 Automated tests and packaging are verified; live structure placement remains unverified.
 This prevents malformed items in subsequently loaded templates; it does not restore items
 already lost from saved chests. Deployment is a separate step.
+
+## Cluttered hand-drill safety and chair lifecycle
+
+When `cluttered` (Unofficial Fabric Port, audited on `3.0.3-26.2.x-0.1.2-fabric-unofficial`, Modrinth
+`lkSv4ZVS` version `7aLjdFVC`) is installed, `lampas2-overrides.cluttered.mixins.json` applies three
+common-side fixes:
+
+1. **`HandDrillItem` guard (`HandDrillItemMixin`):** Upstream calls `Level#setBlock` directly without
+   permission or block-type checks. The guard enforces `Player#mayBuild`, `Level#mayInteract`, and
+   `Player#mayUseItemAt`, refuses unbreakable blocks (`destroySpeed < 0`), and blocks crouch-rotation of
+   doors, double chests, extended/head/moving pistons, and non-Cluttered block entities.
+2. **`ChairEntity` persistence and orphan cleanup (`ChairEntityMixin`):** Persists `CHAIR_POS` across
+   reloads (`lampas2_chair_x/y/z` with nearby-chair fallback), cancels `clearChair()` on the client or
+   when `CHAIR_POS` is distant (preventing client-side `(0, 0, 0)` block mutations), and discards
+   unseated or broken chairs on server ticks (`tickCount >= 2`).
+3. **`ChairBlock` / `MultiblockChair` stale-occupied self-heal (`ChairBlockMixin`):** Clears stale
+   `OCCUPIED=true` state on right-click when no live seated `ChairEntity` exists at the chair.
+
+Verified by `ClutteredContractTest` (ASM contract against the pinned JAR) and `ClutteredGameTests`
+(headless server GameTest with the real Cluttered JAR).

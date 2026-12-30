@@ -306,6 +306,28 @@ Ungated (vanilla; interacts with Lithium `RaidMixin` and LevelledMobs `END_SERVE
 
 Verification: `BossBarProgressSanitizerTest` and `RaidBossBarGameTests` (`./gradlew build runGameTest`).
 
+## Cluttered hand drill and chair lifecycle (`cluttered`)
+
+Gate: `cluttered` mod present, any version; audited on `3.0.3-26.2.x-0.1.2-fabric-unofficial` (Modrinth
+`lkSv4ZVS` version `7aLjdFVC`, SHA-256 `2afc58a1...341f0`) and WARNs on any other version.
+
+- **`HandDrillItemMixin`:** Upstream `HandDrillItem#useOn` calls `Level#setBlock` directly without checking
+  `Player#mayBuild`, `Level#mayInteract`, `Player#mayUseItemAt`, or block breakability/structure. The HEAD
+  inject returns `PASS` in Adventure/Spectator mode, outside interact permission (spawn protection), on
+  unbreakable blocks (`destroySpeed < 0`), and when crouch-rotating doors, double chests, active/head/moving
+  pistons, or non-Cluttered block entities.
+- **`ChairEntityMixin`:** Upstream `ChairEntity` leaves `addAdditionalSaveData` and `readAdditionalSaveData`
+  empty (losing `CHAIR_POS` across reloads), invokes `clearChair()` on the client where `CHAIR_POS` is
+  `(0, 0, 0)`, and never overrides `tick()` to clean up unseated or broken chairs. The mixin persists
+  `lampas2_chair_x/y/z` (with nearby-chair inference for legacy entities), cancels `clearChair()` on the
+  client or when `CHAIR_POS` is distant, and overrides `tick()` to eject/clear/discard unseated or broken
+  chairs after `tickCount >= 2`.
+- **`ChairBlockMixin`:** Wraps `ChairBlock#useItemOn` and `MultiblockChair#useItemOn` with `@WrapMethod` to
+  clear stale `OCCUPIED=true` state when no live seated `ChairEntity` is present in the chair's AABB, so a
+  crashed/uncleanly-vacated chair seats on the first click.
+
+Verification: `ClutteredContractTest` and `ClutteredGameTests` (`./gradlew build runGameTest`).
+
 ## Retired: FrozenLib wind compatibility
 
 FrozenLib 3.0 clears `loadedExtensions` during reset and Wilder Wild 4.3 applies cloud sync to its

@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "lampas2overrides.cluttered.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.cluttered.ClutteredMixinPlugin",
+	"mixins": [
+		"HandDrillItemMixin",
+		"ChairEntityMixin",
+		"ChairBlockMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

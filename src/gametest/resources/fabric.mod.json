@@ -14,7 +14,8 @@
 			"lampas2overrides.walljumpelytra.WallJumpElytraGameTests",
 			"lampas2overrides.quickcraftcursor.QuickCraftCursorSyncGameTests",
 			"lampas2overrides.knockoutglide.KnockoutGlideGameTests",
-			"lampas2overrides.raidbossbar.RaidBossBarGameTests"
+			"lampas2overrides.raidbossbar.RaidBossBarGameTests",
+			"lampas2overrides.cluttered.ClutteredGameTests"
 		]
 	},
 	"depends": {
@@ -28,6 +29,7 @@
 		"magic_vibe_decorations": "*",
 		"eclipsescustomname": "*",
 		"walljump": "*",
-		"hardcorerevival": "*"
+		"hardcorerevival": "*",
+		"cluttered": "*"
 	}
 }
