@@ -142,6 +142,10 @@ dependencies {
 	// from Cluttered is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:lkSv4ZVS:${project.cluttered_version}") { transitive = false }
 
+	// UmbrellasContractTest reads the pinned Umbrellas jar. The mixin names UmbrellaUtils only by string, so nothing
+	// from Umbrellas is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:dgTb67Ox:${project.umbrellas_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
@@ -185,6 +189,10 @@ dependencies {
 	gametestRuntimeOnly("maven.modrinth:MBAkmtvl:${project.balm_version}") { transitive = false }
 	// ClutteredGameTests runs with the real Cluttered jar to verify HandDrillItem guards and ChairEntity/ChairBlock fixes.
 	gametestRuntimeOnly("maven.modrinth:lkSv4ZVS:${project.cluttered_version}") { transitive = false }
+	// UmbrellasGameTests runs with the real Umbrellas and PneumonoCore jars to verify unloaded-chunk guards in UmbrellaUtils.
+	gametestCompileOnly("maven.modrinth:dgTb67Ox:${project.umbrellas_version}") { transitive = false }
+	gametestRuntimeOnly("maven.modrinth:dgTb67Ox:${project.umbrellas_version}") { transitive = false }
+	gametestRuntimeOnly("maven.modrinth:ZLKQjA7t:${project.pneumonocore_version}") { transitive = false }
 }
 
 def gameTestReportFile = layout.buildDirectory.file('test-results/gameTest/TEST-lampas2-overrides-gametest.xml')

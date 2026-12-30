@@ -2,6 +2,17 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.59
+
+- **Guard Umbrellas `1.4.4`'s `UmbrellaUtils` against synchronously loading unloaded or still-generating chunks.**
+  - Umbrellas `1.4.4` (`umbrellas`, `umbrellas-1.4.4+26.2+A.jar`, Modrinth `dgTb67Ox` version `Z8GYHxx5`, SHA-256 `b664d460…511c`) hooks `Level#canSeeSky(BlockPos)` via `UmbrellaSkylightMixin` and calls `UmbrellaUtils#isUnderUmbrella`, which iterates a 5×11×5 volume (275 positions) calling `Level#getBlockEntity(BlockPos)` without checking chunk residency. Near unloaded or still-loading chunk edges, that forces `Level#getChunkAt` → `ServerChunkCache#getChunkBlocking` (`managedBlock`), stalling the server thread (observed at 224 ms in Window 6 and 336 ms total in Spark profile `G9LnxUweIi`). `UmbrellaUtils#getShelteredHeight` (3×12×3 `getBlockEntity` scan) and `UmbrellaUtils#getHeightInSmoke` (vertical `getBlockState` scan along one chunk column) have the same unguarded access.
+  - Added common-side `UmbrellasMixinPlugin` (exact gate on declared `umbrellas` version `1.4.4`; WARNs on other versions and stays disabled; silent when absent), `UmbrellaChunkGuard` (checking `ChunkSource#getChunkNow(chunkX, chunkZ) != null` rather than `Level#isLoaded` / `hasChunk`, avoiding `getChunkBlocking` even while an async chunk load/generation holds a `FULL` ticket), and `UmbrellaUtilsMixin` (`@WrapOperation` on `Level#getBlockEntity` in `isUnderUmbrella` and `getShelteredHeight`; `@Inject` at `HEAD` of `getHeightInSmoke` returning `-1` when the column chunk is invalid or not loaded, preserving smoke checks for entities gliding above `maxY` over a loaded campfire).
+
+  Checks run on 30 Dec 2026:
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 386 unit/contract tests across 69 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `UmbrellasContractTest` 6/6 against `Z8GYHxx5`) and all 30 server GameTests (including `UmbrellasGameTests` 2/2 with real Umbrellas `1.4.4` and PneumonoCore `1.3.1` JARs) passed; `build/run/gameTest/logs/debug.log` confirmed `Enabled the Umbrellas 1.4.4 unloaded-chunk guard` and `Mixing UmbrellaUtilsMixin from lampas2-overrides.umbrellas.mixins.json into net.pneumono.umbrellas.util.UmbrellaUtils`; built `build/libs/lampas2-overrides-1.0.59.jar` (SHA-256 `91b113f6…4c5c8`).
+
+  Not checked: live production server telemetry near chunk edges after deployment and live client rain-shelter rendering.
+
 ## 1.0.57
 
 - **Figura `0.1.6-rc.1+26.2` (`5ac92281`) replay lazy-NBT reload, WalksyLib `2.0.12+26.2`, and Elytra Contrails `1.6.91-26.2` pack-update audit.**

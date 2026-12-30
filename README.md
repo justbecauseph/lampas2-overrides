@@ -57,6 +57,8 @@ registers a listed pack.
 | [Puddles & Floods block-update packet guard](#puddles--floods-block-update-packet-guard) | Puddles & Floods 1.1.6 | Guards `suppressPuddleRemoval` against running on the Netty IO thread or while `Minecraft.level` is `null`, preventing login-time `NullPointerException` disconnects |
 | [Amecs key name off-thread font width guard](#amecs-key-name-off-thread-font-width-guard) | Amecs Key Modifiers 1.0.2+mc26.2-pre-2 (in Amecs 1.6.5+mc26.2-pre-2) | Guards `MixinKeyMapping#getLocalizedName` against calling `Font#width` off the render thread during background search-tree indexing, preventing creative-search and recipe-search crashes |
 | [Raid boss bar NaN and scaled health fix](#raid-boss-bar-nan-and-scaled-health-fix) | Nothing (vanilla + Lithium/LevelledMobs) | Keeps `Raid#totalHealth` synced with post-spawn health scaling and sanitizes non-finite boss bar progress on server and client so `0.0F / 0.0F` (`NaN`) cannot lock a raid bar empty |
+| [Cluttered hand-drill safety and chair lifecycle](#cluttered-hand-drill-safety-and-chair-lifecycle) | Cluttered (any version; audited on 3.0.3-26.2.x-0.1.2-fabric-unofficial) | Enforces build/interact/block-type guards on `HandDrillItem`, persists `ChairEntity` positions and cleans up orphans, and self-heals stale `OCCUPIED` chairs |
+| [Umbrellas unloaded-chunk guard](#umbrellas-unloaded-chunk-guard) | Umbrellas 1.4.4 | Prevents `UmbrellaUtils` (`isUnderUmbrella`, `getShelteredHeight`, `getHeightInSmoke`) from synchronously loading unloaded or still-generating chunks |
 
 ## Raid boss bar NaN and scaled health fix
 
@@ -1473,3 +1475,31 @@ common-side fixes:
 
 Verified by `ClutteredContractTest` (ASM contract against the pinned JAR) and `ClutteredGameTests`
 (headless server GameTest with the real Cluttered JAR).
+
+## Umbrellas unloaded-chunk guard
+
+Umbrellas **1.4.4** (`umbrellas`, shipped as `umbrellas-1.4.4+26.2+A.jar`) hooks `Level#canSeeSky(BlockPos)` via
+`UmbrellaSkylightMixin` and calls `UmbrellaUtils#isUnderUmbrella`, which loops over a 5×11×5 volume (275 block
+positions) calling `Level#getBlockEntity(BlockPos)` without checking whether each position's chunk is loaded. Near
+unloaded or still-generating chunk edges, `Level#getBlockEntity` calls `Level#getChunkAt` →
+`ServerChunkCache#getChunkBlocking` (`managedBlock`), synchronously stalling the server thread. The sibling methods
+`UmbrellaUtils#getShelteredHeight` (3×12×3 `Level#getBlockEntity` loop) and `UmbrellaUtils#getHeightInSmoke` (vertical
+`Level#getBlockState` loop along one chunk column) share the same unguarded pattern.
+
+The common-side `UmbrellasMixinPlugin` applies `UmbrellaUtilsMixin` only when `umbrellas` is installed at declared
+version `1.4.4` (any other version logs a `WARN` and stays unpatched; an absent mod is silent):
+
+- Wraps `Level#getBlockEntity(BlockPos)` in both `isUnderUmbrella` and `getShelteredHeight` via `@WrapOperation`,
+  returning `null` whenever `!level.isInValidBounds(pos)` or `level.getChunkSource().getChunkNow(chunkX, chunkZ) == null`.
+- Injects at `@At("HEAD")` of `getHeightInSmoke(Level, BlockPos, int, boolean)` and returns `-1` whenever the horizontal
+  chunk column `(chunkX, chunkZ)` is invalid or `getChunkNow(chunkX, chunkZ) == null` (leaving vertical build-height
+  checks to `Level#getBlockState` so entities gliding above max build height over a campfire in a loaded chunk still
+  receive smoke boosting).
+
+Using `ChunkSource#getChunkNow(int, int)` instead of `Level#isLoaded` / `ChunkSource#hasChunk` avoids blocking even when
+a `ChunkHolder` already holds a `FULL` ticket while async chunk loading or generation is still in flight. Loaded chunks
+retain normal umbrella shelter and smoke-boost behavior.
+
+Verified by `UmbrellasContractTest` (ASM bytecode contract against the pinned `Z8GYHxx5` JAR) and `UmbrellasGameTests`
+(headless server GameTest with the real Umbrellas `1.4.4` and PneumonoCore `1.3.1` JARs). Live production server
+telemetry under player movement near chunk edges remains to be confirmed after deployment.

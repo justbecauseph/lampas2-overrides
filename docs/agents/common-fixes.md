@@ -328,6 +328,33 @@ Gate: `cluttered` mod present, any version; audited on `3.0.3-26.2.x-0.1.2-fabri
 
 Verification: `ClutteredContractTest` and `ClutteredGameTests` (`./gradlew build runGameTest`).
 
+## Umbrellas 1.4.4 unloaded-chunk guard (`umbrellas`)
+
+Gate: `umbrellas` exact declared version `1.4.4` (`umbrellas-1.4.4+26.2+A.jar`, Modrinth `dgTb67Ox` version
+`Z8GYHxx5`, SHA-256 `b664d460…511c`); WARNs on any other version and stays disabled; silent when absent.
+
+- Upstream `UmbrellaSkylightMixin` mixes into `Level#canSeeSky(BlockPos)` and calls
+  `UmbrellaUtils#isUnderUmbrella(Level, BlockPos, boolean)`, which scans 5×11×5 positions via unguarded
+  `Level#getBlockEntity(BlockPos)`. Near unloaded or still-generating chunk edges, `Level#getChunkAt` triggers
+  `ServerChunkCache#getChunkBlocking` (`managedBlock`), stalling the server thread (224 ms in a single Spark window on
+  2026-12-30). `UmbrellaUtils#getShelteredHeight(Level, int, int, int)` (3×12×3 `getBlockEntity` loop) and
+  `UmbrellaUtils#getHeightInSmoke(Level, BlockPos, int, boolean)` (vertical `getBlockState` loop along `pos.below(i)`)
+  have the same unguarded access.
+- `UmbrellaChunkGuard` checks `ChunkSource#getChunkNow(chunkX, chunkZ) != null` rather than `Level#isLoaded` /
+  `ChunkSource#hasChunk`. On `ServerChunkCache`, `hasChunk` returns `!chunkAbsent(holder, FULL)`, which is `true` while
+  a chunk is still loading/generating asynchronously; `getChunkNow` returns non-null only when the chunk is already at
+  `ChunkStatus.FULL` on the server main thread without adding tickets or blocking (and returns the loaded chunk or
+  `null` on `ClientChunkCache`).
+- `UmbrellaUtilsMixin` wraps `Level#getBlockEntity` in `isUnderUmbrella` and `getShelteredHeight` via `@WrapOperation`
+  (checking `isInValidBounds(pos)` + `getChunkNow`), and injects at `getHeightInSmoke` HEAD returning `-1` when the
+  horizontal column chunk is not valid or not loaded (omitting vertical `isInValidBounds` so entities gliding above
+  `maxY` over a loaded campfire keep smoke boosting).
+
+Verification: `UmbrellasContractTest` (ASM against `Z8GYHxx5`) and `UmbrellasGameTests` (headless server GameTest with
+real Umbrellas `1.4.4` and PneumonoCore `1.3.1` JARs; `build/run/gameTest/logs/debug.log` logs `Enabled the Umbrellas
+1.4.4 unloaded-chunk guard` and `Mixing UmbrellaUtilsMixin from lampas2-overrides.umbrellas.mixins.json into
+net.pneumono.umbrellas.util.UmbrellaUtils`).
+
 ## Retired: FrozenLib wind compatibility
 
 FrozenLib 3.0 clears `loadedExtensions` during reset and Wilder Wild 4.3 applies cloud sync to its

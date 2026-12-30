@@ -15,7 +15,8 @@
 			"lampas2overrides.quickcraftcursor.QuickCraftCursorSyncGameTests",
 			"lampas2overrides.knockoutglide.KnockoutGlideGameTests",
 			"lampas2overrides.raidbossbar.RaidBossBarGameTests",
-			"lampas2overrides.cluttered.ClutteredGameTests"
+			"lampas2overrides.cluttered.ClutteredGameTests",
+			"lampas2overrides.umbrellas.UmbrellasGameTests"
 		]
 	},
 	"depends": {
@@ -30,6 +31,7 @@
 		"eclipsescustomname": "*",
 		"walljump": "*",
 		"hardcorerevival": "*",
-		"cluttered": "*"
+		"cluttered": "*",
+		"umbrellas": "*"
 	}
 }

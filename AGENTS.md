@@ -98,6 +98,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `quickcraftcursor` | common | Cursor item resync held back during a drag placement (ghost cursor item) | ungated (vanilla) | common-fixes |
 | `raidbossbar`, `client/raidbossbar` | both | Raid `totalHealth` sync with post-spawn health scaling and `NaN` boss bar sanitization | ungated (vanilla) | common-fixes |
 | `cluttered` | common | Cluttered `HandDrillItem` permission/block guard, `ChairEntity` persistence & orphan cleanup, `ChairBlock` stale-occupied self-heal | any (audited 3.0.3-26.2.x-0.1.2-fabric-unofficial) | common-fixes |
+| `umbrellas` | common | Umbrellas `UmbrellaUtils` unloaded-chunk guard (`isUnderUmbrella`, `getShelteredHeight`, `getHeightInSmoke`) | exact 1.4.4 | common-fixes |
 | `protocol` | both | `lampas:handshake_*` pack-version handshake; rejects mismatched clients | — | — |
 | `walljumpelytra` | both | Wall-Jump TXF elytra takeoff, grace window, double jumps | any (audited 26.2-1.3.8-fabric) | client-fixes |
 | `client/voxyreversez` | client | Voxy reverse-Z under Iris shader packs | exact Voxy 0.2.19-beta + Iris 1.11.4, SHA | client-fixes |

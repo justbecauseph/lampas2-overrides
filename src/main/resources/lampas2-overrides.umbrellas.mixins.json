@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.umbrellas.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.umbrellas.UmbrellasMixinPlugin",
+	"mixins": [
+		"UmbrellaUtilsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
