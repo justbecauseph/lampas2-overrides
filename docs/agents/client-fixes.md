@@ -258,6 +258,16 @@ Gate: `amecs_key_modifiers` `1.0.2+mc26.2-pre-2` exactly (nested two levels deep
 Tests: `AmecsKeyNameGuardTest` (all 4 boolean combinations) and `AmecsKeyNameContractTest` (ASM against the nested jar inside the pinned `amSqflWR` bundle verifying `fabric.mod.json`, `amecs_key_modifiers.mixins.json`, upstream `TAIL` injection calling `Font#width` without `RenderSystem#isOnRenderThread`, and `AmecsKeyMappingMixin`'s priority, `@TargetHandler`, and `@WrapOperation` contract).
 Dev-client verification (`runClient` with Fabric API `0.161.2+26.2`, Amecs `1.6.5+mc26.2-pre-2`, and `-Dmixin.debug.export=true`): startup logged `Enabled the Amecs Key Modifiers 1.0.2+mc26.2-pre-2 off-thread font width guard`, `AmecsKeyMappingMixin` applied into `KeyMapping` with zero errors, and `javap` on the exported `KeyMapping.class` confirmed `handler$zjo000$amecs_key_modifiers$getLocalizedName` invokes `wrapOperation$zne000$lampas2-overrides$lampas2$guardOffThreadFontWidth` around `Font#width`. Live full-pack creative search and Controls-screen rendering remain unverified.
 
+## Amecs Core Legacy API 1.8.3+mc26.2-pre-2 deprecation log suppression (`amecsdeprecation`)
+
+Gate: `amecsapi` `1.8.3+mc26.2-pre-2` exactly (nested inside `amecs-bundle-1.6.5+mc26.2-pre-2.jar` at `META-INF/jars/amecs-api-legacy-1.8.3+mc26.2-pre-2.jar`, SHA-256 `1e1b289b…2fc`); other versions WARN and stay unpatched; absent mod is silent.
+
+- **Upstream escalates `AmecsLegacyDeprecationEmitter.REPORTING_LEVEL` by UTC date in `<clinit>` (`ERROR_MORE`, max 10 reports, on/after `2026-08-01`) with no opt-out.** Xaero's World Map / Minimap (`xaerolib` `1.8.11`) still calls `KeyBindingUtils#getBoundModifiers` and `KeyModifiers#getCurrentlyPressed`, emitting up to 10 synthetic `RuntimeException` stack traces at `ERROR` per launch (2 on startup from `SupportModsFabric`, 8 on map key release/press in `AmecsCompatibility#modifiersArePressed`).
+- **`AmecsLegacyDeprecationEmitterMixin`** (`remap = false`, string target `de.siphalor.amecs.impl.AmecsLegacyDeprecationEmitter`) cancels `invoke()V` at `@At("HEAD")`. `invoke()` only increments `reports`, instantiates `RuntimeException`, and logs; `<clinit>` is left untouched.
+
+Tests: `AmecsDeprecationContractTest` (4/4, ASM against `META-INF/jars/amecs-api-legacy-1.8.3+mc26.2-pre-2.jar` inside pinned `amSqflWR` verifying `fabric.mod.json`, `AmecsLegacyDeprecationEmitter#invoke()V` bytecode, and `AmecsLegacyDeprecationEmitterMixin` annotations).
+Dev-client verification (`runClient` with Fabric API `0.161.2+26.2`, Amecs `1.6.5+mc26.2-pre-2`, Xaero's Minimap `26.6.3`, and `-Dmixin.debug.export=true`): startup logged `Enabled the Amecs Core Legacy API 1.8.3+mc26.2-pre-2 deprecation log suppression`, `AmecsLegacyDeprecationEmitterMixin` mixed into `de.siphalor.amecs.impl.AmecsLegacyDeprecationEmitter` with zero errors, `AmecsLegacyDeprecationEmitter`'s `<clinit>` ran (`ERROR_MORE`) with zero deprecation errors emitted, and `javap` on the exported class confirmed `invoke()` returns immediately on `CallbackInfo#isCancelled()`. Live full-pack Xaero World Map keybind input remains unverified.
+
 ## Boat water mask (`boatmask`)
 
 Repairs the FA/EMF water mask for 108 boat layers from Pyrite, Promenade, Wilder Wild, BetterEnd and

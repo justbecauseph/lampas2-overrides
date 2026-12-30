@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.client.amecsdeprecation.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.client.amecsdeprecation.AmecsDeprecationMixinPlugin",
+	"client": [
+		"AmecsLegacyDeprecationEmitterMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

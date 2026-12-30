@@ -2,6 +2,18 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.60
+
+- **Suppress Amecs Core Legacy API `1.8.3+mc26.2-pre-2`'s `AmecsLegacyDeprecationEmitter#invoke` `RuntimeException` log spam.**
+  - Amecs Core Legacy API (`amecsapi` `1.8.3+mc26.2-pre-2`, nested inside `amecs-bundle-1.6.5+mc26.2-pre-2.jar`, Modrinth `rcLriA4v` version `amSqflWR`, outer SHA-256 `717d51cf…860a`, nested SHA-256 `1e1b289b…2fc`) escalates `AmecsLegacyDeprecationEmitter.REPORTING_LEVEL` by wall-clock UTC date and switches to `ERROR_MORE` (up to 10 synthetic `RuntimeException` stack traces at `ERROR` per launch) from `2026-08-01` onward, with no config or system-property opt-out. Xaero's World Map / Minimap (`xaerolib` `1.8.11`) still calls the legacy API during startup (`SupportModsFabric`) and map key handling (`AmecsCompatibility#modifiersArePressed`).
+  - Added client-only `AmecsDeprecationMixinPlugin` (exact gate on declared `amecsapi` version `1.8.3+mc26.2-pre-2`; WARNs on other versions and stays disabled; silent when absent) and `AmecsLegacyDeprecationEmitterMixin` (`remap = false`, string target `de.siphalor.amecs.impl.AmecsLegacyDeprecationEmitter`, `@Inject(method = "invoke()V", at = @At("HEAD"), cancellable = true)` cancelling the method immediately).
+
+  Checks run on 31 Dec 2026:
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 390 unit/contract tests across 70 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `AmecsDeprecationContractTest` 4/4 against `amSqflWR`) and all 30 server GameTests passed; built `build/libs/lampas2-overrides-1.0.60.jar` (SHA-256 `37ad8951…4bcd`).
+  - Dev-client weaving (`runClient` with Fabric API `0.161.2+26.2`, Amecs `1.6.5+mc26.2-pre-2`, Xaero's Minimap `26.6.3`, and `-Dmixin.debug.export=true`): startup logged `Enabled the Amecs Core Legacy API 1.8.3+mc26.2-pre-2 deprecation log suppression`, `AmecsLegacyDeprecationEmitterMixin` applied into `de.siphalor.amecs.impl.AmecsLegacyDeprecationEmitter` with zero errors, `AmecsLegacyDeprecationEmitter`'s `<clinit>` initialized `ERROR_MORE` with zero `Amecs API Legacy Implementation is deprecated` error lines logged, and `javap` on the exported class confirmed `invoke()` returns immediately on `CallbackInfo#isCancelled()`.
+
+  Not checked: live full-pack client session and Xaero's World Map key input in the live instance.
+
 ## 1.0.59
 
 - **Guard Umbrellas `1.4.4`'s `UmbrellaUtils` against synchronously loading unloaded or still-generating chunks.**
