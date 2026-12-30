@@ -122,8 +122,8 @@ these five to `DEFAULT_ENABLED`:
 |---|---|---|
 | `continuity:default` | Default Connected Textures | Continuity 3.0.1+26.2 |
 | `continuity:glass_pane_culling_fix` | Glass Pane Culling Fix | Continuity 3.0.1+26.2 |
-| `elytratrails:allaytrails` | Allay Trails | Elytra Contrails 1.6.9-26.2 |
-| `elytratrails:arrowtrails` | Arrow Trails | Elytra Contrails 1.6.9-26.2 |
+| `elytratrails:allaytrails` | Allay Trails | Elytra Contrails 1.6.91-26.2 |
+| `elytratrails:arrowtrails` | Arrow Trails | Elytra Contrails 1.6.91-26.2 |
 | `quad-lolmbdv:more-pillowed-connected-bed-variants` | More Pillowed (C) Bed Variants | More Bed Variants 2.2.0+26.2 |
 
 Fabric API's `DefaultResourcePackStorage` selects a default-enabled pack the first time it sees the pack ID and records

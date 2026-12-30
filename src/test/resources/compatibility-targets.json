@@ -572,9 +572,9 @@
       "versions": {
         "0.1.6-rc.1+26.2": {
           "status": "bytecode-reviewed",
-          "artifact_sha256": "fa36c1dadbf61c73df1d7b6ff4635d78163af31102a5a0f8e2aead7f3449242c",
-          "build": "06d4c4a8",
-          "verification_limit": "All reflective members (FiguraApi, FiguraPortraits), mixin targets, and all four TimeController Util.getMillis call sites were confirmed via javap on 9 Dec 2026; the seven-argument renderPortrait overload and six-argument overload used by chat heads are present. Live rendering remains unverified."
+          "artifact_sha256": "64b429678f823e76fefaa18d0cf9a5d31181a91d12d36c8146db3a74d24cbd8d",
+          "build": "5ac92281",
+          "verification_limit": "All reflective members (FiguraApi including optional Avatar#getOrLoadNbt(), FiguraPortraits), mixin targets (AvatarManager#fetchBackend, Avatar#runPing, NetworkStuff#tickSubscriptions, Avatar#render), and all four TimeController Util.getMillis call sites were confirmed via javap on 30 Dec 2026; both renderPortrait overloads are present. Live rendering and replay capture past the 100-tick NBT grace window remain unverified."
         }
       }
     },

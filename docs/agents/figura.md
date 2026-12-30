@@ -53,6 +53,11 @@ Facts:
 - **`AvatarManager.getLoadedAvatar` returns null under panic mode and between levels.** Treating that as
   "this player took their avatar off" writes bogus removals into the recording; hence
   `FiguraApi.avatarsQueryable()`.
+- **Figura `5ac92281` drops `Avatar#nbt` on non-host cached avatars after `REPLAY_NBT_GRACE_TICKS` (100 ticks).**
+  `FiguraApi` binds `Avatar#getOrLoadNbt()` optionally; when `AvatarRecorder` meets a loaded avatar whose
+  in-memory `nbt` is already `null` (e.g. recording started mid-session or the avatar went `DORMANT`), it
+  marks the avatar seen and reloads NBT from Figura's disk cache on the recorder's background `io` executor
+  rather than blocking the client thread or spinning forever waiting for `nbt`.
 - **Video export never enters `Minecraft#runTick`**, which is why the bridge counts ticks with its own
   `Minecraft#tick` mixin rather than Fabric's lifecycle event, and drives animations from
   `VideoRenderer#updateForNextFrame`.

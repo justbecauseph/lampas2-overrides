@@ -6,7 +6,7 @@ the jars actually deployed to the server and Prism instance.
 
 | What | Where |
 |---|---|
-| Figura 0.1.6-rc.1+26.2 (build 06d4c4a8) | `../lampas-pipeline/pack/custom/figura-0.1.6-rc.1+26.2.jar` — pipeline artifact; sources at `../figura-port` |
+| Figura 0.1.6-rc.1+26.2 (build 5ac92281) | `../lampas-pipeline/pack/custom/figura-0.1.6-rc.1+26.2.jar` (SHA-256 `64b42967…bd8d`) — pipeline artifact; sources at `../figura-port` |
 | ReplayMod 26.2-2.6.28 | `../lampas-pipeline/.lampas/cache/modrinth/Nv2fQJo5/eHbYuA7P/replaymod-26.2-2.6.28.jar` (2.6.27 remains in the Prism instance) |
 | Chatting 3.2.11+26.2 | `../lampas-pipeline/.lampas/cache/modrinth/8pJYUDNi/TKc9r1Iu/chatting-3.2.11+26.2.jar` (SHA-256 `891b0de0…7994`); sources at `../Chatting` (stonecutter — trust the built jar) |
 | Lootr 1.24.41.124 | `../lampas-pipeline/.lampas/cache/modrinth/EltpO5cN/HegkPUoM/lootr-fabric-26.2-1.24.41.124.jar`; sources at `../Lootr` |
@@ -28,7 +28,7 @@ the jars actually deployed to the server and Prism instance.
 | Structory: Towers 1.0.17 (`structory_towers`) | `../lampas-server-fabric/mods/Structory_Towers_26.2_v1.0.17.jar` (SHA-256 `226d8cb1…a372`) |
 | Trek B0.6.2 (`mr_trek`, declared version `1-B0.6.2`) | `../lampas-server-fabric/mods/trek-B0.6.2.jar` (SHA-256 `5ea0837a…c022`) |
 | Waystones 26.2.0.13 (`waystones`) | `../lampas-server-fabric/mods/waystones-fabric-26.2-26.2.0.13.jar` (SHA-256 `d6cb9d9f…eff0`); source of the plaza templates in `src/test/resources/upstream/waystones/26.2.0.13/` and of the shipped copies in `src/main/resources/data/lampas/structure/village/waystone_plaza/` |
-| WalksyLib 2.0.10+26.2 (`walksylib`) | `../lampas-pipeline/.lampas/cache/modrinth/7P86n6Vg/QLiSwrkr/WalksyLib-2.0.10+26.2.jar` (SHA-256 `e5ff8bbf…36a7`, Modrinth `7P86n6Vg` version `QLiSwrkr`); test-only Modrinth dependency read by `WalksyLibUpdatesContractTest` |
+| WalksyLib 2.0.12+26.2 (`walksylib`) | `../lampas-pipeline/.lampas/cache/modrinth/7P86n6Vg/qwTpk4Hm/WalksyLib-2.0.12+26.2.jar` (SHA-256 `7f1cb7f6…d152`, Modrinth `7P86n6Vg` version `qwTpk4Hm`); test-only Modrinth dependency read by `WalksyLibUpdatesContractTest` |
 | Client Projectiles 1.1.2+26.2 (`clientprojectiles`) | `../lampas-pipeline/.lampas/cache/modrinth/7GJJosXo/wr6ziWkB/ClientProjectiles-1.1.2+26.2.jar` (SHA-256 `47d3ca31…c3259`, Modrinth `7GJJosXo` version `wr6ziWkB`); test-only Modrinth dependency read by `ClientProjectilesContractTest` |
 | Puddles & Floods 1.1.6 (`puddleflood`) | `../lampas-pipeline/.lampas/cache/modrinth/xeRVd78z/3Lk0In7q/puddleflood-1.1.6+26.2-fabric.jar` (SHA-256 `e5789d0a…be39`, Modrinth `xeRVd78z` version `3Lk0In7q`, declared `fabric.mod.json` version `1.1.6`); test-only Modrinth dependency read by `PuddleFloodContractTest` |
 | Amecs 1.6.5+mc26.2-pre-2 (`amecs`, Modrinth `rcLriA4v` version `amSqflWR`; nests `amecs_key_modifiers` `1.0.2+mc26.2-pre-2`) | `../lampas-pipeline/.lampas/cache/modrinth/rcLriA4v/amSqflWR/amecs-bundle-1.6.5+mc26.2-pre-2.jar` (outer SHA-256 `717d51cf…860a`; nested `amecs-key-modifiers-1.0.2+mc26.2-pre-2.jar` SHA-256 `c41f4202…cfaa`); test-only Modrinth dependency read by `AmecsKeyNameContractTest` |
@@ -42,7 +42,7 @@ the jars actually deployed to the server and Prism instance.
 | Spanish Delight 26.2-1.0.11 (`spanishdelight`) | `../lampas-server-fabric/mods/spanishdelight-26.2-1.0.11.jar` (SHA-256 `dfa91d73…e74c`, Modrinth `E2LV3K2B` version `Eo49hUEj`) |
 | Rogues 3.1.3.003+26.2 | `../lampas-server-fabric/mods/rogues-fabric-3.1.3.003+26.2.jar` |
 | Ender Zoology 26.2.0 (`enderzoology`) | `../lampas-server-fabric/mods/EnderZoology-v26.2.0-mc26.2.x-Fabric.jar` (SHA-256 `0f45423a…6bcf9e`, Modrinth `CUQhzQjg` version `ZH7vZ3hL`) |
-| Apothic Enchanting 3.0.5 | `../lampas-pipeline/pack/custom/ApothicEnchanting-26.2-3.0.5.jar` (SHA-256 `c12c0c9b…f2d2`; source of the flat Sharpness definition) |
+| Apothic Enchanting 3.0.6 | `../lampas-pipeline/pack/custom/ApothicEnchanting-26.2-3.0.6.jar` (SHA-256 `7470f9d0…8893`; source of the flat Sharpness definition, unchanged from 3.0.5) |
 | RPG Series spell jars | `../lampas-server-fabric/mods/`: `wizards-`, `paladins-`, `archers-fabric-3.1.3.003+26.2.jar`, `spell_engine-fabric-1.10.9+26.2.jar`, `skill_tree-fabric-1.7.0+26.2.jar`, `relics-fabric-1.4.1+26.2.jar`; pins in `tools/generate_rpg_spell_patches.py` |
 | Spell Power 1.6.2 | `../lampas-server-fabric/mods/spell_power-fabric-1.6.2+26.2.jar` (`SpellPower.getHaste`, `SpellPower$Result`) |
 | Critical Strike 1.0.6+26.2 | `../lampas-server-fabric/mods/critical_strike-fabric-1.0.6+26.2.jar` (SHA-256 `69872634…1234`, Modrinth version `eozhJvBr`); nests Tiny Config 4.0.1 (`net.tiny_config.ConfigManager`) |
@@ -54,7 +54,7 @@ the jars actually deployed to the server and Prism instance.
 | Wall-Jump TXF `26.2-1.3.8-fabric` (`walljump`, Modrinth `oUoetxfR` version `USvdhBa1`) | `../lampas-pipeline/.lampas/cache/modrinth/oUoetxfR/USvdhBa1/walljump-26.2-1.3.8-fabric.jar` (SHA-256 `26855ef5…9b75`; test-only Modrinth dependency; runtime binds by reflection) |
 | Hardcore Revival 26.2.0.6 (`hardcorerevival`, Modrinth `HqKoXaXz` version `NqBY7aOQ`) | `../lampas-pipeline/.lampas/cache/modrinth/HqKoXaXz/NqBY7aOQ/hardcorerevival-fabric-26.2-26.2.0.6.jar` (SHA-256 `45488de7…4697`; test and GameTest Modrinth dependency; runtime binds by reflection) |
 | Balm 26.2.0.10 (`balm`, Modrinth `MBAkmtvl` version `Rc8wIC7l`) | `../lampas-pipeline/.lampas/cache/modrinth/MBAkmtvl/Rc8wIC7l/balm-fabric-26.2-26.2.0.10.jar` (SHA-256 `952f5c61…c7e4`; GameTest runtime only, for Hardcore Revival) |
-| MixinSquared 0.3.7-beta.3 | Bundled as `META-INF/jars/mixinsquared-fabric-0.3.7-beta.3.jar` (nested jar-in-jar). C2ME 0.4.2-alpha.0.67 (`environment` `*`) nests `mixinsquared-fabric-0.3.7-beta.1.jar`, so a dedicated server with C2ME already loads that copy through C2ME; Fabric Loader is expected to select this mod's 0.3.7-beta.3 there (not run on a server). AsyncParticles 26.2.2.11+26.2 (`environment` `client`) nests `mixinsquared-fabric-0.3.7-beta.3.jar` and `mixinsquared-neoforge-0.3.7-beta.3.jar`. |
+| MixinSquared 0.3.7-beta.3 | Bundled as `META-INF/jars/mixinsquared-fabric-0.3.7-beta.3.jar` (nested jar-in-jar). C2ME 0.4.2-alpha.0.79 (`environment` `*`) nests `mixinsquared-fabric-0.3.7-beta.1.jar`, so a dedicated server with C2ME already loads that copy through C2ME; Fabric Loader is expected to select this mod's 0.3.7-beta.3 there (not run on a server). AsyncParticles 26.2.5.1-alpha.1+26.2 (`environment` `client`) nests `mixinsquared-fabric-0.3.7-beta.3.jar`. |
 | Figura sources | `../figura-port/common/src/main/java/org/figuramc/figura/` |
 | ReplayMod sources | `../ReplayMod/src/main/java/com/replaymod/` — preprocessed, read `//#if MC>=…` blocks carefully |
 | Minecraft 26.2 sources | `../figura-port/.mcsources/` — decompiled, authoritative |

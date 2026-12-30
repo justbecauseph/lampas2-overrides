@@ -243,42 +243,86 @@ final class AvatarRecorder {
 			}
 
 			CompoundTag nbt = FiguraApi.avatarNbt(avatar);
-			if (nbt == null) {
-				// Figura is still parsing it. Leave lastSeenAvatar alone so the next tick retries.
-				continue;
+			switch (decideCapture(nbt != null, FiguraApi.isAvatarLoaded(avatar), FiguraApi.hasLazyNbtLoader())) {
+				case CAPTURE_NOW -> {
+					lastSeenAvatar.put(player, avatar);
+					submitCapture(current, player, time, nbt);
+				}
+				case RELOAD_ASYNC -> {
+					// Figura 5ac92281+ releases Avatar#nbt on non-host cached avatars after its
+					// ReplayMod grace window and reloads from CacheAvatarLoader via getOrLoadNbt().
+					// Mark the avatar seen now and run the disk read on the recorder's IO executor so
+					// the client thread never blocks on I/O.
+					lastSeenAvatar.put(player, avatar);
+					submitLazyCapture(current, player, time, avatar);
+				}
+				case WAIT_FOR_LOAD, SKIP -> {
+					// Still parsing (retry next tick) or finished loading with no NBT on an older Figura build.
+				}
 			}
-
-			lastSeenAvatar.put(player, avatar);
-			submitCapture(current, player, time, nbt);
 		}
 	}
 
+	enum CaptureAction {
+		CAPTURE_NOW,
+		WAIT_FOR_LOAD,
+		RELOAD_ASYNC,
+		SKIP
+	}
+
+	static CaptureAction decideCapture(boolean hasInMemoryNbt, boolean loaded, boolean hasLazyNbtLoader) {
+		if (hasInMemoryNbt) {
+			return CaptureAction.CAPTURE_NOW;
+		}
+		if (!loaded) {
+			return CaptureAction.WAIT_FOR_LOAD;
+		}
+		return hasLazyNbtLoader ? CaptureAction.RELOAD_ASYNC : CaptureAction.SKIP;
+	}
+
 	private void submitCapture(Session current, UUID player, int time, CompoundTag nbt) {
+		current.submit(() -> storeCapture(current, player, time, nbt));
+	}
+
+	private void submitLazyCapture(Session current, UUID player, int time, Object avatar) {
 		current.submit(() -> {
-			byte[] data;
+			CompoundTag nbt;
 			try {
-				ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-				NbtIo.writeCompressed(nbt, buffer);
-				data = buffer.toByteArray();
-			} catch (IOException e) {
-				FiguraReplayBridge.LOGGER.error("Cannot serialise the avatar of {}", player, e);
+				nbt = FiguraApi.avatarOrLoadNbt(avatar);
+			} catch (RuntimeException e) {
+				FiguraReplayBridge.LOGGER.error("Cannot reload cached Figura avatar NBT for {}", player, e);
 				return;
 			}
-
-			String hash = sha1(data);
-			if (hash.equals(current.recordedHash.get(player))) {
-				// A reload that produced identical data; nothing changed as far as the replay cares.
-				return;
+			if (nbt != null) {
+				storeCapture(current, player, time, nbt);
 			}
-
-			if (current.storedBlobs.add(hash)) {
-				ReplayFiles.write(current.replayFile, AvatarIndex.blobEntry(hash), data);
-			}
-
-			current.recordedHash.put(player, hash);
-			current.changes.add(new AvatarIndex.Change(time, player, hash));
-			writeIndex(current);
 		});
+	}
+
+	private static void storeCapture(Session current, UUID player, int time, CompoundTag nbt) {
+		byte[] data;
+		try {
+			ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+			NbtIo.writeCompressed(nbt, buffer);
+			data = buffer.toByteArray();
+		} catch (IOException e) {
+			FiguraReplayBridge.LOGGER.error("Cannot serialise the avatar of {}", player, e);
+			return;
+		}
+
+		String hash = sha1(data);
+		if (hash.equals(current.recordedHash.get(player))) {
+			// A reload that produced identical data; nothing changed as far as the replay cares.
+			return;
+		}
+
+		if (current.storedBlobs.add(hash)) {
+			ReplayFiles.write(current.replayFile, AvatarIndex.blobEntry(hash), data);
+		}
+
+		current.recordedHash.put(player, hash);
+		current.changes.add(new AvatarIndex.Change(time, player, hash));
+		writeIndex(current);
 	}
 
 	private void submitRemoval(Session current, UUID player, int time) {

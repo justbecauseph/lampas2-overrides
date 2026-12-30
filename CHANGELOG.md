@@ -2,6 +2,19 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.57
+
+- **Figura `0.1.6-rc.1+26.2` (`5ac92281`) replay lazy-NBT reload, WalksyLib `2.0.12+26.2`, and Elytra Contrails `1.6.91-26.2` pack-update audit.**
+  - **Figura `0.1.6-rc.1+26.2` (`5ac92281`, SHA-256 `64b42967…bd8d`)**: `5ac92281` (P1-1) drops `Avatar#nbt` on non-host cached avatars after `REPLAY_NBT_GRACE_TICKS` (100 ticks) and reloads lazily via `Avatar#getOrLoadNbt()`. Updated `FiguraApi` to bind `Avatar#getOrLoadNbt()` optionally (preserving compatibility with older builds) and updated `AvatarRecorder` to reload dropped NBT on the recorder's background `io` executor once `avatar.loaded` is true, so ReplayMod recordings started mid-session still capture remote players' avatars without blocking the client thread. Confirmed via `javap` that all 13 `FiguraApi` members, 2 `FiguraPortraits` members, `AvatarManager#fetchBackend`, `Avatar#runPing`, `NetworkStuff#tickSubscriptions`, `Avatar#render(...)` (`AvatarRootPoseMixin`), and all four `TimeController` `Util.getMillis()` call sites are unchanged. Updated `compatibility-targets.json`, `docs/agents/figura.md`, and `docs/agents/reference-jars.md`; added `AvatarRecorderCaptureDecisionTest`.
+  - **WalksyLib `2.0.12+26.2`** (`WalksyLib-2.0.12+26.2.jar`, Modrinth `7P86n6Vg` version `qwTpk4Hm`, SHA-256 `7f1cb7f6…d152`): bumped `walksylib_version` in `gradle.properties`, `WalksyLibUpdatesContractTest.INSPECTED_VERSION`, and `docs/agents/reference-jars.md`; `WalksyLibUpdatesContractTest` confirmed `AppearanceConfig#checksForUpdates`, `WalksyLib#applyUpdateChecks`, `ModUpdates#checkAll`/`stopChecking`, and `Changelog#ensureLoaded` match `2.0.12+26.2`.
+  - **Elytra Contrails `1.6.91-26.2`** (`elytratrails-1.6.91-26.2.jar`, Modrinth `dWMHBEAQ` version `37ztJGPz`, SHA-256 `8b3480b2…f30b`): bumped `elytra_trails_version` in `gradle.properties`, `README.md`, and `docs/agents/client-fixes.md`; `DefaultPacksContractTest` confirmed `elytratrails:allaytrails` and `elytratrails:arrowtrails` remain `NORMAL` built-in client packs without overlays or data.
+  - **Reference-jar audit**: confirmed `ApothicEnchanting-26.2-3.0.6.jar` (SHA-256 `7470f9d0…8893`) keeps the same flat `sharpness.json` and `AsyncParticles-26.2.5.1-alpha.1+26.2.jar` (`m0ysJs34`) still nests `mixinsquared-fabric-0.3.7-beta.3.jar`. Pending pack updates (`badoptimizations 3.0.3`, `chunksmith 5.2.0+26.2`, `mossylib 2.3.0`, `rusticdelight 1.8.0`, `snappytappy 26.2-26.4`, `streams-reflowing 3.0.0-pre358`, `papyrus 1.1.0`) and other recent bumps (`asphodel-api`, `dasik-library`, `obe`, `animaticarefabricated`, `fusion`, `oneconfig`, `polycompose`, `supermartijn642corelib`, `touch_n_motion`) are not targeted by `lampas2-overrides`.
+
+  Checks run on 30 Dec 2026:
+  - `.\gradlew.bat build --no-daemon` (Zulu JDK 25): 375 unit/contract tests across 67 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `AvatarRecorderCaptureDecisionTest` 4/4, `WalksyLibUpdatesContractTest` 7/7 against `qwTpk4Hm`, `DefaultPacksContractTest` 5/5 against `37ztJGPz`, `CompatibilityManifestTest` 1/1) and all 26 server GameTests passed; built `build/libs/lampas2-overrides-1.0.57.jar` (SHA-256 `99e4f6f2…18ed`).
+
+  Not checked: live client ReplayMod recording past the 100-tick Figura NBT grace window, dev-client mixin weaving against WalksyLib `2.0.12+26.2` and Elytra Contrails `1.6.91-26.2`, and live in-game rendering.
+
 ## 1.0.54
 
 - **Guard Amecs Key Modifiers `1.0.2+mc26.2-pre-2`'s `MixinKeyMapping#getLocalizedName` against calling `Font#width` off the render thread.**

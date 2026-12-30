@@ -31,6 +31,7 @@ final class FiguraApi {
 	private static Method applyAnimations;
 	private static Method clearAnimations;
 	private static Method runPing;
+	private static Method getOrLoadNbt;
 	private static Field avatarNbt;
 	private static Field avatarOwner;
 	private static Field avatarLoaded;
@@ -107,6 +108,10 @@ final class FiguraApi {
 			return AVATAR + "#runPing(int, byte[])";
 		}
 
+		// Optional: added in Figura 5ac92281 when non-host cached avatars began dropping Avatar#nbt
+		// after the 100-tick ReplayMod grace window and reloading lazily from CacheAvatarLoader.
+		getOrLoadNbt = Reflection.findMethod(avatar, "getOrLoadNbt");
+
 		avatarNbt = Reflection.findField(avatar, "nbt");
 		if (avatarNbt == null) {
 			return AVATAR + "#nbt";
@@ -146,13 +151,31 @@ final class FiguraApi {
 	}
 
 	/**
-	 * The raw avatar data, or {@code null} while Figura is still parsing it.
+	 * The raw avatar data, or {@code null} while Figura is still parsing it or after Figura has
+	 * released {@code Avatar#nbt} past its ReplayMod grace window.
 	 *
-	 * <p>Figura assigns this field from its own loader thread, so a {@code null} here means "not
-	 * ready yet, ask again next tick" rather than "this player has no avatar".
+	 * <p>Figura assigns this field from its own loader thread, so a {@code null} here while
+	 * {@link #isAvatarLoaded(Object)} is {@code false} means "not ready yet, ask again next tick".
 	 */
 	static CompoundTag avatarNbt(Object avatar) {
 		return (CompoundTag) Reflection.read(avatarNbt, avatar);
+	}
+
+	/** Whether the installed Figura build exposes {@code Avatar#getOrLoadNbt()} for lazy disk reload. */
+	static boolean hasLazyNbtLoader() {
+		return getOrLoadNbt != null;
+	}
+
+	/**
+	 * Returns the avatar's in-memory NBT or reloads it from Figura's disk cache via
+	 * {@code Avatar#getOrLoadNbt()}. Performs disk I/O when {@code nbt} was dropped, so call from a
+	 * background thread rather than the client render thread.
+	 */
+	static CompoundTag avatarOrLoadNbt(Object avatar) {
+		if (getOrLoadNbt != null) {
+			return (CompoundTag) Reflection.invoke(getOrLoadNbt, avatar);
+		}
+		return avatarNbt(avatar);
 	}
 
 	static UUID avatarOwner(Object avatar) {
