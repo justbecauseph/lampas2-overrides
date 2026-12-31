@@ -5,8 +5,10 @@
 	"plugin": "lampas2overrides.cluttered.ClutteredMixinPlugin",
 	"mixins": [
 		"HandDrillItemMixin",
+		"GarlandBlockMixin",
 		"ChairEntityMixin",
-		"ChairBlockMixin"
+		"ChairBlockMixin",
+		"ArmchairBlockMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

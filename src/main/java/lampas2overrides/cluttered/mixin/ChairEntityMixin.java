@@ -11,35 +11,37 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import lampas2overrides.cluttered.ClutteredChairSeat;
+import lampas2overrides.cluttered.ClutteredChairSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * Fixes three lifecycle defects in Cluttered's {@code ChairEntity}:
+ * Fixes lifecycle defects in Cluttered's {@code ChairEntity}:
  *
  * <ol>
- *   <li>{@code clearChair()} runs on both sides while the client constructor initializes {@code CHAIR_POS} to
- *       {@code (0, 0, 0)}, mutating unrelated blocks at origin on the client. Cancels {@code clearChair()} on the
- *       client and whenever {@code CHAIR_POS} is unset or more than 4 blocks away from the entity.</li>
- *   <li>{@code CHAIR_POS} is not persisted in {@code addAdditionalSaveData}/{@code readAdditionalSaveData}, so a
- *       chunk reload or restart loses the chair position. Persists {@code lampas2_chair_x/y/z} and falls back to
- *       probing the chair block near the entity for pre-existing entities.</li>
- *   <li>{@code ChairEntity} has no {@code tick()} cleanup, leaving invisible immortal entities and permanently
- *       {@code OCCUPIED=true} chairs when a player disconnects, teleports, or breaks a chair whose seat offset falls
- *       outside the block AABB. On server ticks after the initial mount tick ({@code tickCount >= 2}), ejects any
- *       passenger if the chair block is gone, clears {@code OCCUPIED}, and discards unseated or broken chairs.</li>
+ *   <li>Defaults {@code CHAIR_POS} to {@code null} in the 2-arg deserialization/client constructor instead of
+ *       {@code (0, 0, 0)}, and cancels {@code clearChair()} on the client, when {@code CHAIR_POS} is distant or no
+ *       longer a Cluttered chair block, or when another seated {@code ChairEntity} owns the seat.</li>
+ *   <li>Persists {@code CHAIR_POS} in {@code addAdditionalSaveData}/{@code readAdditionalSaveData}
+ *       ({@code lampas2_chair_x/y/z}, also reading {@code chair_x/y/z}) with a nearby-chair fallback using
+ *       {@code Math.floor(getY() + 0.625)}.</li>
+ *   <li>Handles server ticks: re-marks {@code OCCUPIED=true} on relog/reopen (both halves on {@code ArmchairBlock})
+ *       when a seated player reloads onto an unoccupied chair, ejects a lower-priority duplicate seat if another
+ *       player already took the chair, and clears/discards unseated or broken chairs once {@code tickCount >= 2}.</li>
  * </ol>
  */
 @Mixin(
 	targets = "net.redchujelly.cluttered.entity.ChairEntity",
 	remap = false
 )
-public abstract class ChairEntityMixin extends Entity {
+public abstract class ChairEntityMixin extends Entity implements ClutteredChairSeat {
 
 	@Unique
 	private static final String TAG_CHAIR_X = "lampas2_chair_x";
@@ -47,6 +49,12 @@ public abstract class ChairEntityMixin extends Entity {
 	private static final String TAG_CHAIR_Y = "lampas2_chair_y";
 	@Unique
 	private static final String TAG_CHAIR_Z = "lampas2_chair_z";
+	@Unique
+	private static final String UPSTREAM_TAG_CHAIR_X = "chair_x";
+	@Unique
+	private static final String UPSTREAM_TAG_CHAIR_Y = "chair_y";
+	@Unique
+	private static final String UPSTREAM_TAG_CHAIR_Z = "chair_z";
 	@Unique
 	private static final double MAX_CHAIR_DIST_SQR = 16.0;
 
@@ -62,6 +70,19 @@ public abstract class ChairEntityMixin extends Entity {
 
 	protected ChairEntityMixin(EntityType<?> entityType, Level level) {
 		super(entityType, level);
+	}
+
+	@Override
+	public BlockPos lampas2$getChairPos() {
+		return this.CHAIR_POS;
+	}
+
+	@Inject(
+		method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V",
+		at = @At("TAIL")
+	)
+	private void lampas2$clearDefaultOriginChairPos(EntityType<?> entityType, Level level, CallbackInfo ci) {
+		this.CHAIR_POS = null;
 	}
 
 	@Inject(
@@ -81,9 +102,9 @@ public abstract class ChairEntityMixin extends Entity {
 		at = @At("TAIL")
 	)
 	private void lampas2$loadChairPos(ValueInput input, CallbackInfo ci) {
-		Optional<Integer> x = input.getInt(TAG_CHAIR_X);
-		Optional<Integer> y = input.getInt(TAG_CHAIR_Y);
-		Optional<Integer> z = input.getInt(TAG_CHAIR_Z);
+		Optional<Integer> x = input.getInt(TAG_CHAIR_X).or(() -> input.getInt(UPSTREAM_TAG_CHAIR_X));
+		Optional<Integer> y = input.getInt(TAG_CHAIR_Y).or(() -> input.getInt(UPSTREAM_TAG_CHAIR_Y));
+		Optional<Integer> z = input.getInt(TAG_CHAIR_Z).or(() -> input.getInt(UPSTREAM_TAG_CHAIR_Z));
 		if (x.isPresent() && y.isPresent() && z.isPresent()) {
 			this.CHAIR_POS = new BlockPos(x.get(), y.get(), z.get());
 			return;
@@ -104,24 +125,59 @@ public abstract class ChairEntityMixin extends Entity {
 	private void lampas2$guardClearChair(CallbackInfo ci) {
 		if (this.level().isClientSide() || !lampas2$isPlausibleChairPos(this.CHAIR_POS)) {
 			ci.cancel();
+			return;
+		}
+		BlockState chair = this.level().getBlockState(this.CHAIR_POS);
+		if (!ClutteredChairSupport.isChairState(chair)
+				|| ClutteredChairSupport.hasMatchingSeatedChair(this.level(), this.CHAIR_POS, chair, this, false)) {
+			ci.cancel();
 		}
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.level().isClientSide() || this.tickCount < 2) {
+		if (this.level().isClientSide()) {
 			return;
 		}
-		boolean chairPresent = lampas2$isPlausibleChairPos(this.CHAIR_POS)
-			&& this.level().getBlockState(this.CHAIR_POS).hasProperty(BlockStateProperties.OCCUPIED);
-		if (!this.isVehicle() || !chairPresent) {
-			if (this.isVehicle()) {
+		BlockState chairState = lampas2$isPlausibleChairPos(this.CHAIR_POS)
+			? this.level().getBlockState(this.CHAIR_POS)
+			: null;
+		boolean chairPresent = chairState != null && ClutteredChairSupport.isChairState(chairState);
+		if (this.isVehicle() && chairPresent) {
+			if (ClutteredChairSupport.hasMatchingSeatedChair(this.level(), this.CHAIR_POS, chairState, this, true)) {
 				this.ejectPassengers();
+				if (!this.isRemoved()) {
+					this.discard();
+				}
+				return;
 			}
-			if (!this.isRemoved()) {
-				this.clearChair();
-				this.discard();
+			lampas2$ensureChairOccupied(this.CHAIR_POS, chairState);
+			return;
+		}
+		if (this.tickCount < 2) {
+			return;
+		}
+		if (this.isVehicle()) {
+			this.ejectPassengers();
+		}
+		if (!this.isRemoved()) {
+			this.clearChair();
+			this.discard();
+		}
+	}
+
+	@Unique
+	private void lampas2$ensureChairOccupied(BlockPos pos, BlockState state) {
+		if (!state.getValue(BlockStateProperties.OCCUPIED)) {
+			this.level().setBlock(pos, state.setValue(BlockStateProperties.OCCUPIED, true), 2);
+		}
+		BlockPos otherHalf = ClutteredChairSupport.getLiveOtherArmchairHalf(this.level(), pos, state);
+		if (otherHalf != null) {
+			BlockState otherState = this.level().getBlockState(otherHalf);
+			if (otherState.hasProperty(BlockStateProperties.OCCUPIED)
+					&& !otherState.getValue(BlockStateProperties.OCCUPIED)) {
+				this.level().setBlock(otherHalf, otherState.setValue(BlockStateProperties.OCCUPIED, true), 2);
 			}
 		}
 	}
@@ -133,12 +189,12 @@ public abstract class ChairEntityMixin extends Entity {
 
 	@Unique
 	private BlockPos lampas2$inferNearbyChairPos() {
-		BlockPos base = BlockPos.containing(this.getX(), Math.floor(this.getY() + 0.5), this.getZ());
-		if (this.level().getBlockState(base).hasProperty(BlockStateProperties.OCCUPIED)) {
-			return base;
+		BlockPos expected = BlockPos.containing(this.getX(), Math.floor(this.getY() + 0.625), this.getZ());
+		if (ClutteredChairSupport.isChairState(this.level().getBlockState(expected))) {
+			return expected;
 		}
-		BlockPos above = base.above();
-		if (this.level().getBlockState(above).hasProperty(BlockStateProperties.OCCUPIED)) {
+		BlockPos above = expected.above();
+		if (ClutteredChairSupport.isChairState(this.level().getBlockState(above))) {
 			return above;
 		}
 		return null;

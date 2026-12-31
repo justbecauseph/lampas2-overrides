@@ -35,17 +35,24 @@ public class ClutteredContractTest {
 
 	private static final String MIXIN_CONFIG = "lampas2-overrides.cluttered.mixins.json";
 	private static final String HAND_DRILL_CLASS = "net/redchujelly/cluttered/item/HandDrillItem.class";
+	private static final String GARLAND_BLOCK_CLASS = "net/redchujelly/cluttered/block/custom/furniture/GarlandBlock.class";
 	private static final String CHAIR_ENTITY_CLASS = "net/redchujelly/cluttered/entity/ChairEntity.class";
 	private static final String CHAIR_BLOCK_CLASS = "net/redchujelly/cluttered/block/custom/furniture/ChairBlock.class";
 	private static final String MULTIBLOCK_CHAIR_CLASS = "net/redchujelly/cluttered/block/multiblock/MultiblockChair.class";
+	private static final String ARMCHAIR_BLOCK_CLASS = "net/redchujelly/cluttered/block/multiblock/ArmchairBlock.class";
 
 	private static final String USE_ON_DESC =
 		"(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;";
+	private static final String ROTATION_DESC =
+		"(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V";
 	private static final String USE_ITEM_ON_DESC =
 		"(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;"
 			+ "Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;"
 			+ "Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;"
 			+ "Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;";
+	private static final String AFFECT_NEIGHBORS_DESC =
+		"(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;"
+			+ "Lnet/minecraft/core/BlockPos;Z)V";
 
 	@Test
 	void mixinConfigIsValidAndRegisteredCommonSide() throws IOException {
@@ -56,8 +63,10 @@ public class ClutteredContractTest {
 		}
 		assertTrue(configText.contains("lampas2overrides.cluttered.ClutteredMixinPlugin"));
 		assertTrue(configText.contains("\"HandDrillItemMixin\""));
+		assertTrue(configText.contains("\"GarlandBlockMixin\""));
 		assertTrue(configText.contains("\"ChairEntityMixin\""));
 		assertTrue(configText.contains("\"ChairBlockMixin\""));
+		assertTrue(configText.contains("\"ArmchairBlockMixin\""));
 		assertTrue(configText.contains("\"defaultRequire\": 1"));
 		assertTrue(configText.contains("JAVA_25"));
 
@@ -87,10 +96,18 @@ public class ClutteredContractTest {
 	}
 
 	@Test
-	void handDrillItemContractMatchesPinnedJar() throws IOException {
-		ClassMembers members = readMembers(HAND_DRILL_CLASS);
-		assertTrue(members.methods.contains("useOn" + USE_ON_DESC),
+	void handDrillAndGarlandContractsMatchPinnedJar() throws IOException {
+		ClassMembers drill = readMembers(HAND_DRILL_CLASS);
+		assertTrue(drill.methods.contains("useOn" + USE_ON_DESC),
 			"HandDrillItem#useOn descriptor changed");
+		assertTrue(drill.methods.contains("facingRotation" + ROTATION_DESC),
+			"HandDrillItem#facingRotation descriptor changed");
+		assertTrue(drill.methods.contains("horizontalFacingRotation" + ROTATION_DESC),
+			"HandDrillItem#horizontalFacingRotation descriptor changed");
+
+		ClassMembers garland = readMembers(GARLAND_BLOCK_CLASS);
+		assertTrue(garland.methods.contains("useItemOn" + USE_ITEM_ON_DESC),
+			"GarlandBlock#useItemOn descriptor changed");
 	}
 
 	@Test
@@ -99,6 +116,7 @@ public class ClutteredContractTest {
 		assertEquals("net/minecraft/world/entity/Entity", members.superName);
 		assertEquals("Lnet/minecraft/core/BlockPos;", members.fields.get("CHAIR_POS"),
 			"ChairEntity#CHAIR_POS field missing or type changed");
+		assertTrue(members.methods.contains("<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V"));
 		assertTrue(members.methods.contains("addAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueOutput;)V"));
 		assertTrue(members.methods.contains("readAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueInput;)V"));
 		assertTrue(members.methods.contains("clearChair()V"));
@@ -107,14 +125,25 @@ public class ClutteredContractTest {
 	}
 
 	@Test
-	void chairBlockAndMultiblockChairContractsMatchPinnedJar() throws IOException {
+	void chairBlocksContractsMatchPinnedJar() throws IOException {
 		ClassMembers chairBlock = readMembers(CHAIR_BLOCK_CLASS);
 		assertTrue(chairBlock.methods.contains("useItemOn" + USE_ITEM_ON_DESC),
 			"ChairBlock#useItemOn descriptor changed");
+		assertTrue(chairBlock.methods.contains("affectNeighborsAfterRemoval" + AFFECT_NEIGHBORS_DESC),
+			"ChairBlock#affectNeighborsAfterRemoval descriptor changed");
 
 		ClassMembers multiblockChair = readMembers(MULTIBLOCK_CHAIR_CLASS);
 		assertTrue(multiblockChair.methods.contains("useItemOn" + USE_ITEM_ON_DESC),
 			"MultiblockChair#useItemOn descriptor changed");
+		assertTrue(multiblockChair.methods.contains("affectNeighborsAfterRemoval" + AFFECT_NEIGHBORS_DESC),
+			"MultiblockChair#affectNeighborsAfterRemoval descriptor changed");
+
+		ClassMembers armchairBlock = readMembers(ARMCHAIR_BLOCK_CLASS);
+		assertEquals("net/redchujelly/cluttered/block/multiblock/MultiblockChair", armchairBlock.superName);
+		assertTrue(armchairBlock.methods.contains("useItemOn" + USE_ITEM_ON_DESC),
+			"ArmchairBlock#useItemOn descriptor changed");
+		assertFalse(armchairBlock.methods.contains("affectNeighborsAfterRemoval" + AFFECT_NEIGHBORS_DESC),
+			"ArmchairBlock now overrides affectNeighborsAfterRemoval; ArmchairBlockMixin must target it too");
 	}
 
 	private static InputStream resource(String path) {

@@ -1468,19 +1468,26 @@ already lost from saved chests. Deployment is a separate step.
 ## Cluttered hand-drill safety and chair lifecycle
 
 When `cluttered` (Unofficial Fabric Port, audited on `3.0.3-26.2.x-0.1.2-fabric-unofficial`, Modrinth
-`lkSv4ZVS` version `7aLjdFVC`) is installed, `lampas2-overrides.cluttered.mixins.json` applies three
-common-side fixes:
+`lkSv4ZVS` version `7aLjdFVC`) is installed, `lampas2-overrides.cluttered.mixins.json` applies five
+common-side mixins:
 
-1. **`HandDrillItem` guard (`HandDrillItemMixin`):** Upstream calls `Level#setBlock` directly without
-   permission or block-type checks. The guard enforces `Player#mayBuild`, `Level#mayInteract`, and
-   `Player#mayUseItemAt`, refuses unbreakable blocks (`destroySpeed < 0`), and blocks crouch-rotation of
-   doors, double chests, extended/head/moving pistons, and non-Cluttered block entities.
-2. **`ChairEntity` persistence and orphan cleanup (`ChairEntityMixin`):** Persists `CHAIR_POS` across
-   reloads (`lampas2_chair_x/y/z` with nearby-chair fallback), cancels `clearChair()` on the client or
-   when `CHAIR_POS` is distant (preventing client-side `(0, 0, 0)` block mutations), and discards
-   unseated or broken chairs on server ticks (`tickCount >= 2`).
-3. **`ChairBlock` / `MultiblockChair` stale-occupied self-heal (`ChairBlockMixin`):** Clears stale
-   `OCCUPIED=true` state on right-click when no live seated `ChairEntity` exists at the chair.
+1. **`HandDrillItem` and `GarlandBlock` guards (`HandDrillItemMixin`, `GarlandBlockMixin`):** Upstream calls
+   `Level#setBlock` directly without permission or block-type checks. Both mixins enforce `Player#mayBuild`,
+   `Level#mayInteract`, `Player#mayUseItemAt`, and `destroySpeed >= 0`. `HandDrillItemMixin` also blocks
+   crouch-rotation on doors, `DOUBLE_BLOCK_HALF` / `BED_PART` multi-part blocks, attached/big-dripleaf stems,
+   extended/head/moving pistons, and non-Cluttered block entities, and skips `FACING`/`HORIZONTAL_FACING`
+   candidates that fail `BlockState#canSurvive`.
+2. **`ChairEntity` persistence, relog occupancy, and orphan cleanup (`ChairEntityMixin`):** Defaults
+   `CHAIR_POS` to `null` instead of `(0, 0, 0)`, persists `CHAIR_POS` across reloads (`lampas2_chair_x/y/z`,
+   also reading `chair_x/y/z`, with a `Math.floor(getY() + 0.625)` nearby-chair fallback), cancels
+   `clearChair()` on the client or when another seated `ChairEntity` owns the chair, re-marks `OCCUPIED=true`
+   on relog (both halves on `ArmchairBlock`) while ejecting lower-priority duplicate seats, and discards
+   unseated or broken chairs once `tickCount >= 2`.
+3. **`ChairBlock`, `MultiblockChair`, and `ArmchairBlock` occupancy and removal (`ChairBlockMixin`,
+   `ArmchairBlockMixin`):** Clears stale `OCCUPIED=true` on right-click (checking both halves on
+   `ArmchairBlock`) using exact `chairPos` matching, and replaces `affectNeighborsAfterRemoval`'s block-only
+   AABB search with an exact `chairPos`-filtered `inflate(0.0, 1.5, 0.0)` search covering both halves on
+   `ArmchairBlock`.
 
 Verified by `ClutteredContractTest` (ASM contract against the pinned JAR) and `ClutteredGameTests`
 (headless server GameTest with the real Cluttered JAR).
