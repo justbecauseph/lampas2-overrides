@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.client.leawindeating.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.client.leawindeating.LeawindEatingMixinPlugin",
+	"client": [
+		"BridgeEatingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -146,6 +146,10 @@ dependencies {
 	// from Umbrellas is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:dgTb67Ox:${project.umbrellas_version}") { transitive = false }
 
+	// LeawindEatingContractTest reads the pinned Leawind's Third Person jar. The mixin names Bridge only by string, so
+	// nothing from Leawind's Third Person is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:S3D3QF0M:${project.leawind_third_person_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }

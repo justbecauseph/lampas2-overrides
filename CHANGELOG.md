@@ -2,6 +2,15 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.62
+
+- **Expand Leawind's Third Person's `Bridge#isEating(LocalPlayer)` to cover drinkables and `DataComponents.CONSUMABLE` items.**
+  - Leawind's Third Person (audited on `3.0.3-beta+fabric-26.2`, `leawind_third_person`, `leawind_third_person-3.0.3-beta+fabric-26.2.jar`, Modrinth `S3D3QF0M` version `Fpowpwas`, SHA-256 `03cdc3d2…437a`) gates `doNotRotateWhenEating` in `MinecraftSchedulingIntegration#schedulePlayerRotation` and `#beforeInteraction` on `Bridge#isEating(LocalPlayer)`, which checks only `player.isUsingItem() && player.getUseItem().get(DataComponents.FOOD) != null`. Because potions, milk buckets, ominous bottles, and custom elixirs carry `DataComponents.CONSUMABLE` without `DataComponents.FOOD`, Leawind treats drinking them as a world interaction and snaps the player's back toward the camera hit result.
+  - Added client-only `LeawindEatingMixinPlugin` (applies whenever `leawind_third_person` is installed, with no version gate; logs `WARN` naming the installed version on any release other than the audited `3.0.3-beta+fabric-26.2`; silent when absent), `LeawindConsumableCheck`, and `BridgeEatingMixin` (`remap = false`, string target `io.github.leawind.thirdperson.internal.bridge.Bridge`, `@Inject(method = "isEating(Lnet/minecraft/client/player/LocalPlayer;)Z", at = @At("HEAD"), cancellable = true)`) returning true whenever `player != null && player.isUsingItem()` and the active `ItemStack` is non-empty and carries `DataComponents.FOOD`, carries `DataComponents.CONSUMABLE`, or uses `ItemUseAnimation.EAT` or `ItemUseAnimation.DRINK`.
+
+  Checks run on 2 Jan 2027:
+  - `.\gradlew.bat test build --no-daemon` (Zulu JDK 25): 402 unit/contract tests across 72 suites (0 failed, 2 skipped without `-PserverModsDir`; includes `LeawindConsumableCheckTest` 6/6 and `LeawindEatingContractTest` 6/6 against pinned `Fpowpwas`) and all 30 server GameTests passed; built `build/libs/lampas2-overrides-1.0.62.jar` (SHA-256 `d5ef72a9…8d4e`).
+
 ## 1.0.60
 
 - **Suppress Amecs Core Legacy API `1.8.3+mc26.2-pre-2`'s `AmecsLegacyDeprecationEmitter#invoke` `RuntimeException` log spam.**

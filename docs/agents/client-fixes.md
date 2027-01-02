@@ -268,6 +268,15 @@ Gate: `amecsapi` `1.8.3+mc26.2-pre-2` exactly (nested inside `amecs-bundle-1.6.5
 Tests: `AmecsDeprecationContractTest` (4/4, ASM against `META-INF/jars/amecs-api-legacy-1.8.3+mc26.2-pre-2.jar` inside pinned `amSqflWR` verifying `fabric.mod.json`, `AmecsLegacyDeprecationEmitter#invoke()V` bytecode, and `AmecsLegacyDeprecationEmitterMixin` annotations).
 Dev-client verification (`runClient` with Fabric API `0.161.2+26.2`, Amecs `1.6.5+mc26.2-pre-2`, Xaero's Minimap `26.6.3`, and `-Dmixin.debug.export=true`): startup logged `Enabled the Amecs Core Legacy API 1.8.3+mc26.2-pre-2 deprecation log suppression`, `AmecsLegacyDeprecationEmitterMixin` mixed into `de.siphalor.amecs.impl.AmecsLegacyDeprecationEmitter` with zero errors, `AmecsLegacyDeprecationEmitter`'s `<clinit>` ran (`ERROR_MORE`) with zero deprecation errors emitted, and `javap` on the exported class confirmed `invoke()` returns immediately on `CallbackInfo#isCancelled()`. Live full-pack Xaero World Map keybind input remains unverified.
 
+## Leawind's Third Person consumable eating check (`leawindeating`)
+
+Gate: `leawind_third_person` present, any version; WARNs on versions other than the audited `3.0.3-beta+fabric-26.2` (Modrinth `S3D3QF0M` version `Fpowpwas`, SHA-256 `03cdc3d2…437a`) while still applying; absent mod is silent.
+
+- **Upstream `Bridge#isEating(LocalPlayer)` checks only `player.isUsingItem() && player.getUseItem().get(DataComponents.FOOD) != null`.** `MinecraftSchedulingIntegration#schedulePlayerRotation` and `#beforeInteraction` call `Bridge#isEating(player)` behind `playerSettings.doNotRotateWhenEating()` (default `true`). Because potions, milk buckets, ominous bottles, and custom elixirs carry `DataComponents.CONSUMABLE` without `DataComponents.FOOD`, Leawind treats drinking as a world interaction and snaps the player toward the camera hit result.
+- **`BridgeEatingMixin`** (`remap = false`, string target `io.github.leawind.thirdperson.internal.bridge.Bridge`) injects at `@At("HEAD")` of `isEating(Lnet/minecraft/client/player/LocalPlayer;)Z` with `cancellable = true` and returns `LeawindConsumableCheck.isConsuming(player)`, which is true when `player != null && player.isUsingItem()` and the active `ItemStack` is non-empty and has `DataComponents.FOOD != null`, `DataComponents.CONSUMABLE != null`, or `ItemUseAnimation.EAT`/`DRINK`.
+
+Tests: `LeawindConsumableCheckTest` (food, potions, milk, ominous bottle, honey bottle, custom `CONSUMABLE`, animation-only `EAT`/`DRINK`, non-consumables, not-using, empty stack, null) and `LeawindEatingContractTest` (ASM against pinned `Fpowpwas` verifying `fabric.mod.json`, ungated plugin resolution, `Bridge#isEating` bytecode, `MinecraftSchedulingIntegration` call sites, and `BridgeEatingMixin` annotations).
+
 ## Boat water mask (`boatmask`)
 
 Repairs the FA/EMF water mask for 108 boat layers from Pyrite, Promenade, Wilder Wild, BetterEnd and

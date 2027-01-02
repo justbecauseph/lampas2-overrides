@@ -116,6 +116,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `client/puddleflood` | client | Guard Puddles & Floods `handleBlockUpdate` injection against off-thread / null `level` | exact 1.1.6 | client-fixes |
 | `client/amecskeyname` | client | Guard Amecs Key Modifiers `getLocalizedName` against off-thread / null `Font#width` | exact 1.0.2+mc26.2-pre-2 | client-fixes |
 | `client/amecsdeprecation` | client | Suppress Amecs Core Legacy API `AmecsLegacyDeprecationEmitter#invoke` `RuntimeException` log spam | exact 1.8.3+mc26.2-pre-2 | client-fixes |
+| `client/leawindeating` | client | Expand Leawind's Third Person `Bridge#isEating` to cover `DataComponents.CONSUMABLE` and `EAT`/`DRINK` animations | any (audited 3.0.3-beta+fabric-26.2) | client-fixes |
 | `client/boatmask` | client | FA/EMF boat water mask for 108 layers | providers exact (BetterX any), EMF any | client-fixes |
 
 ## Verifying changes
