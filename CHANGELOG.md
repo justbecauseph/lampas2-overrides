@@ -2,6 +2,16 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.63
+
+- **Remap Plasmo Voice's default Push-to-Talk keybind from Left Alt (`342`) to `V` (`86`).**
+  - Plasmo Voice (audited on `2.2.2`, `plasmovoice`, `plasmovoice-fabric-26.2-2.2.2.jar`, Modrinth `1bZhdhsH` version `3ULlfeRj`, SHA-256 `c7d23c5b…58172`) registers `key.plasmovoice.proximity.ptt` in `su.plo.voice.client.config.hotkey.ConfigHotkeys#<init>()V` with default keycode `342` (`GLFW_KEY_LEFT_ALT`), colliding with Spell Engine's `Alt+1..9` spell hotbar modifier.
+  - Added client-only `PlasmoVoicePttMixinPlugin` (applies whenever `plasmovoice` is installed, with no version gate; logs `WARN` naming the installed version on any release other than the audited `2.2.2`; silent when absent), `PlasmoVoicePttDefault`, and `ConfigHotkeysMixin` (`remap = false`, string target `su.plo.voice.client.config.hotkey.ConfigHotkeys`, `@ModifyConstant(method = "<init>()V", constant = @Constant(intValue = 342))`) remapping `342` to `86` (`GLFW_KEY_V`) while leaving `key.plasmovoice.general.mute_microphone` (`77` / `M`) and all other hotkeys untouched and preserving any user override loaded afterward from `config/plasmovoice/client.toml`.
+
+  Checks run on 2 Jan 2027:
+  - `.\gradlew.bat check build` (Zulu JDK 25): 408 unit/contract tests (0 failed, 2 skipped without `-PserverModsDir`; includes `PlasmoVoicePttContractTest` 6/6 against pinned `3ULlfeRj`) and all 30 server GameTests passed; built `build/libs/lampas2-overrides-1.0.63.jar` (SHA-256 `f6c6b67e…baeb`).
+  - Live dev-client run with Plasmo Voice `2.2.2` and no prior `config/plasmovoice/client.toml` confirmed Proximity Push-To-Talk defaults to `V`.
+
 ## 1.0.62
 
 - **Expand Leawind's Third Person's `Bridge#isEating(LocalPlayer)` to cover drinkables and `DataComponents.CONSUMABLE` items.**

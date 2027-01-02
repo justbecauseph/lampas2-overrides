@@ -61,6 +61,15 @@ registers a listed pack.
 | [Cluttered hand-drill safety and chair lifecycle](#cluttered-hand-drill-safety-and-chair-lifecycle) | Cluttered (any version; audited on 3.0.3-26.2.x-0.1.2-fabric-unofficial) | Enforces build/interact/block-type guards on `HandDrillItem`, persists `ChairEntity` positions and cleans up orphans, and self-heals stale `OCCUPIED` chairs |
 | [Umbrellas unloaded-chunk guard](#umbrellas-unloaded-chunk-guard) | Umbrellas 1.4.4 | Prevents `UmbrellaUtils` (`isUnderUmbrella`, `getShelteredHeight`, `getHeightInSmoke`) from synchronously loading unloaded or still-generating chunks |
 | [Leawind's Third Person consumable eating check](#leawinds-third-person-consumable-eating-check) | Leawind's Third Person (any version; audited on 3.0.3-beta+fabric-26.2) | Treats potions, milk buckets, ominous bottles, honey bottles, and custom `DataComponents.CONSUMABLE` / `EAT` / `DRINK` items as eating so `doNotRotateWhenEating` prevents camera-hit rotation snaps while drinking |
+| [Plasmo Voice default Push-to-Talk keybind](#plasmo-voice-default-push-to-talk-keybind) | Plasmo Voice (any version; audited on 2.2.2) | Remaps Plasmo Voice's default `key.plasmovoice.proximity.ptt` keycode from Left Alt (`342`) to `V` (`86`) so it does not collide with Spell Engine's `Alt+1..9` spell hotbar modifier, while preserving any user override in `config/plasmovoice/client.toml` |
+
+## Plasmo Voice default Push-to-Talk keybind
+
+Plasmo Voice (audited on **2.2.2**, `plasmovoice`, Modrinth `1bZhdhsH` version `3ULlfeRj`) registers `key.plasmovoice.proximity.ptt` in `su.plo.voice.client.config.hotkey.ConfigHotkeys#<init>` with default keycode `342` (`GLFW_KEY_LEFT_ALT`), which collides with Spell Engine's `Alt+1..9` spell hotbar modifier.
+
+The client-only `PlasmoVoicePttMixinPlugin` applies `ConfigHotkeysMixin` whenever `plasmovoice` is installed, with no version gate (silent when absent), and logs a `WARN` naming the installed version on any release other than the audited `2.2.2`. `ConfigHotkeysMixin` (`remap = false`, string target `su.plo.voice.client.config.hotkey.ConfigHotkeys`) uses `@ModifyConstant` on `<init>()V` for `intValue = 342` and delegates to `PlasmoVoicePttDefault.resolveDefaultKeyCode`, remapping `342` (`GLFW_KEY_LEFT_ALT`) to `86` (`GLFW_KEY_V`). `key.plasmovoice.general.mute_microphone` (`77` / `M`) and all other hotkeys are untouched, and any explicit user override loaded afterward from `config/plasmovoice/client.toml` via `ConfigHotkeys#deserialize` still wins.
+
+`PlasmoVoicePttContractTest` reads the pinned `3ULlfeRj` jar with ASM to verify `fabric.mod.json`, the ungated plugin resolution, `PlasmoVoicePttDefault#resolveDefaultKeyCode`, that `ConfigHotkeys#<init>` pushes `342` once for `key.plasmovoice.proximity.ptt` and keeps `key.plasmovoice.general.mute_microphone` at `77`, that `ConfigHotkeys#deserialize` exists, and `ConfigHotkeysMixin`'s target and `@ModifyConstant` contract.
 
 ## Leawind's Third Person consumable eating check
 

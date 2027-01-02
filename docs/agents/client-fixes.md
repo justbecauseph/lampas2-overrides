@@ -315,3 +315,22 @@ Probe runner (`tools/boat-water-mask-probe`):
   Animations update needs them bumped, or stage ON-1 fails with `required resource pack is not available`.
 
 Fingerprints, run history and verification: `docs/boat-water-mask.md`.
+
+## Plasmo Voice default Push-to-Talk keybind (`plasmovoiceptt`)
+
+Gate: `PlasmoVoicePttMixinPlugin` — applies whenever `plasmovoice` is installed, with no version gate;
+logs a `WARN` naming the installed version on any release other than the audited `2.2.2`, and is silent
+when absent.
+
+- Upstream `su.plo.voice.client.config.hotkey.ConfigHotkeys#<init>()V` registers
+  `key.plasmovoice.proximity.ptt` with default keycode `342` (`GLFW_KEY_LEFT_ALT`), which collides with
+  Spell Engine's `Alt+1..9` spell hotbar modifier.
+- `ConfigHotkeysMixin` (`remap = false`, string target `su.plo.voice.client.config.hotkey.ConfigHotkeys`)
+  uses `@ModifyConstant(method = "<init>()V", constant = @Constant(intValue = 342))` and delegates to
+  `PlasmoVoicePttDefault#resolveDefaultKeyCode`, remapping `342` to `86` (`GLFW_KEY_V`).
+  `key.plasmovoice.general.mute_microphone` (`77` / `M`) and all other hotkeys are untouched, and any
+  explicit user override loaded afterward from `config/plasmovoice/client.toml` via
+  `ConfigHotkeys#deserialize` still wins.
+- `PlasmoVoicePttContractTest` inspects the pinned `3ULlfeRj` jar with ASM (mod metadata, single `342`
+  push on `key.plasmovoice.proximity.ptt`, `77` on `mute_microphone`, `deserialize`, and mixin contract).
+  Live dev-client verification confirmed fresh init defaults Proximity Push-To-Talk to `V`.

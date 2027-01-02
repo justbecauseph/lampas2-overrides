@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.client.plasmovoiceptt.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.client.plasmovoiceptt.PlasmoVoicePttMixinPlugin",
+	"client": [
+		"ConfigHotkeysMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
