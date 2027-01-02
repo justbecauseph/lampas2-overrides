@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "lampas2overrides.spellrelations.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.spellrelations.SpellRelationsMixinPlugin",
+	"mixins": [
+		"EntityRelationsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

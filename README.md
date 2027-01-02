@@ -1546,3 +1546,19 @@ retain normal umbrella shelter and smoke-boost behavior.
 Verified by `UmbrellasContractTest` (ASM bytecode contract against the pinned `Z8GYHxx5` JAR) and `UmbrellasGameTests`
 (headless server GameTest with the real Umbrellas `1.4.4` and PneumonoCore `1.3.1` JARs). Live production server
 telemetry under player movement near chunk edges remains to be confirmed after deployment.
+
+## PvP Toggle and Spell Engine hostile `OwnableEntity` fixes
+
+In Minecraft 26.2, `Vex` (and Illager Invasion's `Surrendered extends Vex`) implements `OwnableEntity` with its
+summoning `Mob` (Evoker/Invoker) as owner and retains a non-null `ownerReference` after the summoner dies:
+
+- **`pvptoggle` (`PvPToggleCoreMixin`):** `PvPToggleCore#isNotValidTameable` checks only `entity instanceof
+  OwnableEntity`, `getOwnerReference() != null`, and `attacker == getOwner()`, blocking attacks on Vexes when PvP is
+  off and combat-flagging attackers when PvP is on. The HEAD inject returns `true` for any `Enemy` or any
+  `OwnableEntity` whose resolved owner is non-null and not a `Player`, keeping offline players' tamed pets protected.
+- **`spellrelations` (`EntityRelationsMixin`):** `EntityRelations#getRelation` falls back to
+  `player_relation_to_absent_owner_pets` (`FRIENDLY`) when an `OwnableEntity` has a non-null owner UUID and a `null`
+  resolved owner. Wrapping `EntityRelations#ownerUuid` to return `null` for `Enemy` instances keeps orphaned Vexes and
+  Surrendered `HOSTILE` while preserving absent-owner `FRIENDLY` protection for non-`Enemy` player pets.
+
+Verified by `PvPToggleContractTest`, `SpellRelationsContractTest`, and `PvPToggleVexGameTests`.

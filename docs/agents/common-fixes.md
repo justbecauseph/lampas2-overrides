@@ -355,6 +355,26 @@ real Umbrellas `1.4.4` and PneumonoCore `1.3.1` JARs; `build/run/gameTest/logs/d
 1.4.4 unloaded-chunk guard` and `Mixing UmbrellaUtilsMixin from lampas2-overrides.umbrellas.mixins.json into
 net.pneumono.umbrellas.util.UmbrellaUtils`).
 
+## PvP Toggle hostile/mob-owned tameable guard (`pvptoggle`)
+
+Gate: `pvptoggle` present, any version; audited on `1.6.1+26.2` (`pvptoggle-1.6.1+26.2.jar`, Modrinth `N4z36VBo`
+version `xldzDGQd`, SHA-256 `e478e531…66e5`); WARNs on any other version; silent when absent.
+
+- In Minecraft 26.2, `Vex` (and Illager Invasion's `Surrendered extends Vex`) extends `Monster` (`Enemy`) and
+  implements `OwnableEntity` with its summoning `Mob` (Evoker/Invoker) as `owner`, keeping a non-null `ownerReference`
+  even after the summoner dies.
+- Upstream `PvPToggleCore#isNotValidTameable(Entity, ServerPlayer)` checks only `entity instanceof OwnableEntity`,
+  `getOwnerReference() != null`, and `attacker == getOwner()`. That misclassifies Vexes and Surrendered as another
+  player's tamed pet, blocking attacks when PvP is off (`LivingEntityMixin#protectTameables`) and combat-flagging the
+  attacker when PvP is on (`LivingEntityMixin#flagPlayer`).
+- `PvPToggleCoreMixin` injects at `isNotValidTameable` HEAD and returns `true` when
+  `PvPToggleTameableGuard#isNotPlayerTameable` is true (`entity instanceof Enemy`, or `entity instanceof OwnableEntity`
+  with a non-null, non-`Player` resolved owner). Offline players' tamed pets (`!Enemy`, `getOwner() == null`) stay
+  protected.
+
+Verification: `PvPToggleContractTest` (ASM against `xldzDGQd`) and `PvPToggleVexGameTests` (headless server GameTest
+with real PvP Toggle `1.6.1+26.2` and Spell Engine `1.10.9+26.2` JARs).
+
 ## Retired: FrozenLib wind compatibility
 
 FrozenLib 3.0 clears `loadedExtensions` during reset and Wilder Wild 4.3 applies cloud sync to its

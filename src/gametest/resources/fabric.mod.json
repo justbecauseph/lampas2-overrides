@@ -16,7 +16,8 @@
 			"lampas2overrides.knockoutglide.KnockoutGlideGameTests",
 			"lampas2overrides.raidbossbar.RaidBossBarGameTests",
 			"lampas2overrides.cluttered.ClutteredGameTests",
-			"lampas2overrides.umbrellas.UmbrellasGameTests"
+			"lampas2overrides.umbrellas.UmbrellasGameTests",
+			"lampas2overrides.pvptoggle.PvPToggleVexGameTests"
 		]
 	},
 	"depends": {
@@ -32,6 +33,7 @@
 		"walljump": "*",
 		"hardcorerevival": "*",
 		"cluttered": "*",
-		"umbrellas": "*"
+		"umbrellas": "*",
+		"pvptoggle": "*"
 	}
 }

@@ -158,6 +158,10 @@ dependencies {
 	// fabric.mod.json). The mixin targets RenderHelper by string, so nothing from Weapon Master is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:qi1sj2da:eqYaSG8r") { transitive = false }
 
+	// PvPToggleContractTest reads the pinned PvP Toggle jar. The mixin names PvPToggleCore only by string, so nothing
+	// from PvP Toggle is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:N4z36VBo:${project.pvptoggle_version}") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
@@ -205,6 +209,9 @@ dependencies {
 	gametestCompileOnly("maven.modrinth:dgTb67Ox:${project.umbrellas_version}") { transitive = false }
 	gametestRuntimeOnly("maven.modrinth:dgTb67Ox:${project.umbrellas_version}") { transitive = false }
 	gametestRuntimeOnly("maven.modrinth:ZLKQjA7t:${project.pneumonocore_version}") { transitive = false }
+	// PvPToggleVexGameTests runs with the real PvP Toggle and Spell Engine jars to verify Vex/tameable behavior.
+	gametestCompileOnly("maven.modrinth:N4z36VBo:${project.pvptoggle_version}") { transitive = false }
+	gametestRuntimeOnly("maven.modrinth:N4z36VBo:${project.pvptoggle_version}") { transitive = false }
 }
 
 def gameTestReportFile = layout.buildDirectory.file('test-results/gameTest/TEST-lampas2-overrides-gametest.xml')

@@ -100,3 +100,19 @@ mixin/                    wraps the boss gate, the movement-impairing check and 
 ```
 
 `src/gametest/java/dev/shadowsoffire/placebo/util/PersistentData.java` is a TEST DOUBLE and is never shipped.
+
+## Hostile ownable relation fix (`spellrelations`)
+
+Gate: `spell_engine` present, any version; audited on `1.10.9+26.2`.
+
+- `EntityRelations#getRelation(LivingEntity, Entity)` checks `target instanceof OwnableEntity`, resolves
+  `ownerUuid(ownable)`, and when `ownable.getOwner() == null` returns `config.player_relation_to_absent_owner_pets`
+  (`FRIENDLY` in the Lampas pack config).
+- For an orphaned `Vex` or `Surrendered` whose summoning Evoker/Invoker died, `ownerUuid` stays non-null while
+  `getOwner()` returns `null`, causing Spell Engine to treat the hostile mob as `FRIENDLY` (immune to AoE harmful
+  spells and healed by helpful spells).
+- `EntityRelationsMixin` wraps `EntityRelations#ownerUuid(OwnableEntity)` inside `getRelation` and returns `null` when
+  `ownable instanceof Enemy`, letting hostile mobs fall through to `Monster` -> `HOSTILE` while preserving absent-owner
+  `FRIENDLY` protection for non-`Enemy` player pets.
+
+Verification: `SpellRelationsContractTest` and `PvPToggleVexGameTests`.
