@@ -3,12 +3,16 @@
 Common-side. Spell patches are resource patches (`resourcefix/RpgSeriesSpellPatches`, see
 `resource-patches.md`); crowd-control immunity is the `crowdcontrol` mixin package.
 
-## Spell patches (77)
+## Spell patches (81)
 
 Decisions: martial cooldowns ignore haste (D3 P1); twelve crowd-control apply limits raised (D9); Fire
 Wall and Meteor burning ground damage x0.4; eleven heals add a share of c x max health (0.15 for Heal,
 Holy Shock and Holy Beam, 0.25 for Circle of Healing and Lightwell Heal, 0.1 for the rest; 12% for Flash
-Heal).
+Heal); Archer tuning (`entangling_roots` aimed at 20 blocks with caster fallback and `clouds[0].volume.radius`
+4.5; `rain_of_arrows` `deliver.meteor.launch_radius` 2.0 → 1.1 and `area_impact.radius` 1.5 → 1.75);
+Arcane pack AoE (`arcane_missile` and `arcane_beam` add `area_impact` radius 1.8 with `SQUARED` dropoff,
+with `SpellImpacts.performImpacts` excluding the primary target from `lookupAndPerformAreaImpact`); and
+FB-57 short-range parity (`fire_scorch` and `arcane_blast` range 16 → 32; `holy_shock` and `heal` 16 → 24).
 
 - **Spells are the synced `minecraft:spell` registry, decoded by Gson.** Clients decode known-pack entries
   from their own copy, so the patches need `side = "both"`. A spell file that needs both the P1 and the D9

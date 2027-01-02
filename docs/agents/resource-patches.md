@@ -8,13 +8,15 @@ ResourcePatchKey          composite key (modId, version, resourcePath)
 ResourcePatchRegistry     registered patches with upstream SHA-256 fingerprints
 ResourcePatchResolver     runtime virtual patch resolver
 ResourcePatch             immutable patch rule record
-RpgSeriesSpellPatches     77 RPG Series spell patches, one Target per jar (see rpg-spells.md)
+RpgSeriesSpellPatches     81 RPG Series spell patches, one Target per jar (see rpg-spells.md)
 ```
 
 Current targets: `pack.mcmeta` and worldgen resources for Formations Overworld, Grim Kingdoms, Pyrite,
 Easter's Delight, Wilder Wild 4.3.3 (stone-pool radius), Spanish Delight 26.2-1.0.11, Structory: Towers
 1.0.17, Dungeons and Taverns 5.3.2 and Trek B0.6.2 waystone pools; Rogues 3.1.3.003+26.2 Sharpness; Ender
-Zoology 26.2.0 Repellent; the seven Paladins and Rogues aeternium weapon recipes; the RPG Series spells.
+Zoology 26.2.0 Repellent; the seven Paladins and Rogues aeternium weapon recipes; the six Paladins
+3.1.3.003+26.2 healer armor recipes (`crusader_armor_{head,chest,legs}` and `prior_robe_{head,chest,legs}`,
+replacing `minecraft:ghast_tear` with `minecraft:amethyst_shard`, Issue 436); the 81 RPG Series spells.
 
 ## How patches are keyed and gated
 

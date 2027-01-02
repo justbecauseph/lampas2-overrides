@@ -2,6 +2,22 @@
 
 Releases before 1.0.2 are recorded only in the git history.
 
+## 1.0.64
+
+- **RPG Series spell tuning (Items 2.2 & 2.3; 81 total spell patches via `tools/generate_rpg_spell_patches.py`):**
+  - `archers:entangling_roots`: aimable at `range: 20.0` with `target: { "type": "AIM", "aim": { "use_caster_as_fallback": true } }` and `deliver.clouds[0].volume.radius: 4.5` (preserving D9 `780+5P` and P1 `haste_affected: false`).
+  - `archers:rain_of_arrows`: tightened `deliver.meteor.launch_radius` (`2.0` → `1.1`) and widened `area_impact.radius` (`1.5` → `1.75`), preserving P1.
+  - `wizards:arcane_missile` & `wizards:arcane_beam`: added splash cleave `area_impact` (`radius: 1.8`, `distance_dropoff: "SQUARED"`, `spell_engine:magic_arcane` burst visuals); verified via `javap` that `SpellImpacts#performImpacts` excludes the direct target from `lookupAndPerformAreaImpact` so primary targets are never double-damaged.
+  - `FB-57` short-range parity: raised `wizards:fire_scorch` and `wizards:arcane_blast` (`16.0` → `32.0`) and `paladins:holy_shock` and `paladins:heal` (`16.0` → `24.0`, preserving HEAL).
+- **Paladins healer armor Nether-gate removal (Item 2.6, Issue 436):**
+  - Added 6 exact version- and SHA-256-gated virtual resource patches for `paladins` `3.1.3.003+26.2` (`crusader_armor_{head,chest,legs}.json`, `prior_robe_{head,chest,legs}.json`), replacing `"T": "minecraft:ghast_tear"` with `"T": "minecraft:amethyst_shard"` (`ruby_holy_staff` untouched), covered by `HealerArmorRecipePatchTest`.
+- **Heavy Crossbow Weapon Master back-slot scale fix (`client/heavycrossbow`, Issue 435):**
+  - Added client-only `HeavyCrossbowMixinPlugin` (exact gate on `weaponmaster_ydm` declared version `4.4.3` from `weaponmaster_ydm-fabric-26.2-4.4.4.jar`, Modrinth `qi1sj2da:eqYaSG8r`), `HeavyCrossbowBackSlot`, and `WeaponMasterRenderHelperMixin` (`RenderHelper#renderCrossbowItem`), scaling `archers:{,netherite_,ruby_,aether_}heavy_crossbow` by `0.5` and compensating half of `crossbow_32.json`'s `thirdperson_righthand` translation (`[+0.0625, +0.003125, -0.09375]`), covered by `HeavyCrossbowContractTest`.
+
+  Checks run on 2 Jan 2027:
+  - `.\gradlew.bat check build -PserverModsDir=... --no-daemon` (Zulu JDK 25): 416 JUnit tests (415 passed, 1 skipped, 0 failed) and all 30 server GameTests passed; built `build/libs/lampas2-overrides-1.0.64.jar` (SHA-256 `a761b92b…657cf`).
+  - Live Loom dev-client verification confirmed Heavy Crossbow / Ruby Heavy Crossbow first-person visibility (no Punchy clipping), Weapon Master back-slot scale/alignment, and patched healer armor recipes.
+
 ## 1.0.63
 
 - **Remap Plasmo Voice's default Push-to-Talk keybind from Left Alt (`342`) to `V` (`86`).**

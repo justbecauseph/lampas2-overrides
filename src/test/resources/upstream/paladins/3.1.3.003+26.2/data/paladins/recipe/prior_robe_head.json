@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "T": "minecraft:ghast_tear",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "G G",
+    "WTW"
+  ],
+  "result": {
+    "id": "paladins:prior_robe_head"
+  }
+}

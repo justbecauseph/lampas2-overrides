@@ -138,6 +138,10 @@
 			"environment": "client"
 		},
 		{
+			"config": "lampas2-overrides.heavycrossbow.mixins.json",
+			"environment": "client"
+		},
+		{
 			"config": "lampas2-overrides.lootrfastframes.mixins.json"
 		},
 		{
@@ -248,6 +252,7 @@
 		"cluttered": "*",
 		"umbrellas": "1.4.4",
 		"leawind_third_person": "*",
-		"plasmovoice": "*"
+		"plasmovoice": "*",
+		"weaponmaster_ydm": "4.4.3"
 	}
 }

@@ -62,6 +62,15 @@ registers a listed pack.
 | [Umbrellas unloaded-chunk guard](#umbrellas-unloaded-chunk-guard) | Umbrellas 1.4.4 | Prevents `UmbrellaUtils` (`isUnderUmbrella`, `getShelteredHeight`, `getHeightInSmoke`) from synchronously loading unloaded or still-generating chunks |
 | [Leawind's Third Person consumable eating check](#leawinds-third-person-consumable-eating-check) | Leawind's Third Person (any version; audited on 3.0.3-beta+fabric-26.2) | Treats potions, milk buckets, ominous bottles, honey bottles, and custom `DataComponents.CONSUMABLE` / `EAT` / `DRINK` items as eating so `doNotRotateWhenEating` prevents camera-hit rotation snaps while drinking |
 | [Plasmo Voice default Push-to-Talk keybind](#plasmo-voice-default-push-to-talk-keybind) | Plasmo Voice (any version; audited on 2.2.2) | Remaps Plasmo Voice's default `key.plasmovoice.proximity.ptt` keycode from Left Alt (`342`) to `V` (`86`) so it does not collide with Spell Engine's `Alt+1..9` spell hotbar modifier, while preserving any user override in `config/plasmovoice/client.toml` |
+| [Heavy Crossbow back-slot scale](#heavy-crossbow-back-slot-scale) | YDM's Weapon Master 4.4.4 (`weaponmaster_ydm` 4.4.3) | Scales `archers:{,netherite_,ruby_,aether_}heavy_crossbow` by `0.5` and compensates half of `crossbow_32.json`'s `thirdperson_righthand` translation in Weapon Master's back-slot render so back-slot heavy crossbows match `crossbow_16.json` size and pivot without altering in-hand third-person size |
+
+## Heavy Crossbow back-slot scale
+
+YDM's Weapon Master **4.4.4** (`weaponmaster_ydm`, which declares version `4.4.3` in its `fabric.mod.json`) renders back-slot crossbows in `yourdailymodder.weaponmaster.itemlayers.RenderHelper#renderCrossbowItem` using `THIRD_PERSON_RIGHT_HAND` display transforms. Because Archers' four heavy crossbows (`archers:heavy_crossbow`, `archers:netherite_heavy_crossbow`, `archers:ruby_heavy_crossbow`, `archers:aether_heavy_crossbow`) inherit `crossbow_32.json`'s `1.8x` third-person scale, they render oversized and offset on the player's back.
+
+The client-only `HeavyCrossbowMixinPlugin` applies `WeaponMasterRenderHelperMixin` only when `weaponmaster_ydm` is installed at declared version `4.4.3` (from the `4.4.4` jar). Any other version logs a `WARN` and leaves the mod unchanged; an absent mod is silent. `WeaponMasterRenderHelperMixin` (`remap = false`, string target `yourdailymodder.weaponmaster.itemlayers.RenderHelper`) scales the pose stack by `0.5` and translates by `[+0.0625, +0.003125, -0.09375]` via `HeavyCrossbowBackSlot` for those four item IDs, matching `crossbow_16.json` on the back without altering in-hand third-person size.
+
+`HeavyCrossbowContractTest` reads the pinned Modrinth `qi1sj2da:eqYaSG8r` jar with ASM to verify `fabric.mod.json` (`4.4.3`), `RenderHelper#renderCrossbowItem`, and `WeaponMasterRenderHelperMixin`'s target and annotations.
 
 ## Plasmo Voice default Push-to-Talk keybind
 

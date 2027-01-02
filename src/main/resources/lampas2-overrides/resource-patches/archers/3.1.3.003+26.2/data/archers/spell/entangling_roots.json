@@ -1,7 +1,7 @@
 {
   "school": "spell_power:physical_melee",
   "secondary_archetype": "ANY",
-  "range": 0.0,
+  "range": 20.0,
   "tier": 2,
   "group": "archer_nature",
   "learn": {},
@@ -11,12 +11,18 @@
       "id": "spell_engine:one_handed_area_release"
     }
   },
+  "target": {
+    "type": "AIM",
+    "aim": {
+      "use_caster_as_fallback": true
+    }
+  },
   "deliver": {
     "type": "CLOUD",
     "clouds": [
       {
         "volume": {
-          "radius": 3.5,
+          "radius": 4.5,
           "area": {
             "vertical_range_multiplier": 0.3
           },

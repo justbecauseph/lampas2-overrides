@@ -133,6 +133,51 @@ HEAL = {
         (("modifiers", 0, "impacts", 0), 0.25, 0.275, False, "blended", HEAL_SHARE),
 }
 
+# Item 2.2 (Archer spells, 1.0.64): Entangling Roots becomes aimable at 20 blocks with caster fallback and a 4.5-block
+# cloud radius; Rain of Arrows tightens meteor launch_radius (2.0 -> 1.1) and widens area_impact.radius (1.5 -> 1.75).
+ARCHER_ROOTS = ("archers", "data/archers/spell/entangling_roots.json")
+ARCHER_RAIN = ("archers", "data/archers/spell/rain_of_arrows.json")
+
+# Item 2.3 (Arcane pack AoE, 1.0.64): splash cleave area_impact on Arcane Missile and Arcane Beam.
+# SpellImpacts.performImpacts excludes the direct target from lookupAndPerformAreaImpact, so primary targets are never
+# double-damaged.
+ARCANE_CLEAVE = {
+    ("wizards", "data/wizards/spell/arcane_missile.json"),
+    ("wizards", "data/wizards/spell/arcane_beam.json"),
+}
+ARCANE_AREA_IMPACT = {
+    "radius": 1.8,
+    "area": {
+        "distance_dropoff": "SQUARED",
+    },
+    "visuals": {
+        "particles": [
+            {
+                "id": "spell_engine:magic_arcane",
+                "appearance": {
+                    "color": 4284940287,
+                    "motion": "BURST",
+                },
+                "batch": {
+                    "count": 12.0,
+                    "shape": "SPHERE",
+                    "anchor": "ENTITY",
+                    "min_speed": 0.15,
+                    "max_speed": 0.45,
+                },
+            }
+        ]
+    },
+}
+
+# Item 2.3 (FB-57 short-range wand/tier-1 parity, 1.0.64): (mod, path) -> (upstream range, new range).
+RANGE = {
+    ("wizards", "data/wizards/spell/fire_scorch.json"): (16.0, 32.0),
+    ("wizards", "data/wizards/spell/arcane_blast.json"): (16.0, 32.0),
+    ("paladins", "data/paladins/spell/holy_shock.json"): (16.0, 24.0),
+    ("paladins", "data/paladins/spell/heal.json"): (16.0, 24.0),
+}
+
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
@@ -254,12 +299,62 @@ def patch_spell(mod, path, raw):
     if heal is not None:
         location, old, new, from_target, kind, share = heal
         changes.append(heal_impact(mod, path, spell, location, old, new, from_target, kind, share))
+    if (mod, path) == ARCHER_ROOTS:
+        if spell.get("range") != 0.0:
+            raise SystemExit(f"{mod} {path}: upstream range {spell.get('range')} is not 0.0")
+        if "target" in spell:
+            raise SystemExit(f"{mod} {path}: upstream already has target")
+        cloud_vol = spell["deliver"]["clouds"][0]["volume"]
+        if cloud_vol.get("radius") != 3.5:
+            raise SystemExit(f"{mod} {path}: upstream clouds[0].volume.radius {cloud_vol.get('radius')} is not 3.5")
+        spell["range"] = 20.0
+        rebuilt = {}
+        for k, v in spell.items():
+            if k == "deliver":
+                rebuilt["target"] = {"type": "AIM", "aim": {"use_caster_as_fallback": True}}
+            rebuilt[k] = v
+        spell = rebuilt
+        spell["deliver"]["clouds"][0]["volume"]["radius"] = 4.5
+        changes.append("archer: range 0 -> 20; target AIM (use_caster_as_fallback=true); clouds[0].volume.radius 3.5 -> 4.5")
+    if (mod, path) == ARCHER_RAIN:
+        meteor = spell["deliver"]["meteor"]
+        if meteor.get("launch_radius") != 2.0:
+            raise SystemExit(f"{mod} {path}: upstream launch_radius {meteor.get('launch_radius')} is not 2.0")
+        area_impact = spell["area_impact"]
+        if area_impact.get("radius") != 1.5:
+            raise SystemExit(f"{mod} {path}: upstream area_impact.radius {area_impact.get('radius')} is not 1.5")
+        meteor["launch_radius"] = 1.1
+        area_impact["radius"] = 1.75
+        changes.append("archer: deliver.meteor.launch_radius 2 -> 1.1; area_impact.radius 1.5 -> 1.75")
+    if (mod, path) in ARCANE_CLEAVE:
+        if "area_impact" in spell:
+            raise SystemExit(f"{mod} {path}: upstream already has area_impact")
+        rebuilt = {}
+        for k, v in spell.items():
+            if k == "cost":
+                rebuilt["area_impact"] = copy.deepcopy(ARCANE_AREA_IMPACT)
+            rebuilt[k] = v
+        spell = rebuilt
+        changes.append("arcane: area_impact radius 1.8 (SQUARED dropoff)")
+    range_change = RANGE.get((mod, path))
+    if range_change is not None:
+        old_range, new_range = range_change
+        if spell.get("range") != old_range:
+            raise SystemExit(f"{mod} {path}: upstream range {spell.get('range')} is not {old_range:g}")
+        spell["range"] = new_range
+        changes.append(f"range {old_range:g} -> {new_range:g}")
     return (dump(spell), changes) if changes else (None, [])
 
 
 def workstream(change):
     if change.startswith("cost"):
         return "P1"
+    if change.startswith("archer:"):
+        return "ARCHER"
+    if change.startswith("arcane:"):
+        return "ARCANE"
+    if change.startswith("range "):
+        return "RANGE"
     if ".heal." in change:
         return "HEAL"
     return "FIRE" if ".damage." in change else "D9"

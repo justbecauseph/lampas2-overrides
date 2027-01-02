@@ -71,6 +71,10 @@ final class RpgSeriesSpellPatches {
 		archers.spell("rain_of_arrows", "c0861848d520d1bc5e49aab6f73c9a45176010bd7a3eadb0157c03e98bc74b36");
 
 		Target wizards = new Target(register, "wizards", "3.1.3.003+26.2", "wizards"); // wizards-fabric-3.1.3.003+26.2.jar
+		wizards.spell("arcane_beam", "3a1133fae8c45cb5b467f7d9132e79dc394d0b381a6364b42219e3ca2daf6d17"); // area_impact radius 1.8 (SQUARED dropoff)
+		wizards.spell("arcane_blast", "3e26d6c67c7453367362cde946c221afea35ac000d815cd56c914f02b8754d7b"); // FB-57 range 16 -> 32
+		wizards.spell("arcane_missile", "7e2a3d49fa3948643dba6ce4b9d6d9404e991b2cff3d1c1c3ee5075833824193"); // area_impact radius 1.8 (SQUARED dropoff)
+		wizards.spell("fire_scorch", "a6dddbb7465e2ae947159c6203736d3e8f89ff58f56728fd631833e92b49c423"); // FB-57 range 16 -> 32
 		wizards.spell("fire_wall", "11de90f3f0f887af7321a9dc4102fb8cd4501dd7cfc1007404c63dd5388e54bd"); // impacts[0] damage spell_power_coefficient 0.8 -> 0.32, no P1 (caster)
 		wizards.spell("frost_blizzard", "1d3204d22b34efb887fba229b5e5bef5c71c10b0e161b31f7a173991eaddf641"); // D9 impacts[1] apply_limit 80+4P -> 80+6.5P, no P1 (caster)
 		wizards.spell("frost_lance", "7e2a00708692ca03ee6f9d9418ab836310309de95940671ffff98e2764151520"); // D9 impacts[1] apply_limit 100+4P -> 100+6P, no P1 (caster)

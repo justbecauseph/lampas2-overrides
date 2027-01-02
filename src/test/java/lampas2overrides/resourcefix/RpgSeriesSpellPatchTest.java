@@ -118,6 +118,28 @@ public class RpgSeriesSpellPatchTest {
 	/** HEAL (healing share, 1.0.22): "mod version path" -> the healing impact. Written out here, not read from the replacements. */
 	private static final Map<String, Heal> HEAL = new LinkedHashMap<>();
 
+	/** Item 2.2 (1.0.64): Archer Entangling Roots & Rain of Arrows. */
+	private static final String ARCHER_ROOTS = "archers " + RPG + " data/archers/spell/entangling_roots.json";
+	private static final String ARCHER_RAIN = "archers " + RPG + " data/archers/spell/rain_of_arrows.json";
+
+	/** Item 2.3 (1.0.64): Arcane Missile & Arcane Beam splash cleave. */
+	private static final Set<String> ARCANE_CLEAVE = Set.of(
+		"wizards " + RPG + " data/wizards/spell/arcane_missile.json",
+		"wizards " + RPG + " data/wizards/spell/arcane_beam.json"
+	);
+	private static final String ARCANE_AREA_IMPACT = """
+		{"radius": 1.8, "area": {"distance_dropoff": "SQUARED"}, "visuals": {"particles": [
+		{"id": "spell_engine:magic_arcane", "appearance": {"color": 4284940287, "motion": "BURST"},
+		"batch": {"count": 12.0, "shape": "SPHERE", "anchor": "ENTITY", "min_speed": 0.15, "max_speed": 0.45}}]}}""";
+
+	/** Item 2.3 (FB-57, 1.0.64): Short-range wand/tier-1 parity: "mod version path" -> {upstream range, new range}. */
+	private static final Map<String, double[]> RANGE = Map.of(
+		"wizards " + RPG + " data/wizards/spell/fire_scorch.json", new double[] {16.0, 32.0},
+		"wizards " + RPG + " data/wizards/spell/arcane_blast.json", new double[] {16.0, 32.0},
+		"paladins " + RPG + " data/paladins/spell/holy_shock.json", new double[] {16.0, 24.0},
+		"paladins " + RPG + " data/paladins/spell/heal.json", new double[] {16.0, 24.0}
+	);
+
 	/** The upstream power_blend of the two blended heals: physical melee at weight 1/3 with its crit blend. */
 	private static final String MELEE_BLEND = """
 		[{"school": "spell_power:physical_melee", "power": true, "critical_chance": true, "critical_damage": true,
@@ -200,7 +222,9 @@ public class RpgSeriesSpellPatchTest {
 		decided.addAll(LIMITS.keySet());
 		decided.addAll(FIRE.keySet());
 		decided.addAll(HEAL.keySet());
-		assertEquals(77, decided.size(), "Seven files carry both P1 and D9 in one replacement");
+		decided.addAll(ARCANE_CLEAVE);
+		decided.addAll(RANGE.keySet());
+		assertEquals(81, decided.size(), "Seven files carry both P1 and D9; two carry both HEAL and RANGE");
 		assertEquals(decided, spellPatches().stream().map(RpgSeriesSpellPatchTest::id).collect(Collectors.toSet()));
 
 		assertNotNull(ResourcePatchRegistry.findPatch("spell_engine", "1.10.9+26.2", "data/rpg_series/spell/whirlwind.json"));
@@ -313,6 +337,47 @@ public class RpgSeriesSpellPatchTest {
 						.addProperty("spell_power_coefficient", heal.patched());
 					impacts.set(heal.impact(), rebuilt);
 				}
+			}
+			if (id.equals(ARCHER_ROOTS)) {
+				assertEquals(0.0, expected.get("range").getAsDouble(), id);
+				assertFalse(expected.has("target"), id);
+				expected.addProperty("range", 20.0);
+				JsonObject rebuilt = new JsonObject();
+				for (Map.Entry<String, JsonElement> entry : expected.entrySet()) {
+					if (entry.getKey().equals("deliver")) {
+						rebuilt.add("target", JsonParser.parseString("{\"type\": \"AIM\", \"aim\": {\"use_caster_as_fallback\": true}}"));
+					}
+					rebuilt.add(entry.getKey(), entry.getValue());
+				}
+				expected = rebuilt;
+				JsonObject cloudVol = expected.getAsJsonObject("deliver").getAsJsonArray("clouds").get(0).getAsJsonObject()
+					.getAsJsonObject("volume");
+				assertEquals(3.5, cloudVol.get("radius").getAsDouble(), id);
+				cloudVol.addProperty("radius", 4.5);
+			}
+			if (id.equals(ARCHER_RAIN)) {
+				JsonObject meteor = expected.getAsJsonObject("deliver").getAsJsonObject("meteor");
+				assertEquals(2.0, meteor.get("launch_radius").getAsDouble(), id);
+				meteor.addProperty("launch_radius", 1.1);
+				JsonObject areaImpact = expected.getAsJsonObject("area_impact");
+				assertEquals(1.5, areaImpact.get("radius").getAsDouble(), id);
+				areaImpact.addProperty("radius", 1.75);
+			}
+			if (ARCANE_CLEAVE.contains(id)) {
+				assertFalse(expected.has("area_impact"), id);
+				JsonObject rebuilt = new JsonObject();
+				for (Map.Entry<String, JsonElement> entry : expected.entrySet()) {
+					if (entry.getKey().equals("cost")) {
+						rebuilt.add("area_impact", JsonParser.parseString(ARCANE_AREA_IMPACT));
+					}
+					rebuilt.add(entry.getKey(), entry.getValue());
+				}
+				expected = rebuilt;
+			}
+			double[] range = RANGE.get(id);
+			if (range != null) {
+				assertEquals(range[0], expected.get("range").getAsDouble(), id);
+				expected.addProperty("range", range[1]);
 			}
 			assertEquals(PRETTY.toJson(expected), new String(replacement(patch), StandardCharsets.UTF_8), id);
 		}
@@ -583,7 +648,8 @@ public class RpgSeriesSpellPatchTest {
 					String id = jar[1] + " " + jar[2] + " " + name;
 					assertEquals(hastedMartial, P1.contains(id), "P1 list disagrees with the deployed jar: " + id);
 					assertEquals(limited, LIMITS.containsKey(id), "D9 table disagrees with the deployed jar: " + id);
-					if (hastedMartial || limited || FIRE.containsKey(id) || HEAL.containsKey(id)) {
+					if (hastedMartial || limited || FIRE.containsKey(id) || HEAL.containsKey(id)
+							|| ARCANE_CLEAVE.contains(id) || RANGE.containsKey(id)) {
 						found.add(id);
 						ResourcePatch patch = ResourcePatchRegistry.findPatch(jar[1], jar[2], name);
 						assertNotNull(patch, "Unpatched " + id);
@@ -593,7 +659,7 @@ public class RpgSeriesSpellPatchTest {
 				}
 			}
 		}
-		assertEquals(77, found.size());
+		assertEquals(81, found.size());
 		assertEquals(found, spellPatches().stream().map(RpgSeriesSpellPatchTest::id).collect(Collectors.toSet()));
 	}
 

@@ -154,6 +154,10 @@ dependencies {
 	// nothing from Plasmo Voice is compiled in or bundled.
 	testRuntimeOnly("maven.modrinth:1bZhdhsH:${project.plasmovoice_version}") { transitive = false }
 
+	// HeavyCrossbowContractTest reads the pinned YDM's Weapon Master jar (4.4.4, which declares version 4.4.3 in
+	// fabric.mod.json). The mixin targets RenderHelper by string, so nothing from Weapon Master is compiled in or bundled.
+	testRuntimeOnly("maven.modrinth:qi1sj2da:eqYaSG8r") { transitive = false }
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }

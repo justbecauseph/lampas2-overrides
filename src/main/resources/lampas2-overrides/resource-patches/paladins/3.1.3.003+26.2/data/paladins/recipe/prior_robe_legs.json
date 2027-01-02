@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "T": "minecraft:amethyst_shard",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "GTG",
+    "W W",
+    "W W"
+  ],
+  "result": {
+    "id": "paladins:prior_robe_legs"
+  }
+}

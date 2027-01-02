@@ -287,7 +287,13 @@
             "data/paladins/spell/lightwell_heal.json": "201a50b28727b99d2587da08647e15255a4c5513fe6b20c63e4ec438d5509b26",
             "data/paladins/recipe/aeternium_claymore.json": "fa5e637b0bc9a4c9a44d38e42cd1fa846d9430e76e835a3c8c283975b431c82c",
             "data/paladins/recipe/aeternium_great_hammer.json": "820b2782dbf37a61ddf3722eb1a40354fad5ef75a015cc08b50bb0dbcff33622",
-            "data/paladins/recipe/aeternium_mace.json": "67265d2248c2c53c82217fed21f3f75b3bf449a936fa5f1ad423629cf8dd07fa"
+            "data/paladins/recipe/aeternium_mace.json": "67265d2248c2c53c82217fed21f3f75b3bf449a936fa5f1ad423629cf8dd07fa",
+            "data/paladins/recipe/crusader_armor_head.json": "bd64f332061bc646245ebaef407a1e7801146f9fe4420c21e64447c53c58968e",
+            "data/paladins/recipe/crusader_armor_chest.json": "7ffaacedc2cc0be279bb5b1ab402bdd78b2effc4e237db193bd927ad2e10fbdf",
+            "data/paladins/recipe/crusader_armor_legs.json": "5d76e36f03acb14c2057933e8e340a37198433cb9a1eef3f07cb80ba5df626f5",
+            "data/paladins/recipe/prior_robe_head.json": "99ee9592d22f480fb504eb82a555677369eeabd4fbc74751a5c48824bcfbc42e",
+            "data/paladins/recipe/prior_robe_chest.json": "aeebe24b8145af8a2965f55063376d1b1c1206edfefe2c4b003a1463f4c2088d",
+            "data/paladins/recipe/prior_robe_legs.json": "d7aead2c6f750cf349ef336d33790d9fdf9bac1625be4e2b85ef3708d30bf858"
           },
           "artifact_sha256": "f36009e6a60fae66ca195fc9165a2d7a59c92bd55fd75b1e2e18620ffa4fc492",
           "probe_evidence": "docs/evidence/rpg-spell-patches.json",
@@ -321,6 +327,10 @@
         "3.1.3.003+26.2": {
           "status": "patched",
           "resources": {
+            "data/wizards/spell/arcane_beam.json": "3a1133fae8c45cb5b467f7d9132e79dc394d0b381a6364b42219e3ca2daf6d17",
+            "data/wizards/spell/arcane_blast.json": "3e26d6c67c7453367362cde946c221afea35ac000d815cd56c914f02b8754d7b",
+            "data/wizards/spell/arcane_missile.json": "7e2a3d49fa3948643dba6ce4b9d6d9404e991b2cff3d1c1c3ee5075833824193",
+            "data/wizards/spell/fire_scorch.json": "a6dddbb7465e2ae947159c6203736d3e8f89ff58f56728fd631833e92b49c423",
             "data/wizards/spell/fire_wall.json": "11de90f3f0f887af7321a9dc4102fb8cd4501dd7cfc1007404c63dd5388e54bd",
             "data/wizards/spell/frost_blizzard.json": "1d3204d22b34efb887fba229b5e5bef5c71c10b0e161b31f7a173991eaddf641",
             "data/wizards/spell/frost_lance.json": "7e2a00708692ca03ee6f9d9418ab836310309de95940671ffff98e2764151520",

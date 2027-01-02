@@ -19,12 +19,14 @@
   "jar": "archers-fabric-3.1.3.003+26.2.jar",
   "path": "data/archers/spell/entangling_roots.json",
   "upstream_sha256": "18125be43cd04274b3904bea2a61240630c10d7397e336a9fb7d895b78ef4c7c",
-  "replacement_sha256": "f046ff536ecdfbffcb12404019d472da006638c75f0257584c1d72753aaa4a91",
+  "replacement_sha256": "68ea157e7e456c5fb7f5b44e93d2e070441faa8d367e96b82748b6a0c5dd6373",
   "changes": [
    "cost.cooldown.haste_affected=false",
-   "impacts[0].action.status_effect.apply_limit 50+5P -> 780+5P"
+   "impacts[0].action.status_effect.apply_limit 50+5P -> 780+5P",
+   "archer: range 0 -> 20; target AIM (use_caster_as_fallback=true); clouds[0].volume.radius 3.5 -> 4.5"
   ],
   "workstreams": [
+   "ARCHER",
    "D9",
    "P1"
   ]
@@ -63,11 +65,13 @@
   "jar": "archers-fabric-3.1.3.003+26.2.jar",
   "path": "data/archers/spell/rain_of_arrows.json",
   "upstream_sha256": "c0861848d520d1bc5e49aab6f73c9a45176010bd7a3eadb0157c03e98bc74b36",
-  "replacement_sha256": "4c5af5b8b896cb0115f02877a096b2093e37a98c2699272dc93ac391bdc07e9a",
+  "replacement_sha256": "bf4a78361a9db35b8d4ee287c01e281ae83444dff36ec4068f0080044e565b93",
   "changes": [
-   "cost.cooldown.haste_affected=false"
+   "cost.cooldown.haste_affected=false",
+   "archer: deliver.meteor.launch_radius 2 -> 1.1; area_impact.radius 1.5 -> 1.75"
   ],
   "workstreams": [
+   "ARCHER",
    "P1"
   ]
  },
@@ -105,12 +109,14 @@
   "jar": "paladins-fabric-3.1.3.003+26.2.jar",
   "path": "data/paladins/spell/heal.json",
   "upstream_sha256": "eb5d70eee717ecba3a4e481a42bb5219b351702afd753a5d0c487abddf4c2dc7",
-  "replacement_sha256": "b9c4f0f2e8ffb86d7926b7def1b7bb712d1ad0779c0496de989d4e00bcfa32ba",
+  "replacement_sha256": "1b197bc8697be4c18a32baaceddd16e150e9f91e27ad0996f304e4ff54b1e024",
   "changes": [
-   "impacts[0].action.heal.spell_power_coefficient 0.5 -> 0.575; power = target max_health blended with spell_power:healing x6.66667"
+   "impacts[0].action.heal.spell_power_coefficient 0.5 -> 0.575; power = target max_health blended with spell_power:healing x6.66667",
+   "range 16 -> 24"
   ],
   "workstreams": [
-   "HEAL"
+   "HEAL",
+   "RANGE"
   ]
  },
  {
@@ -133,12 +139,14 @@
   "jar": "paladins-fabric-3.1.3.003+26.2.jar",
   "path": "data/paladins/spell/holy_shock.json",
   "upstream_sha256": "6b61e66578ce0aaf9f20e84e4f97b8bd8f81c99e6391b59dae1ae0978a866672",
-  "replacement_sha256": "f969e315c903819fbe69ff3987d97798f1c9fce29727430c17a4439116187be9",
+  "replacement_sha256": "bc038f13da6688957bc2157dea05a6e443c58f35c807b56b3c6ea0b42d1883c4",
   "changes": [
-   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.46; power = target max_health blended with spell_power:healing x6.66667"
+   "impacts[0].action.heal.spell_power_coefficient 0.4 -> 0.46; power = target max_health blended with spell_power:healing x6.66667",
+   "range 16 -> 24"
   ],
   "workstreams": [
-   "HEAL"
+   "HEAL",
+   "RANGE"
   ]
  },
  {
@@ -347,6 +355,62 @@
   ],
   "workstreams": [
    "P1"
+  ]
+ },
+ {
+  "mod": "wizards",
+  "version": "3.1.3.003+26.2",
+  "jar": "wizards-fabric-3.1.3.003+26.2.jar",
+  "path": "data/wizards/spell/arcane_beam.json",
+  "upstream_sha256": "3a1133fae8c45cb5b467f7d9132e79dc394d0b381a6364b42219e3ca2daf6d17",
+  "replacement_sha256": "c3cc4463f419abaa57325899f380c1231eb3bb1a97954b9b281b41238c9add60",
+  "changes": [
+   "arcane: area_impact radius 1.8 (SQUARED dropoff)"
+  ],
+  "workstreams": [
+   "ARCANE"
+  ]
+ },
+ {
+  "mod": "wizards",
+  "version": "3.1.3.003+26.2",
+  "jar": "wizards-fabric-3.1.3.003+26.2.jar",
+  "path": "data/wizards/spell/arcane_blast.json",
+  "upstream_sha256": "3e26d6c67c7453367362cde946c221afea35ac000d815cd56c914f02b8754d7b",
+  "replacement_sha256": "f0c3de7f2b8ff8483aa1d91555d916131351f16bd333d56198e37d9961dcd829",
+  "changes": [
+   "range 16 -> 32"
+  ],
+  "workstreams": [
+   "RANGE"
+  ]
+ },
+ {
+  "mod": "wizards",
+  "version": "3.1.3.003+26.2",
+  "jar": "wizards-fabric-3.1.3.003+26.2.jar",
+  "path": "data/wizards/spell/arcane_missile.json",
+  "upstream_sha256": "7e2a3d49fa3948643dba6ce4b9d6d9404e991b2cff3d1c1c3ee5075833824193",
+  "replacement_sha256": "aa56b46ebe1b365d8b3e88238fd50112afe93c4ab015a88527412226fe9feffa",
+  "changes": [
+   "arcane: area_impact radius 1.8 (SQUARED dropoff)"
+  ],
+  "workstreams": [
+   "ARCANE"
+  ]
+ },
+ {
+  "mod": "wizards",
+  "version": "3.1.3.003+26.2",
+  "jar": "wizards-fabric-3.1.3.003+26.2.jar",
+  "path": "data/wizards/spell/fire_scorch.json",
+  "upstream_sha256": "a6dddbb7465e2ae947159c6203736d3e8f89ff58f56728fd631833e92b49c423",
+  "replacement_sha256": "32dbf0c1b36337a2acb0e81a54d5b51124c514b8c0e57a4c440625cab391bf7f",
+  "changes": [
+   "range 16 -> 32"
+  ],
+  "workstreams": [
+   "RANGE"
   ]
  },
  {

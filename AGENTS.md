@@ -78,7 +78,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `gardenersdream` | common | Gardener's Dream pot-break check | any (audited 2.6.1) | datapacks |
 | `stoneholm` | common | Underground Village loot data + worldgen assets | exact 2.1.1 + fingerprints | datapacks |
 | `datapack` | common | `DatapackReplacement`, `ResourceFingerprint` | — | datapacks |
-| `resourcefix` | common | Virtual resource patches (mcmeta, worldgen, Sharpness, Repellent, recipes, spells) | per mod/version/path + SHA; Repellent ungated | resource-patches |
+| `resourcefix` | common | Virtual resource patches (mcmeta, worldgen, Sharpness, Repellent, aeternium & healer armor recipes, 81 RPG Series spells) | per mod/version/path + SHA; Repellent ungated | resource-patches |
 | `crowdcontrol` | common | Apotheosis elite/invader CC immunity | Spell Engine any (pinned 1.10.9) | rpg-spells |
 | `client/jadenameplates` | client | Suppress in-world nameplates for Jade | Jade present | custom-name-jade |
 | `client/jadecustomname` | client | Custom Name display names in Jade titles and owner lines | Jade present | custom-name-jade |
@@ -118,6 +118,7 @@ Gate: **exact** = exact version (± SHA), WARNs otherwise; **any** = applies whe
 | `client/amecsdeprecation` | client | Suppress Amecs Core Legacy API `AmecsLegacyDeprecationEmitter#invoke` `RuntimeException` log spam | exact 1.8.3+mc26.2-pre-2 | client-fixes |
 | `client/leawindeating` | client | Expand Leawind's Third Person `Bridge#isEating` to cover `DataComponents.CONSUMABLE` and `EAT`/`DRINK` animations | any (audited 3.0.3-beta+fabric-26.2) | client-fixes |
 | `client/plasmovoiceptt` | client | Remap Plasmo Voice default Push-to-Talk (`key.plasmovoice.proximity.ptt`) from Left Alt (`342`) to `V` (`86`) | any (audited 2.2.2) | client-fixes |
+| `client/heavycrossbow` | client | Scale `archers:*heavy_crossbow` by `0.5` and compensate half of `crossbow_32.json` translation in Weapon Master back-slot render | exact `weaponmaster_ydm` 4.4.3 (from 4.4.4 jar) | client-fixes |
 | `client/boatmask` | client | FA/EMF boat water mask for 108 layers | providers exact (BetterX any), EMF any | client-fixes |
 
 ## Verifying changes

@@ -48,7 +48,7 @@
   "deliver": {
     "type": "METEOR",
     "meteor": {
-      "launch_radius": 2.0,
+      "launch_radius": 1.1,
       "launch_properties": {
         "velocity": 1.5,
         "extra_launch_count": 20,
@@ -121,7 +121,7 @@
     }
   ],
   "area_impact": {
-    "radius": 1.5,
+    "radius": 1.75,
     "visuals": {
       "particles": [
         {

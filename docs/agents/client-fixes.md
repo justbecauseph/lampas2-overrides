@@ -277,6 +277,13 @@ Gate: `leawind_third_person` present, any version; WARNs on versions other than 
 
 Tests: `LeawindConsumableCheckTest` (food, potions, milk, ominous bottle, honey bottle, custom `CONSUMABLE`, animation-only `EAT`/`DRINK`, non-consumables, not-using, empty stack, null) and `LeawindEatingContractTest` (ASM against pinned `Fpowpwas` verifying `fabric.mod.json`, ungated plugin resolution, `Bridge#isEating` bytecode, `MinecraftSchedulingIntegration` call sites, and `BridgeEatingMixin` annotations).
 
+## Heavy Crossbow back-slot scale (`heavycrossbow`)
+
+Gate: `weaponmaster_ydm` `4.4.3` exactly (shipped in `weaponmaster_ydm-fabric-26.2-4.4.4.jar`, Modrinth `qi1sj2da` version `eqYaSG8r`); other versions WARN and stay unpatched; absent mod is silent.
+
+- **`WeaponMasterRenderHelperMixin`** (`remap = false`, string target `yourdailymodder.weaponmaster.itemlayers.RenderHelper`) hooks `renderCrossbowItem` and, for `archers:{,netherite_,ruby_,aether_}heavy_crossbow` (`HeavyCrossbowBackSlot`), scales by `0.5` and compensates half of `crossbow_32.json`'s `thirdperson_righthand` translation (`[+0.0625, +0.003125, -0.09375]`) so back-slot heavy crossbows match `crossbow_16.json` size/pivot without altering in-hand third-person size.
+- Tests: `HeavyCrossbowContractTest` (ASM against pinned `eqYaSG8r` jar).
+
 ## Boat water mask (`boatmask`)
 
 Repairs the FA/EMF water mask for 108 boat layers from Pyrite, Promenade, Wilder Wild, BetterEnd and

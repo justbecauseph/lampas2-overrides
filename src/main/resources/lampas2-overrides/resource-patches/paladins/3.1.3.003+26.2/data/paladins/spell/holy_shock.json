@@ -1,6 +1,6 @@
 {
   "school": "spell_power:healing",
-  "range": 16.0,
+  "range": 24.0,
   "tier": 1,
   "group": "priest_holy",
   "learn": {},

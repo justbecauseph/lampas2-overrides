@@ -210,10 +210,21 @@ public final class ResourcePatchRegistry {
 		aeterniumRecipe("rogues", "glaive", "b2da2ec235865b2f1e9613f764199904db61d00718bc5ef1c4a7e02ecef89fdf");
 		aeterniumRecipe("rogues", "sickle", "2277d4e7cb73b661c964dad281e116c86c9dbeb08e7abe0abc6784fa38613483");
 
+		// 7b. Paladins 3.1.3.003+26.2 healer armor (Issue 436) - Crusader Armor and Prior Robe recipes require
+		// minecraft:ghast_tear (Nether-gated), while all other tier-2 RPG Series armor is Overworld-craftable.
+		// Replaces "T": "minecraft:ghast_tear" with "T": "minecraft:amethyst_shard" (ruby_holy_staff untouched).
+		paladinsRecipe("crusader_armor_head", "bd64f332061bc646245ebaef407a1e7801146f9fe4420c21e64447c53c58968e");
+		paladinsRecipe("crusader_armor_chest", "7ffaacedc2cc0be279bb5b1ab402bdd78b2effc4e237db193bd927ad2e10fbdf");
+		paladinsRecipe("crusader_armor_legs", "5d76e36f03acb14c2057933e8e340a37198433cb9a1eef3f07cb80ba5df626f5");
+		paladinsRecipe("prior_robe_head", "99ee9592d22f480fb504eb82a555677369eeabd4fbc74751a5c48824bcfbc42e");
+		paladinsRecipe("prior_robe_chest", "aeebe24b8145af8a2965f55063376d1b1c1206edfefe2c4b003a1463f4c2088d");
+		paladinsRecipe("prior_robe_legs", "d7aead2c6f750cf349ef336d33790d9fdf9bac1625be4e2b85ef3708d30bf858");
+
 		// 8. RPG Series 26.2 spells - martial cooldowns stop scaling with haste (D3 P1), twelve crowd-control
 		// apply limits reach the End top band at Pinnacle (D9), Fire Wall and the Meteor burning ground deal
-		// 0.4 x their upstream damage, and eleven healing spells add a share of c x max health to their heal (HEAL: 0.1 to 0.25 per spell).
-		// 77 patches across seven jars.
+		// 0.4 x their upstream damage, eleven healing spells add a share of c x max health to their heal (HEAL: 0.1 to 0.25 per spell),
+		// Archer Entangling Roots & Rain of Arrows tuning, Arcane Missile & Beam cleave, and FB-57 short-range parity.
+		// 81 patches across seven jars.
 		RpgSeriesSpellPatches.registerAll(ResourcePatchRegistry::register);
 
 		// 9. Waystone template pools. These pools are the only places Structory: Towers 1.0.17, Dungeons and Taverns 5.3.2
@@ -319,6 +330,12 @@ public final class ResourcePatchRegistry {
 		String path = "data/" + modId + "/recipe/aeternium_" + weapon + ".json";
 		register(new ResourcePatch(modId, "3.1.3.003+26.2", path, upstreamSha256,
 			"lampas2-overrides/resource-patches/" + modId + "/3.1.3.003+26.2/" + path));
+	}
+
+	private static void paladinsRecipe(String name, String upstreamSha256) {
+		String path = "data/paladins/recipe/" + name + ".json";
+		register(new ResourcePatch("paladins", "3.1.3.003+26.2", path, upstreamSha256,
+			"lampas2-overrides/resource-patches/paladins/3.1.3.003+26.2/" + path));
 	}
 
 	private static void waystonePool(String modId, String version, String path, String upstreamSha256) {

@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"package": "lampas2overrides.client.heavycrossbow.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "lampas2overrides.client.heavycrossbow.HeavyCrossbowMixinPlugin",
+	"client": ["WeaponMasterRenderHelperMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

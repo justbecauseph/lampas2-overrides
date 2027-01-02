@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    "I I",
+    "GTG",
+    "IGI"
+  ],
+  "result": {
+    "id": "paladins:crusader_armor_chest"
+  }
+}
